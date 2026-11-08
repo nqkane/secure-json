@@ -528,7 +528,8 @@
   /* ---------- issue panel (shared by all tools) ---------- */
   const guideUrl = (() => {
     const css = document.querySelector('link[href$="style.css"]');
-    try { return new URL('guides/fix-json-errors/', css ? css.href : location.href).href; } catch (e) { return ''; }
+    const page = location.protocol === 'file:' ? 'guides/fix-json-errors/index.html' : 'guides/fix-json-errors/';
+    try { return new URL(page, css ? css.href : location.href).href; } catch (e) { return ''; }
   })();
   // The line with the problem (and the line before it, for context), with the exact spot marked.
   function snippetHtml(text, pos) {
@@ -1044,6 +1045,17 @@
     right.value = store.get('jw-right') || '';
     runCompare();
   }
+
+  /* ---------- opened from disk (file://): make folder links open the page inside ----------
+   * Web servers turn "json-minifier/" into "json-minifier/index.html"; browsers reading local files don't. */
+  const IS_FILE = location.protocol === 'file:';
+  const fileHref = (h) => {
+    if (!IS_FILE || /^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(h)) return h;
+    const k = h.indexOf('#'), path = k < 0 ? h : h.slice(0, k), hash = k < 0 ? '' : h.slice(k);
+    if (path === '.' || path === '..') return path + '/index.html' + hash;
+    return path.endsWith('/') ? path + 'index.html' + hash : h;
+  };
+  if (IS_FILE) document.querySelectorAll('a[href]').forEach((a) => a.setAttribute('href', fileHref(a.getAttribute('href'))));
 
   /* ---------- theme (every page) + start the page's tool ---------- */
   const themeBtn = $('themeBtn');
