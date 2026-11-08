@@ -1,4 +1,4 @@
-/* JSON Workbench — shared styles */
+/* Secure JSON — shared styles */
 :root {
   --paper: #F2F4F1;
   --surface: #FFFFFF;
@@ -75,7 +75,20 @@ code, pre, textarea { font-family: var(--mono); }
 .modes a:hover { color: var(--muted); }
 .modes a[aria-current="page"] { color: var(--ink); }
 .modes a[aria-current="page"]::after { content: "{}"; font: 400 .32em/1 var(--mono); letter-spacing: 0; color: var(--cobalt); vertical-align: super; margin-left: .15em; }
-.lede { font-size: 1.05rem; font-weight: 400; color: var(--muted); margin: .4rem 0 1.4rem; max-width: 62ch; }
+.lede { font-size: 1.05rem; font-weight: 400; color: var(--muted); margin: .4rem 0 .9rem; max-width: 62ch; }
+
+/* Privacy first impression: badge above the tool names, list of guarantees under the headline */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: .45rem; margin: clamp(1.3rem, 3.5vw, 2.4rem) 0 0;
+  padding: .3rem .8rem .3rem .65rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ok); font-size: .88rem; font-weight: 600;
+}
+.eyebrow svg { flex: none; }
+.eyebrow + .modes { margin-top: .9rem; }
+.trust { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; margin: 0 0 1.5rem; padding: 0; font-size: .9rem; color: var(--ink); }
+.trust li { display: inline-flex; align-items: center; gap: .4rem; }
+.trust li:not(.trust-link)::before { content: "✓"; color: var(--ok); font-weight: 700; }
+.trust-link a { color: var(--cobalt); font-weight: 600; }
 
 /* Toolbar */
 .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }

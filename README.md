@@ -1,6 +1,13 @@
-# JSON Workbench
+# Secure JSON
 
-A static website that beautifies, minifies, validates and compares JSON entirely in the browser. No server, no build step, no dependencies.
+Private JSON tools: a static website that beautifies, minifies, validates, fixes and compares JSON
+entirely in the browser. No server, no build step, no dependencies.
+
+**The promise the whole site is built on: the JSON people paste never leaves their browser.** It is
+never uploaded, logged or collected. Pasted JSON is kept in `sessionStorage` (this tab only) unless the
+visitor ticks "Keep my JSON after closing the tab" (then also `localStorage`, on their device). Keep
+it that way: never add analytics, error reporting or any feature that sends editor contents over the
+network, and keep the About page (`/about/#privacy`) and privacy policy in sync with the code.
 
 ```
 index.html                  /                  JSON formatter + validator (Beautify)
@@ -41,9 +48,9 @@ Search and replace across all files:
 
 | Find | Replace with |
 |---|---|
-| `https://example.com` | your domain, e.g. `https://jsonworkbench.dev` |
+| `https://example.com` | your domain, e.g. `https://securejson.dev` (check availability) |
 | `contact@example.com` | an email address you check |
-| `JSON Workbench` | your site name, if you want a different one |
+| `Secure JSON` | your site name, if you want a different one |
 
 ## 2. Buy a domain and host it (free hosting)
 
