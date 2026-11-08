@@ -38,7 +38,7 @@
   <p class="byline">Updated November 8, 2026</p>
 
   <p>JSON parsers are strict, and their error messages are short. "Unexpected token" tells you <em>where</em> parsing stopped, not <em>why</em>. This guide explains the messages you will see most often in JavaScript and Python, what usually causes them, and how to fix them.</p>
-  <p class="callout">The fastest way to find the problem is to paste the JSON into the <a href="../../">JSON formatter and validator</a>. It points to the exact line and column and explains the mistake in plain words.</p>
+  <p class="callout">The fastest way to find the problem is to paste the JSON into the <a href="../../">JSON formatter and validator</a>. It marks the exact spot, explains the mistake in plain words, and fixes the common ones automatically in one click.</p>
 
   <h2>First, read the position</h2>
   <p>Most messages include a position. JavaScript in Chrome and Node.js says <code>at position 42</code>, which counts characters from the start, beginning at 0. Firefox and Python give a line and column, for example <code>line 3 column 15</code>. The mistake is at that spot or just before it: when a parser complains about a <code>}</code>, the real problem is often the comma in front of it.</p>

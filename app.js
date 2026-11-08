@@ -9,11 +9,14 @@
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable or full */ } },
   };
-  const esc = (s) => s.replace(/[&<>]/g, (c) => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'));
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;'));
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
   // validate() accepts a leading byte order mark, JSON.parse() does not, so strip it first.
   const parseJSON = (t) => JSON.parse(t.charCodeAt(0) === 0xfeff ? t.slice(1) : t);
+  // Characters that look like spaces (or nothing) but are not JSON whitespace.
+  const INVISIBLE = /[\u00a0\u2007\u202f\u3000\u200b\u200c\u200d\u2060\ufeff]/;
+  const SMART_D = '\u201c\u201d\u201e', SMART_S = '\u2018\u2019';
 
   function byteLength(str) {
     let n = 0;
@@ -54,11 +57,24 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 1600);
   }
 
-  /* ---------- validator with precise, human error messages ---------- */
+  /* ---------- validator with precise, human error messages ----------
+   * Throws { jsonError, msg, pos, code }. `code` selects the help shown in GUIDES below. */
   function validate(s) {
     let i = 0;
     const n = s.length;
-    const fail = (msg, at = i) => { throw { jsonError: true, msg, pos: Math.min(at, n) }; };
+    const fail = (msg, at = i, code = 'unexpectedChar') => {
+      const ch = s[at];
+      if (ch && INVISIBLE.test(ch)) {
+        msg = 'Invisible character (U+' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0') + ') where JSON only allows normal spaces';
+        code = 'invisible';
+      } else if (ch && (SMART_D + SMART_S).includes(ch)) {
+        msg = 'Curly quote ' + ch + ' is not a JSON quote. Use a straight double quote "';
+        code = 'smartQuote';
+      } else if (ch === '#') {
+        msg = 'Comments are not allowed in JSON'; code = 'comment';
+      }
+      throw { jsonError: true, msg, pos: Math.min(at, n), code };
+    };
     const ws = () => {
       while (i < n) {
         const c = s.charCodeAt(i);
@@ -76,28 +92,32 @@
           const e = s[i + 1];
           if (e !== undefined && '"\\/bfnrt'.indexOf(e) !== -1) i += 2;
           else if (e === 'u') {
-            if (!/^[0-9a-fA-F]{4}$/.test(s.substr(i + 2, 4))) fail('Invalid \\u escape. It needs exactly 4 hex digits, like \\u00e9');
+            if (!/^[0-9a-fA-F]{4}$/.test(s.substr(i + 2, 4))) fail('Invalid \\u escape. It needs exactly 4 hex digits, like \\u00e9', i, 'badEscape');
             i += 6;
-          } else fail(e === undefined ? 'Unterminated string: missing closing quote' : 'Invalid escape "\\' + e + '" in string');
+          } else if (e === undefined) fail('Unterminated string: missing closing quote', start, 'unterminated');
+          else fail('Invalid escape "\\' + e + '" in string', i, 'badEscape');
           continue;
         }
-        if (c < 32) fail(c === 10 || c === 13 ? 'Line break inside a string. Write \\n instead' : 'Control character inside a string. Escape it, for example \\t');
+        if (c < 32) {
+          if (c === 10 || c === 13) fail('Line break inside a string. Write \\n instead', i, 'newlineInString');
+          fail('Control character inside a string. Escape it, for example \\t', i, 'controlChar');
+        }
         i++;
       }
-      fail('Unterminated string: missing closing quote', start);
+      fail('Unterminated string: missing closing quote', start, 'unterminated');
     }
     function num() {
       NUM.lastIndex = i;
       const m = NUM.exec(s);
-      if (!m) fail('Invalid number');
+      if (!m) fail('Invalid number', i, 'badNumber');
       i += m[0].length;
       const c = s[i];
-      if (c >= '0' && c <= '9') fail('Numbers cannot start with a leading zero', i - m[0].length);
-      if (c === '.' || c === 'e' || c === 'E') fail('Invalid number');
+      if (c >= '0' && c <= '9') fail('Numbers cannot start with a leading zero', i - m[0].length, 'leadingZero');
+      if (c === '.' || c === 'e' || c === 'E') fail('Invalid number', i - m[0].length, 'badNumber');
     }
     function value() {
       ws();
-      if (i >= n) fail('Unexpected end of input: a value is missing');
+      if (i >= n) fail('Unexpected end of input: a value is missing', i, 'eof');
       const c = s[i];
       if (c === '{') return obj();
       if (c === '[') return arr();
@@ -106,14 +126,15 @@
       if (s.startsWith('true', i)) { i += 4; return; }
       if (s.startsWith('false', i)) { i += 5; return; }
       if (s.startsWith('null', i)) { i += 4; return; }
-      if (c === "'") fail('Strings must use double quotes, not single quotes');
-      if (c === '/') fail('Comments are not allowed in JSON');
-      if (c === '}' || c === ']' || c === ',') fail('Unexpected "' + c + '": a value is missing');
+      if (c === "'") fail('Strings must use double quotes, not single quotes', i, 'singleQuote');
+      if (c === '/') fail('Comments are not allowed in JSON', i, 'comment');
+      if (c === '+' || c === '.') fail('Invalid number', i, 'badNumber');
+      if (c === '}' || c === ']' || c === ',') fail('Unexpected "' + c + '": a value is missing', i, 'missingValue');
       const w = /^[A-Za-z_$][\w$]*/.exec(s.slice(i, i + 40));
       if (w) {
-        if (/^(undefined|NaN|Infinity)$/.test(w[0])) fail(w[0] + ' is not valid JSON. Use null or a string instead');
-        if (/^(True|False|TRUE|FALSE|None|NULL|Null)$/.test(w[0])) fail('"' + w[0] + '" is not valid. JSON uses lowercase true, false and null');
-        fail('Unexpected word "' + w[0] + '". Text values need double quotes');
+        if (/^(undefined|NaN|Infinity)$/.test(w[0])) fail(w[0] + ' is not valid JSON. Use null or a string instead', i, 'special');
+        if (/^(True|False|TRUE|FALSE|None|NULL|Null)$/.test(w[0])) fail('"' + w[0] + '" is not valid. JSON uses lowercase true, false and null', i, 'pyLiteral');
+        fail('Unexpected word "' + w[0] + '". Text values need double quotes', i, 'unquotedValue');
       }
       fail('Unexpected character "' + c + '"');
     }
@@ -123,21 +144,24 @@
       for (;;) {
         ws();
         if (s[i] !== '"') {
-          if (i >= n) fail('Unexpected end of input: missing "}"');
-          if (s[i] === '}') fail('Trailing comma before "}". Remove the last comma');
-          if (s[i] === "'") fail('Property names must use double quotes, not single quotes');
-          if (s[i] === '/') fail('Comments are not allowed in JSON');
-          fail('Property names must be in double quotes, like "name"');
+          if (i >= n) fail('Unexpected end of input: missing "}"', i, 'eof');
+          if (s[i] === '}') fail('Trailing comma before "}". Remove the last comma', i, 'trailingComma');
+          if (s[i] === "'") fail('Property names must use double quotes, not single quotes', i, 'singleQuote');
+          if (s[i] === '/') fail('Comments are not allowed in JSON', i, 'comment');
+          fail('Property names must be in double quotes, like "name"', i, 'unquotedKey');
         }
         str(); ws();
-        if (s[i] !== ':') fail(i >= n ? 'Unexpected end of input: expected ":"' : 'Expected ":" after the property name');
+        if (s[i] !== ':') {
+          if (i >= n) fail('Unexpected end of input: expected ":"', i, 'eof');
+          fail('Expected ":" after the property name', i, 'missingColon');
+        }
         i++;
         value(); ws();
         if (s[i] === ',') { i++; continue; }
         if (s[i] === '}') { i++; return; }
-        if (s[i] === '/') fail('Comments are not allowed in JSON');
-        if (i >= n) fail('Unexpected end of input: missing "}"');
-        fail('Expected "," or "}" after the property value');
+        if (s[i] === '/') fail('Comments are not allowed in JSON', i, 'comment');
+        if (i >= n) fail('Unexpected end of input: missing "}"', i, 'eof');
+        fail('Expected "," or "}" after the property value', i, 'missingComma');
       }
     }
     function arr() {
@@ -145,19 +169,279 @@
       if (s[i] === ']') { i++; return; }
       for (;;) {
         ws();
-        if (s[i] === ']') fail('Trailing comma before "]". Remove the last comma');
+        if (s[i] === ']') fail('Trailing comma before "]". Remove the last comma', i, 'trailingComma');
         value(); ws();
         if (s[i] === ',') { i++; continue; }
         if (s[i] === ']') { i++; return; }
-        if (s[i] === '/') fail('Comments are not allowed in JSON');
-        if (i >= n) fail('Unexpected end of input: missing "]"');
-        fail('Expected "," or "]" after the array item');
+        if (s[i] === '/') fail('Comments are not allowed in JSON', i, 'comment');
+        if (i >= n) fail('Unexpected end of input: missing "]"', i, 'eof');
+        fail('Expected "," or "]" after the array item', i, 'missingComma');
       }
     }
 
     if (s.charCodeAt(0) === 0xfeff) i = 1; // BOM
     value(); ws();
-    if (i < n) fail('Unexpected content after the end of the JSON');
+    if (i < n) fail('Unexpected content after the end of the JSON', i, 'extraContent');
+  }
+
+  /* ---------- auto fix ----------
+   * A forgiving parser that reads "almost JSON" (JavaScript object literals, Python dicts, JSONC,
+   * JSON Lines, truncated text) and writes strict JSON, keeping the original layout where it can.
+   * Returns { text, fixes: { kind: count } } only when the result is valid JSON; otherwise null.
+   * It refuses (returns null) whenever a fix would be a guess, such as an unterminated string. */
+  const FAIL = {};
+  function repair(src) {
+    const fixes = {};
+    const note = (k) => { fixes[k] = (fixes[k] || 0) + 1; };
+    let s = src.charCodeAt(0) === 0xfeff ? src.slice(1) : src;
+
+    // JavaScript around the JSON: `const data = {...};`, `module.exports = [...]`, JSONP `cb({...})`.
+    const assign = /^\s*(?:export\s+default\s+|module\.exports\s*=\s*|(?:export\s+)?(?:const|let|var)\s+[\w$]+\s*(?::[^=]+)?=\s*|[\w$.]+\s*=\s*)(?=[{[])/.exec(s);
+    const jsonp = !assign && /^\s*[\w$.]+\s*\(\s*(?=[{[])/.exec(s);
+    if (assign) { s = s.slice(assign[0].length).replace(/;\s*$/, ''); note('wrapper'); }
+    else if (jsonp && /\)\s*;?\s*$/.test(s)) { s = s.slice(jsonp[0].length).replace(/\)\s*;?\s*$/, ''); note('wrapper'); }
+
+    const n = s.length;
+    let i = 0;
+    const out = [];
+    const isQuote = (c) => c === '"' || c === "'" || c === '`' || SMART_D.includes(c) || SMART_S.includes(c);
+    const trimOut = () => { while (out.length && (out[out.length - 1] === ' ' || out[out.length - 1] === '\t')) out.pop(); };
+
+    function ws() {
+      while (i < n) {
+        const c = s[i];
+        if (c === ' ' || c === '\t' || c === '\n' || c === '\r') { out.push(c); i++; }
+        else if (INVISIBLE.test(c)) { if (/[\u00a0\u2007\u202f\u3000]/.test(c)) out.push(' '); i++; note('invisible'); }
+        else if ((c === '/' && s[i + 1] === '/') || c === '#') {
+          trimOut();
+          const ownLine = !out.length || out[out.length - 1] === '\n';
+          while (i < n && s[i] !== '\n' && s[i] !== '\r') i++;
+          if (ownLine) { if (s[i] === '\r') i++; if (s[i] === '\n') i++; }
+          note('comment');
+        } else if (c === '/' && s[i + 1] === '*') {
+          const e = s.indexOf('*/', i + 2);
+          i = e < 0 ? n : e + 2;
+          note('comment');
+        } else break;
+      }
+    }
+    // Is the quote just before index j the end of a string? True when what follows is structure.
+    // This lets `"say "hi" now"` keep its inner quotes and `'it's'` keep its apostrophe.
+    function endsString(j) {
+      while (j < n && (s[j] === ' ' || s[j] === '\t')) j++;
+      return j >= n || ',:}]\n\r"/#'.includes(s[j]);
+    }
+    function str(isKey) {
+      const q = s[i];
+      let closers = q;
+      if (q === "'" || q === '`') note('singleQuote');
+      else if (SMART_D.includes(q)) { closers = SMART_D; note('smartQuote'); }
+      else if (SMART_S.includes(q)) { closers = SMART_S; note('smartQuote'); }
+      i++; out.push('"');
+      while (i < n) {
+        const c = s[i];
+        if (closers.includes(c) && (isKey || endsString(i + 1))) { i++; out.push('"'); return; }
+        if (c === '\\') {
+          const e = s[i + 1];
+          if (e !== undefined && '"\\/bfnrt'.includes(e)) { out.push('\\' + e); i += 2; }
+          else if (e === 'u' && /^[0-9a-fA-F]{4}$/.test(s.substr(i + 2, 4))) { out.push(s.substr(i, 6)); i += 6; }
+          else if (e === "'" || e === '`') { out.push(e); i += 2; note('escape'); }
+          else { out.push('\\\\'); i++; note('escape'); } // lone backslash, e.g. a Windows path
+          continue;
+        }
+        if (c === '"') { out.push('\\"'); i++; if (q === '"') note('innerQuote'); continue; }
+        const code = c.charCodeAt(0);
+        if (code < 32) {
+          out.push(c === '\n' ? '\\n' : c === '\r' ? '\\r' : c === '\t' ? '\\t' : '\\u' + code.toString(16).padStart(4, '0'));
+          i++; note('control'); continue;
+        }
+        out.push(c); i++;
+      }
+      throw FAIL; // never closed: guessing where it ends could silently swallow data
+    }
+    function num() {
+      const m = /^[+-]?(?:Infinity|0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/.exec(s.slice(i, i + 400));
+      if (!m) throw FAIL;
+      i += m[0].length;
+      if (/[\w$.]/.test(s[i] || '')) throw FAIL; // 10px, 1.2.3 …
+      let t = m[0], sign = '';
+      if (t[0] === '-' || t[0] === '+') { sign = t[0] === '-' ? '-' : ''; t = t.slice(1); }
+      if (t === 'Infinity') { out.push('null'); note('special'); return; }
+      let r;
+      if (/^0[xX]/.test(t)) r = BigInt(t).toString();
+      else {
+        const k = t.search(/[eE]/);
+        const mant = k < 0 ? t : t.slice(0, k), exp = k < 0 ? '' : t.slice(k);
+        const dot = mant.indexOf('.');
+        let ip = dot < 0 ? mant : mant.slice(0, dot);
+        const fp = dot < 0 ? '' : mant.slice(dot + 1);
+        ip = ip.replace(/^0+(?=\d)/, '') || '0';
+        r = ip + (fp ? '.' + fp : '') + exp;
+      }
+      if (sign + r !== m[0]) note('number');
+      out.push(sign + r);
+    }
+    const WORDS = {
+      true: 'true', false: 'false', null: 'null',
+      True: 'true', TRUE: 'true', False: 'false', FALSE: 'false', None: 'null', NULL: 'null', Null: 'null', nil: 'null',
+      undefined: 'null', NaN: 'null', Infinity: 'null',
+    };
+    function value() {
+      ws();
+      if (i >= n) throw FAIL;
+      const c = s[i];
+      if (c === '{') return obj();
+      if (c === '[') return arr();
+      if (isQuote(c)) return str(false);
+      if (c === '-' || c === '+' || c === '.' || (c >= '0' && c <= '9')) return num();
+      const w = /^[A-Za-z_$][\w$.-]*/.exec(s.slice(i, i + 200));
+      if (!w) throw FAIL;
+      const word = w[0];
+      if (Object.prototype.hasOwnProperty.call(WORDS, word)) {
+        out.push(WORDS[word]);
+        if (WORDS[word] !== word) note(/^(undefined|NaN|Infinity)$/.test(word) ? 'special' : 'literal');
+      } else if (endsString(i + word.length)) {
+        out.push(JSON.stringify(word)); note('unquotedValue'); // {"status": active}
+      } else throw FAIL; // several unquoted words: too ambiguous
+      i += word.length;
+    }
+    // Lists: each item is followed by a separator slot in `out` that is filled in later,
+    // so missing commas can be added and trailing ones dropped without moving any text.
+    function endList(slot) { if (slot >= 0 && out[slot] === ',') { out[slot] = ''; note('trailingComma'); } }
+    function sep(slot) {
+      i++;
+      if (slot >= 0 && out[slot] === '') out[slot] = ','; else note('extraComma');
+    }
+    function obj() {
+      out.push('{'); i++;
+      let slot = -1;
+      for (;;) {
+        ws();
+        if (i >= n) { endList(slot); out.push('}'); note('unclosed'); return; }
+        const c = s[i];
+        if (c === '}' || c === ']') { if (c === ']') note('bracket'); endList(slot); i++; out.push('}'); return; }
+        if (c === ',') { sep(slot); continue; }
+        if (slot >= 0 && out[slot] === '') { out[slot] = ','; note('missingComma'); }
+        if (isQuote(c)) str(true);
+        else {
+          const k = /^[A-Za-z_$0-9][\w$-]*/.exec(s.slice(i, i + 200));
+          if (!k) throw FAIL;
+          out.push(JSON.stringify(k[0])); i += k[0].length; note('unquotedKey');
+        }
+        const colon = out.push('') - 1;
+        ws();
+        if (s[i] === ':') { out.push(':'); i++; }
+        else if (s[i] === '=') { out.push(':'); i++; note('missingColon'); }
+        else { out[colon] = ':'; note('missingColon'); }
+        value();
+        slot = out.push('') - 1;
+      }
+    }
+    function arr() {
+      out.push('['); i++;
+      let slot = -1;
+      for (;;) {
+        ws();
+        if (i >= n) { endList(slot); out.push(']'); note('unclosed'); return; }
+        const c = s[i];
+        if (c === ']' || c === '}') { if (c === '}') note('bracket'); endList(slot); i++; out.push(']'); return; }
+        if (c === ',') { sep(slot); continue; }
+        if (slot >= 0 && out[slot] === '') { out[slot] = ','; note('missingComma'); }
+        value();
+        slot = out.push('') - 1;
+      }
+    }
+
+    try {
+      ws();
+      if (i >= n) return null;
+      const first = out.length;
+      value();
+      let slot = out.push('') - 1, count = 1;
+      for (;;) { // anything after the first value: stray brackets, or more values (JSON Lines)
+        ws();
+        if (i >= n) break;
+        const c = s[i];
+        if (c === '}' || c === ']') { i++; note('extraBracket'); continue; }
+        if (c === ',') { i++; if (out[slot] === '') out[slot] = ','; continue; }
+        if (out[slot] === '') out[slot] = ',';
+        value();
+        slot = out.push('') - 1; count++;
+      }
+      if (out[slot] === ',') out[slot] = '';
+      if (count > 1) { out.splice(first, 0, '['); out.push(']'); note('multiple'); }
+    } catch (e) {
+      return null; // FAIL, or too deeply nested
+    }
+    const text = out.join('');
+    if (!Object.keys(fixes).length) return null;
+    try { validate(text); } catch (e) { return null; }
+    return { text, fixes };
+  }
+
+  const pl = (n, word, plural) => n + ' ' + (n === 1 ? word : (plural || word + 's'));
+  const FIX_TEXT = {
+    wrapper: () => 'remove the JavaScript code around the JSON',
+    comment: (n) => 'remove ' + pl(n, 'comment'),
+    trailingComma: (n) => 'remove ' + pl(n, 'trailing comma'),
+    extraComma: (n) => 'remove ' + pl(n, 'extra comma'),
+    missingComma: (n) => 'add ' + pl(n, 'missing comma'),
+    missingColon: (n) => 'add ' + pl(n, 'missing colon'),
+    singleQuote: (n) => 'switch ' + pl(n, 'string') + ' to double quotes',
+    smartQuote: (n) => 'replace curly quotes in ' + pl(n, 'string'),
+    innerQuote: (n) => 'escape ' + pl(n, 'double quote') + ' inside text',
+    unquotedKey: (n) => 'put quotes around ' + pl(n, 'key'),
+    unquotedValue: (n) => 'put quotes around ' + pl(n, 'text value'),
+    literal: (n) => 'change ' + pl(n, 'True/False/None value') + ' to true/false/null',
+    special: (n) => 'replace ' + pl(n, 'undefined/NaN/Infinity value') + ' with null',
+    control: (n) => 'escape ' + pl(n, 'line break or tab', 'line breaks or tabs') + ' inside text',
+    escape: (n) => 'fix ' + pl(n, 'invalid backslash escape'),
+    number: (n) => 'rewrite ' + pl(n, 'number') + ' in JSON form (such as 007 → 7, .5 → 0.5)',
+    invisible: (n) => 'remove ' + pl(n, 'invisible character'),
+    bracket: (n) => 'fix ' + pl(n, 'mismatched bracket'),
+    unclosed: (n) => 'close ' + pl(n, 'unclosed bracket'),
+    extraBracket: (n) => 'remove ' + pl(n, 'extra closing bracket'),
+    multiple: () => 'wrap the separate values in an array',
+  };
+  function fixSummary(fixes) {
+    const parts = Object.keys(FIX_TEXT).filter((k) => fixes[k]).map((k) => FIX_TEXT[k](fixes[k]));
+    return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
+  }
+
+  /* ---------- help for each kind of error ---------- */
+  const GUIDES = {
+    trailingComma: { title: 'Trailing comma', why: 'JSON doesn\'t allow a comma after the last item in an object or array. JavaScript does, which is why this slips in so often when JSON is written by hand or copied from code.', how: 'Delete the comma just before the highlighted bracket.' },
+    singleQuote: { title: 'Single quotes', why: 'JSON only accepts double quotes around keys and strings. Single quotes usually mean the text came from JavaScript or Python code.', how: 'Replace <code>\'text\'</code> with <code>"text"</code>. If the text itself contains a double quote, write it as <code>\\"</code>.' },
+    unquotedKey: { title: 'Key without quotes', why: 'Every key in a JSON object must be a string in double quotes. <code>{name: "Ana"}</code> is a JavaScript object, not JSON.', how: 'Put double quotes around the key: <code>{"name": "Ana"}</code>.' },
+    comment: { title: 'Comment', why: 'JSON has no comments. Some tools, such as VS Code settings and <code>tsconfig.json</code>, accept a looser format called JSONC, but standard JSON parsers reject <code>//</code>, <code>/* */</code> and <code>#</code>.', how: 'Delete the comment. If the note matters, store it as data, for example <code>"_comment": "…"</code>.' },
+    newlineInString: { title: 'Line break inside a string', why: 'A JSON string must stay on one line. A real line break inside the quotes is not allowed.', how: 'Replace the line break with <code>\\n</code>. If the string was meant to end on the line before, add the missing closing quote there.' },
+    controlChar: { title: 'Invisible control character in a string', why: 'Tabs and other control characters must be escaped inside JSON strings.', how: 'Write <code>\\t</code> for a tab, or remove the character.' },
+    badEscape: { title: 'Invalid backslash escape', why: 'Inside a JSON string, a backslash starts an escape, and only <code>\\"</code> <code>\\\\</code> <code>\\/</code> <code>\\b</code> <code>\\f</code> <code>\\n</code> <code>\\r</code> <code>\\t</code> and <code>\\u00e9</code>-style codes are allowed. Windows paths like <code>C:\\Users</code> are the usual cause.', how: 'Double the backslash (<code>C:\\\\Users</code>) or use forward slashes (<code>C:/Users</code>).' },
+    special: { title: 'undefined, NaN or Infinity', why: 'These JavaScript values have no JSON form. They usually come from a printed or hand-written JavaScript object, since <code>JSON.stringify()</code> would have written <code>null</code>.', how: 'Use <code>null</code>, or a string such as <code>"NaN"</code> if the meaning matters.' },
+    pyLiteral: { title: 'Python value', why: '<code>True</code>, <code>False</code> and <code>None</code> are Python. JSON uses lowercase <code>true</code>, <code>false</code> and <code>null</code>. This happens when a Python dict is printed with <code>print()</code> or <code>str()</code> instead of <code>json.dumps()</code>.', how: 'Change them to <code>true</code>, <code>false</code> and <code>null</code>, and use <code>json.dumps()</code> in your code.' },
+    leadingZero: { title: 'Number with a leading zero', why: 'JSON numbers can\'t start with 0, except 0 itself and decimals like <code>0.5</code>.', how: 'Remove the zeros (<code>007</code> → <code>7</code>), or put the value in quotes (<code>"007"</code>) if the zeros matter, as with ZIP codes or phone numbers.' },
+    badNumber: { title: 'Invalid number', why: 'JSON numbers need digits on both sides of a decimal point, can\'t start with <code>+</code>, and can\'t be written in hex.', how: 'Write <code>0.5</code> instead of <code>.5</code>, <code>5</code> instead of <code>5.</code>, <code>1</code> instead of <code>+1</code> and <code>255</code> instead of <code>0xFF</code>.' },
+    unterminated: { title: 'Missing closing quote', why: 'A string starts at the highlighted quote but never ends.', how: 'Add the closing <code>"</code> where the text should end. Also check for a <code>\\"</code> that was meant to close the string.' },
+    eof: { title: 'The JSON is incomplete', why: 'The text ends before every <code>{</code>, <code>[</code> or value is finished. It may have been cut off while copying, downloading or logging.', how: 'Copy the full text again, or add what\'s missing at the end, usually closing <code>}</code> and <code>]</code>.' },
+    missingComma: { title: 'Missing comma', why: 'Items in an object or array must be separated by commas. The parser found a new item where it expected <code>,</code> or a closing bracket.', how: 'Add a comma at the end of the previous item, just before the highlighted spot.' },
+    missingColon: { title: 'Missing colon', why: 'Each key in an object must be followed by a colon and then the value: <code>"key": value</code>.', how: 'Add <code>:</code> after the key.' },
+    missingValue: { title: 'Missing value', why: 'A comma or colon isn\'t followed by a value, as in <code>[1,,2]</code> or <code>{"a": }</code>.', how: 'Add the value, use <code>null</code> if there is none, or remove the extra comma.' },
+    unquotedValue: { title: 'Text without quotes', why: 'Text values must be strings in double quotes. Only numbers, <code>true</code>, <code>false</code> and <code>null</code> can be written without quotes.', how: 'Put double quotes around the text: <code>"active"</code>.' },
+    extraContent: { title: 'More than one JSON value', why: 'A JSON document holds exactly one value, and nothing may follow it. One object per line is a different format called JSON Lines (NDJSON), common in logs and exports.', how: 'Remove the extra text, or wrap all the values in <code>[ ]</code> with commas between them.' },
+    smartQuote: { title: 'Curly quotes', why: '<code>“ ”</code> and <code>‘ ’</code> look like quotes but are different characters. Word processors, chat apps and some websites insert them automatically.', how: 'Replace them with straight double quotes <code>"</code>.' },
+    invisible: { title: 'Invisible character', why: 'There is a non-breaking or zero-width space at the highlighted spot (shown as ·). It looks like a normal space, but JSON doesn\'t allow it. It usually comes from copying text out of a web page or document.', how: 'Delete the character and type a normal space if one is needed.' },
+    html: { title: 'This is HTML, not JSON', why: 'The text starts with <code>&lt;</code>, so it is a web page. When a request returns an error page or a login redirect instead of data, this is what you get, and it\'s the cause of <em>Unexpected token &lt;</em> errors.', how: 'Check the URL, the status code and the login of the request that produced this text. The JSON itself can\'t be repaired because there isn\'t any.' },
+    jsWrapper: { title: 'JavaScript code around the JSON', why: 'The text starts with code, such as <code>const data =</code> or a function call. JSON is only the value itself.', how: 'Remove everything before the first <code>{</code> or <code>[</code>, and any <code>;</code> or <code>)</code> at the end.' },
+    unexpectedChar: { title: 'Unexpected character', why: 'This character can\'t appear at this point in JSON.', how: 'Check the highlighted spot for a typo, a stray character or a missing quote just before it.' },
+  };
+  function classify(text, err) {
+    let first = 0;
+    while (first < text.length && /[\s\ufeff]/.test(text[first])) first++;
+    if (err.pos === first) {
+      if (text[first] === '<') return 'html';
+      if (/^(?:export\s|const\s|let\s|var\s|module\.exports|[\w$.]+\s*=\s*[{[]|[\w$.]+\s*\(\s*[{[])/.test(text.slice(first, first + 200))) return 'jsWrapper';
+    }
+    return err.code;
   }
 
   /* ---------- formatters (text based, so numbers are copied exactly) ---------- */
@@ -241,6 +525,52 @@
   const P = (c) => '<span class="p">' + c + '</span>';
   const keyHtml = (k) => '<span class="k">' + esc(JSON.stringify(k)) + '</span>' + P(':') + ' ';
 
+  /* ---------- issue panel (shared by all tools) ---------- */
+  const guideUrl = (() => {
+    const css = document.querySelector('link[href$="style.css"]');
+    try { return new URL('guides/fix-json-errors/', css ? css.href : location.href).href; } catch (e) { return ''; }
+  })();
+  // The line with the problem (and the line before it, for context), with the exact spot marked.
+  function snippetHtml(text, pos) {
+    const lc = lineCol(text, pos);
+    const lineStart = (p) => text.lastIndexOf('\n', p - 1) + 1;
+    const clip = (t) => (t.length > 120 ? t.slice(0, 120) + '…' : t);
+    const ls = lineStart(pos);
+    let le = text.indexOf('\n', pos); if (le < 0) le = text.length;
+    let html = '';
+    if (ls > 0) {
+      const ps = lineStart(ls - 1);
+      const prev = text.slice(ps, ls - 1).replace(/\r$/, '');
+      if (prev.trim()) html += '<span class="ln">' + (lc.line - 1) + '</span><span class="ctx">' + esc(clip(prev)) + '</span>\n';
+    }
+    const line = text.slice(ls, le).replace(/\r$/, '');
+    const col = pos - ls;
+    const from = Math.max(0, col - 60), to = Math.min(line.length, col + 60);
+    const ch = line[col];
+    const shown = ch === undefined ? (text[pos] === '\n' || text[pos] === '\r' ? '↵' : ' ') : ch === '\t' ? '→' : INVISIBLE.test(ch) ? '·' : ch;
+    html += '<span class="ln">' + lc.line + '</span>' + (from > 0 ? '…' : '') + esc(line.slice(from, col)) +
+      '<mark>' + esc(shown) + '</mark>' + esc(line.slice(col + 1, to)) + (to < line.length ? '…' : '');
+    return html;
+  }
+  function describeIssue(text, err) {
+    const g = GUIDES[classify(text, err)] || GUIDES.unexpectedChar;
+    return { g, fix: text.length <= 5e6 ? repair(text) : null };
+  }
+  function issueHtml(text, err, d, opts) {
+    return '<h3>' + (opts.label ? esc(opts.label) + ': ' : '') + d.g.title + '</h3>' +
+      '<pre class="issue-snippet">' + snippetHtml(text, err.pos) + '</pre>' +
+      '<p>' + d.g.why + '</p>' +
+      '<p><strong>How to fix it:</strong> ' + d.g.how + '</p>' +
+      '<div class="issue-actions">' +
+        (d.fix ? '<button type="button" class="btn small" data-act="fix"' + (opts.side ? ' data-side="' + opts.side + '"' : '') + '>Fix automatically</button>' : '') +
+        (opts.goto ? '<button type="button" class="btn small ghost" data-act="goto">Show in editor</button>' : '') +
+        (guideUrl ? '<a class="more" href="' + guideUrl + '">More about JSON errors</a>' : '') +
+      '</div>' +
+      '<p class="issue-note">' + (d.fix
+        ? 'Auto fix will ' + esc(fixSummary(d.fix.fixes)) + '. Check the result, and use Undo if it isn\'t what you meant.'
+        : 'Auto fix can\'t repair this safely, so it needs a manual fix.') + '</p>';
+  }
+
   /* ---------- shared editor behaviour ---------- */
   const LH = 21, PAD = 12;
   const gutterCache = new WeakMap();
@@ -250,6 +580,19 @@
     const parts = new Array(lines);
     for (let k = 0; k < lines; k++) parts[k] = k + 1;
     el.textContent = parts.join('\n') + '\n\n\n';
+  }
+
+  // Replace a textarea's whole text in a way that the browser's own undo (Ctrl+Z) can reverse.
+  function replaceText(ta, text) {
+    ta.focus();
+    let ok = false;
+    if (text.length + ta.value.length < 2e6) {
+      ta.select();
+      try { ok = document.execCommand('insertText', false, text); } catch (e) { /* not supported */ }
+    }
+    if (!ok || ta.value !== text) ta.value = text;
+    ta.setSelectionRange(0, 0);
+    ta.scrollTop = 0;
   }
 
   // Tab inserts indentation. Press Esc first and the next Tab moves focus out of the field as usual.
@@ -303,6 +646,20 @@
     '"customer":{"name":"Ana Souza","email":"ana@example.com","tags":["vip","newsletter"]},' +
     '"items":[{"sku":"KB-104","name":"Mechanical keyboard","qty":1,"price":89.99},{"sku":"MS-220","name":"Wireless mouse","qty":2,"price":19.98}],' +
     '"shipping":{"carrier":"UPS","tracking":"1Z999AA10123456784","address":{"city":"Lisbon","country":"PT","postcode":"1100-148"}}}}';
+  const BROKEN_SAMPLE = [
+    '{',
+    '  // order exported from the old system',
+    "  id: 'ORD-20481',",
+    '  "status": "shipped",',
+    '  "paid": True,',
+    '  "coupon": None,',
+    '  "total": 129.95,',
+    '  "items": [',
+    '    {"sku": "KB-104", "qty": 1,},',
+    '    {"sku": "MS-220", "qty": 2}',
+    '  ],',
+    '}',
+  ].join('\n');
 
   function initFormat(mode) {
     const input = $('input'), output = $('output');
@@ -311,13 +668,22 @@
     const indentSel = $('indent'), sortKeys = $('sortKeys');
     const copyBtn = $('copyBtn'), downloadBtn = $('downloadBtn');
     const unit = () => (!indentSel ? '  ' : indentSel.value === 'tab' ? '\t' : ' '.repeat(+indentSel.value));
+    // The help panel sits right under the status bar.
+    const issueEl = document.createElement('div');
+    issueEl.className = 'issue'; issueEl.hidden = true;
+    issueEl.setAttribute('aria-live', 'polite');
+    statusEl.after(issueEl);
     let lastOutput = '';
     let lastError = null;
+    let pendingFix = null;  // repair result offered in the panel
+    let fixNote = null;     // { before, after, summary } after an auto fix, for Undo
+    let unwrapText = null;  // inner JSON when the input is a JSON string containing JSON
 
     function setStatus(kind, html) {
       statusEl.className = 'status' + (kind ? ' ' + kind : '');
       statusText.innerHTML = html;
     }
+    function hideIssue() { issueEl.hidden = true; issueEl.innerHTML = ''; pendingFix = null; unwrapText = null; }
     function placeErrLine() {
       if (!lastError) { errLine.hidden = true; return; }
       const top = PAD + (lastError.line - 1) * LH - input.scrollTop;
@@ -335,12 +701,35 @@
       lastOutput = ''; output.textContent = ''; setGutter(outGutter, 1);
       copyBtn.disabled = downloadBtn.disabled = true;
     }
+    function applyText(newText, summary) {
+      const before = input.value;
+      replaceText(input, newText);
+      fixNote = summary ? { before, after: input.value, summary } : null;
+      runFormat();
+    }
+
+    issueEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      if (btn.dataset.act === 'goto') goToError();
+      else if (btn.dataset.act === 'fix' && pendingFix) applyText(pendingFix.text, fixSummary(pendingFix.fixes));
+      else if (btn.dataset.act === 'unwrap' && unwrapText !== null) applyText(unwrapText, 'unwrapped the JSON inside the string');
+    });
+    statusEl.addEventListener('click', (e) => {
+      if (!e.target.closest('button[data-act="undo"]') || !fixNote) return;
+      const before = fixNote.before;
+      fixNote = null;
+      replaceText(input, before);
+      runFormat();
+    });
 
     function runFormat() {
       const text = input.value;
       setGutter(inGutter, countLines(text));
       $('inMeta').textContent = text ? fmtBytes(byteLength(text)) : '';
       lastError = null; placeErrLine();
+      hideIssue();
+      if (fixNote && fixNote.after !== text) fixNote = null; // edited since the fix: Undo no longer applies
       store.set('jw-input', text.length < 1e6 ? text : '');
 
       if (!text.trim()) {
@@ -356,8 +745,12 @@
           const lc = lineCol(text, e.pos);
           lastError = { pos: e.pos, line: lc.line, col: lc.col };
           placeErrLine();
-          setStatus('bad', '<strong>Line ' + lc.line + ', column ' + lc.col + ':</strong> ' + esc(e.msg) + '.<button type="button" class="goto" id="gotoErr">Show me</button>');
-          $('gotoErr').addEventListener('click', goToError);
+          setStatus('bad', '<strong>Line ' + lc.line + ', column ' + lc.col + ':</strong> ' + esc(e.msg) + '.');
+          const d = describeIssue(text, e);
+          pendingFix = d.fix;
+          issueEl.className = 'issue';
+          issueEl.innerHTML = issueHtml(text, e, d, { goto: true });
+          issueEl.hidden = false;
         } else {
           setStatus('bad', 'This JSON is nested too deeply to check.');
         }
@@ -384,11 +777,30 @@
       copyBtn.disabled = downloadBtn.disabled = false;
 
       const inB = byteLength(text), outB = byteLength(out);
+      let msg;
       if (mode === 'minify') {
         const pct = inB ? Math.round((1 - outB / inB) * 100) : 0;
-        setStatus('ok', '<strong>Valid JSON.</strong> Minified from ' + fmtBytes(inB) + ' to ' + fmtBytes(outB) + (pct > 0 ? ' (' + pct + '% smaller).' : '. It was already minified.'));
+        msg = '<strong>Valid JSON.</strong> Minified from ' + fmtBytes(inB) + ' to ' + fmtBytes(outB) + (pct > 0 ? ' (' + pct + '% smaller).' : '. It was already minified.');
       } else {
-        setStatus('ok', '<strong>Valid JSON.</strong> ' + lines.toLocaleString() + ' lines, ' + fmtBytes(outB) + '.');
+        msg = '<strong>Valid JSON.</strong> ' + lines.toLocaleString() + ' lines, ' + fmtBytes(outB) + '.';
+      }
+      if (fixNote) msg += ' Auto fix: ' + esc(fixNote.summary) + '.<button type="button" class="goto" data-act="undo">Undo</button>';
+      setStatus('ok', msg);
+
+      // Valid, but a string that holds more JSON ("double-encoded"): offer to unwrap it.
+      if (text.length < 5e6 && /^[\s\ufeff]*"/.test(text)) {
+        const v = parseJSON(text);
+        if (/^\s*[{[]/.test(v)) {
+          try {
+            validate(v);
+            unwrapText = v;
+            issueEl.className = 'issue info';
+            issueEl.innerHTML = '<h3>This is JSON inside a string</h3>' +
+              '<p>The whole document is one string, and that string contains JSON with its quotes escaped as <code>\\"</code>. This happens when JSON is encoded twice, for example by calling <code>JSON.stringify()</code> on text that was already JSON.</p>' +
+              '<div class="issue-actions"><button type="button" class="btn small" data-act="unwrap">Unwrap it</button></div>';
+            issueEl.hidden = false;
+          } catch (e) { /* the string isn't JSON: nothing to suggest */ }
+        }
       }
     }
     const scheduleFormat = debounce(runFormat, () => (input.value.length > 1e6 ? 400 : 120));
@@ -411,6 +823,8 @@
     });
     $('clearBtn').addEventListener('click', () => { input.value = ''; runFormat(); input.focus(); });
     $('sampleBtn').addEventListener('click', () => { input.value = SAMPLE; runFormat(); });
+    const brokenBtn = $('brokenBtn');
+    if (brokenBtn) brokenBtn.addEventListener('click', () => { input.value = BROKEN_SAMPLE; runFormat(); });
     $('fileInput').addEventListener('change', (e) => { readFileInto(e.target.files[0], input, runFormat); e.target.value = ''; });
     attachDrop(input, runFormat);
 
@@ -502,7 +916,10 @@
     if (!text.trim()) return { empty: true };
     try { validate(text); return { value: parseJSON(text) }; }
     catch (e) {
-      if (e && e.jsonError) { const lc = lineCol(text, e.pos); return { error: label + ' has an error on line ' + lc.line + ', column ' + lc.col + ': ' + e.msg + '.' }; }
+      if (e && e.jsonError) {
+        const lc = lineCol(text, e.pos);
+        return { error: label + ' has an error on line ' + lc.line + ', column ' + lc.col + ': ' + e.msg + '.', err: e, text };
+      }
       return { error: label + ' could not be read.' };
     }
   }
@@ -534,6 +951,11 @@
 
   function initCompare() {
     const left = $('left'), right = $('right');
+    const sides = { left, right };
+    const issuesEl = document.createElement('div');
+    issuesEl.className = 'issues';
+    $('diffSummary').after(issuesEl);
+    let fixes = {};
 
     function runCompare() {
       const lt = left.value, rt = right.value;
@@ -543,9 +965,15 @@
       $('rightMeta').textContent = rt ? fmtBytes(byteLength(rt)) : '';
       const sum = $('diffSummary'), diffEl = $('diff'), list = $('changeList');
       const A = parseSide(lt, 'Original'), B = parseSide(rt, 'Changed');
-      diffEl.innerHTML = ''; list.innerHTML = '';
+      diffEl.innerHTML = ''; list.innerHTML = ''; issuesEl.innerHTML = ''; fixes = {};
       if (A.error || B.error) {
         sum.innerHTML = [A.error, B.error].filter(Boolean).map((m) => '<span class="chip err">' + esc(m) + '</span>').join('');
+        [[A, 'Original', 'left'], [B, 'Changed', 'right']].forEach(([S, label, side]) => {
+          if (!S.err) return;
+          const d = describeIssue(S.text, S.err);
+          fixes[side] = d.fix;
+          issuesEl.insertAdjacentHTML('beforeend', '<div class="issue">' + issueHtml(S.text, S.err, d, { label, side }) + '</div>');
+        });
         return;
       }
       if (A.empty || B.empty) {
@@ -579,6 +1007,14 @@
       }).join('') + (changes.length > 2000 ? '<li>…and ' + (changes.length - 2000).toLocaleString() + ' more</li>' : '');
     }
 
+    issuesEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act="fix"]');
+      if (!btn || !fixes[btn.dataset.side]) return;
+      const fix = fixes[btn.dataset.side];
+      replaceText(sides[btn.dataset.side], fix.text);
+      toast('Fixed. Press Ctrl+Z in the box to undo');
+      runCompare();
+    });
     $('changeList').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-row]');
       if (!btn) return;
@@ -623,5 +1059,5 @@
   else if (tool === 'compare') initCompare();
 
   // Expose the pure functions for testing.
-  window.JSONWorkbench = { validate, minify, beautify, sortDeep, parseJSON };
+  window.JSONWorkbench = { validate, minify, beautify, sortDeep, parseJSON, repair, classify, fixSummary };
 })();
