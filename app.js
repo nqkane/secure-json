@@ -1,4 +1,5 @@
-/* JSON Workbench — all processing happens locally in the browser. */
+/* JSON Workbench — all processing happens locally in the browser.
+ * Each tool page sets <body data-tool="beautify|minify|compare">; this script wires up that tool. */
 (() => {
   'use strict';
 
@@ -10,8 +11,9 @@
   };
   const esc = (s) => s.replace(/[&<>]/g, (c) => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'));
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
+  // validate() accepts a leading byte order mark, JSON.parse() does not, so strip it first.
+  const parseJSON = (t) => JSON.parse(t.charCodeAt(0) === 0xfeff ? t.slice(1) : t);
 
   function byteLength(str) {
     let n = 0;
@@ -206,7 +208,8 @@
   function sortDeep(v) {
     if (Array.isArray(v)) return v.map(sortDeep);
     if (isObj(v)) {
-      const o = {};
+      // A prototype-less object, so a key named "__proto__" is stored as a normal key instead of being dropped.
+      const o = Object.create(null);
       Object.keys(v).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).forEach((k) => { o[k] = sortDeep(v[k]); });
       return o;
     }
@@ -238,20 +241,9 @@
   const P = (c) => '<span class="p">' + c + '</span>';
   const keyHtml = (k) => '<span class="k">' + esc(JSON.stringify(k)) + '</span>' + P(':') + ' ';
 
-  /* ---------- elements ---------- */
-  const input = $('input'), output = $('output');
-  const inGutter = $('inGutter'), outGutter = $('outGutter'), errLine = $('errLine');
-  const statusEl = $('status'), statusText = $('statusText');
-  const indentSel = $('indent'), sortKeys = $('sortKeys');
-  const copyBtn = $('copyBtn'), downloadBtn = $('downloadBtn');
-  const left = $('left'), right = $('right');
+  /* ---------- shared editor behaviour ---------- */
   const LH = 21, PAD = 12;
-
-  let mode = 'beautify';
-  let lastOutput = '';
-  let lastError = null;
   const gutterCache = new WeakMap();
-
   function setGutter(el, lines) {
     if (gutterCache.get(el) === lines) return;
     gutterCache.set(el, lines);
@@ -259,93 +251,26 @@
     for (let k = 0; k < lines; k++) parts[k] = k + 1;
     el.textContent = parts.join('\n') + '\n\n\n';
   }
-  const unit = () => (indentSel.value === 'tab' ? '\t' : ' '.repeat(+indentSel.value));
 
-  /* ---------- format view ---------- */
-  function setStatus(kind, html) {
-    statusEl.className = 'status' + (kind ? ' ' + kind : '');
-    statusText.innerHTML = html;
-  }
-  function placeErrLine() {
-    if (!lastError) { errLine.hidden = true; return; }
-    const top = PAD + (lastError.line - 1) * LH - input.scrollTop;
-    errLine.hidden = top < 0 || top > input.clientHeight;
-    errLine.style.top = top + 'px';
-  }
-  function goToError() {
-    if (!lastError) return;
-    input.focus();
-    input.setSelectionRange(lastError.pos, Math.min(lastError.pos + 1, input.value.length));
-    input.scrollTop = Math.max(0, (lastError.line - 1) * LH - input.clientHeight / 3);
-    placeErrLine();
-  }
-
-  function runFormat() {
-    const text = input.value;
-    setGutter(inGutter, countLines(text));
-    $('inMeta').textContent = text ? fmtBytes(byteLength(text)) : '';
-    lastError = null; placeErrLine();
-    store.set('jw-input', text.length < 1e6 ? text : '');
-
-    if (!text.trim()) {
-      lastOutput = ''; output.textContent = ''; setGutter(outGutter, 1);
-      copyBtn.disabled = downloadBtn.disabled = true;
-      setStatus('', 'Paste JSON on the left to get started.');
-      return;
-    }
-    try {
-      validate(text);
-    } catch (e) {
-      lastOutput = ''; output.textContent = ''; setGutter(outGutter, 1);
-      copyBtn.disabled = downloadBtn.disabled = true;
-      if (e && e.jsonError) {
-        const lc = lineCol(text, e.pos);
-        lastError = { pos: e.pos, line: lc.line, col: lc.col };
-        placeErrLine();
-        setStatus('bad', '<strong>Line ' + lc.line + ', column ' + lc.col + ':</strong> ' + esc(e.msg) + '.<button type="button" class="goto" id="gotoErr">Show me</button>');
-        $('gotoErr').addEventListener('click', goToError);
-      } else {
-        setStatus('bad', 'This JSON is nested too deeply to check.');
-      }
-      return;
-    }
-
-    let out;
-    if (sortKeys.checked) {
-      const v = sortDeep(JSON.parse(text));
-      out = mode === 'minify' ? JSON.stringify(v) : JSON.stringify(v, null, unit());
-    } else {
-      out = mode === 'minify' ? minify(text) : beautify(text, unit());
-    }
-    lastOutput = out;
-    if (out.length < 3e6) output.innerHTML = highlight(out); else output.textContent = out;
-    const lines = countLines(out);
-    setGutter(outGutter, lines);
-    copyBtn.disabled = downloadBtn.disabled = false;
-
-    const inB = byteLength(text), outB = byteLength(out);
-    if (mode === 'minify') {
-      const pct = inB ? Math.round((1 - outB / inB) * 100) : 0;
-      setStatus('ok', '<strong>Valid JSON.</strong> Minified from ' + fmtBytes(inB) + ' to ' + fmtBytes(outB) + (pct > 0 ? ' (' + pct + '% smaller).' : '. It was already minified.'));
-    } else {
-      setStatus('ok', '<strong>Valid JSON.</strong> ' + lines.toLocaleString() + ' lines, ' + fmtBytes(outB) + '.');
-    }
-  }
-  const scheduleFormat = debounce(runFormat, () => (input.value.length > 1e6 ? 400 : 120));
-
-  input.addEventListener('input', scheduleFormat);
-  input.addEventListener('scroll', () => { inGutter.scrollTop = input.scrollTop; placeErrLine(); });
-  output.addEventListener('scroll', () => { outGutter.scrollTop = output.scrollTop; });
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      // Insert indentation instead of leaving the field. Esc then Tab still moves focus.
-      if (input.dataset.escaped) { delete input.dataset.escaped; return; }
+  // Tab inserts indentation. Press Esc first and the next Tab moves focus out of the field as usual.
+  function enableTabKey(ta, getUnit) {
+    let released = false;
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { released = true; return; }
+      const wasReleased = released;
+      released = false;
+      if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || wasReleased) return;
       e.preventDefault();
-      document.execCommand ? document.execCommand('insertText', false, unit()) : null;
-    } else if (e.key === 'Escape') input.dataset.escaped = '1';
-  });
-  indentSel.addEventListener('change', () => { store.set('jw-indent', indentSel.value); runFormat(); });
-  sortKeys.addEventListener('change', () => { store.set('jw-sort', sortKeys.checked ? '1' : ''); runFormat(); });
+      const u = getUnit();
+      let ok = false;
+      try { ok = document.execCommand('insertText', false, u); } catch (err) { /* not supported */ }
+      if (!ok) {
+        ta.setRangeText(u, ta.selectionStart, ta.selectionEnd, 'end');
+        ta.dispatchEvent(new Event('input'));
+      }
+    });
+    ta.addEventListener('blur', () => { released = false; });
+  }
 
   async function copyText(t) {
     try { await navigator.clipboard.writeText(t); return true; }
@@ -357,23 +282,6 @@
       ta.remove(); return ok;
     }
   }
-  copyBtn.addEventListener('click', async () => { toast((await copyText(lastOutput)) ? 'Copied' : 'Copy failed. Select the text and copy it manually'); });
-  downloadBtn.addEventListener('click', () => {
-    const blob = new Blob([lastOutput], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = mode === 'minify' ? 'minified.json' : 'formatted.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  });
-  $('clearBtn').addEventListener('click', () => { input.value = ''; runFormat(); input.focus(); });
-
-  const SAMPLE = '{"order":{"id":"ORD-20481","created":"2026-03-14T09:26:53Z","status":"shipped","total":129.95,"currency":"USD","paid":true,"coupon":null,' +
-    '"customer":{"name":"Ana Souza","email":"ana@example.com","tags":["vip","newsletter"]},' +
-    '"items":[{"sku":"KB-104","name":"Mechanical keyboard","qty":1,"price":89.99},{"sku":"MS-220","name":"Wireless mouse","qty":2,"price":19.98}],' +
-    '"shipping":{"carrier":"UPS","tracking":"1Z999AA10123456784","address":{"city":"Lisbon","country":"PT","postcode":"1100-148"}}}}';
-  $('sampleBtn').addEventListener('click', () => { input.value = SAMPLE; runFormat(); });
-
   function readFileInto(file, ta, after) {
     if (!file) return;
     const r = new FileReader();
@@ -381,7 +289,6 @@
     r.onerror = () => toast('Could not read that file');
     r.readAsText(file);
   }
-  $('fileInput').addEventListener('change', (e) => { readFileInto(e.target.files[0], input, runFormat); e.target.value = ''; });
   function attachDrop(ta, after) {
     const box = ta.closest('.editor');
     ['dragenter', 'dragover'].forEach((ev) => box.addEventListener(ev, (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); box.classList.add('drag'); } }));
@@ -390,9 +297,132 @@
       if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); readFileInto(e.dataTransfer.files[0], ta, after); }
     });
   }
-  attachDrop(input, runFormat);
 
-  /* ---------- compare view ---------- */
+  /* ---------- beautify / minify page ---------- */
+  const SAMPLE = '{"order":{"id":"ORD-20481","created":"2026-03-14T09:26:53Z","status":"shipped","total":129.95,"currency":"USD","paid":true,"coupon":null,' +
+    '"customer":{"name":"Ana Souza","email":"ana@example.com","tags":["vip","newsletter"]},' +
+    '"items":[{"sku":"KB-104","name":"Mechanical keyboard","qty":1,"price":89.99},{"sku":"MS-220","name":"Wireless mouse","qty":2,"price":19.98}],' +
+    '"shipping":{"carrier":"UPS","tracking":"1Z999AA10123456784","address":{"city":"Lisbon","country":"PT","postcode":"1100-148"}}}}';
+
+  function initFormat(mode) {
+    const input = $('input'), output = $('output');
+    const inGutter = $('inGutter'), outGutter = $('outGutter'), errLine = $('errLine');
+    const statusEl = $('status'), statusText = $('statusText');
+    const indentSel = $('indent'), sortKeys = $('sortKeys');
+    const copyBtn = $('copyBtn'), downloadBtn = $('downloadBtn');
+    const unit = () => (!indentSel ? '  ' : indentSel.value === 'tab' ? '\t' : ' '.repeat(+indentSel.value));
+    let lastOutput = '';
+    let lastError = null;
+
+    function setStatus(kind, html) {
+      statusEl.className = 'status' + (kind ? ' ' + kind : '');
+      statusText.innerHTML = html;
+    }
+    function placeErrLine() {
+      if (!lastError) { errLine.hidden = true; return; }
+      const top = PAD + (lastError.line - 1) * LH - input.scrollTop;
+      errLine.hidden = top < 0 || top > input.clientHeight;
+      errLine.style.top = top + 'px';
+    }
+    function goToError() {
+      if (!lastError) return;
+      input.focus();
+      input.setSelectionRange(lastError.pos, Math.min(lastError.pos + 1, input.value.length));
+      input.scrollTop = Math.max(0, (lastError.line - 1) * LH - input.clientHeight / 3);
+      placeErrLine();
+    }
+    function clearOutput() {
+      lastOutput = ''; output.textContent = ''; setGutter(outGutter, 1);
+      copyBtn.disabled = downloadBtn.disabled = true;
+    }
+
+    function runFormat() {
+      const text = input.value;
+      setGutter(inGutter, countLines(text));
+      $('inMeta').textContent = text ? fmtBytes(byteLength(text)) : '';
+      lastError = null; placeErrLine();
+      store.set('jw-input', text.length < 1e6 ? text : '');
+
+      if (!text.trim()) {
+        clearOutput();
+        setStatus('', 'Paste JSON on the left to get started.');
+        return;
+      }
+      try {
+        validate(text);
+      } catch (e) {
+        clearOutput();
+        if (e && e.jsonError) {
+          const lc = lineCol(text, e.pos);
+          lastError = { pos: e.pos, line: lc.line, col: lc.col };
+          placeErrLine();
+          setStatus('bad', '<strong>Line ' + lc.line + ', column ' + lc.col + ':</strong> ' + esc(e.msg) + '.<button type="button" class="goto" id="gotoErr">Show me</button>');
+          $('gotoErr').addEventListener('click', goToError);
+        } else {
+          setStatus('bad', 'This JSON is nested too deeply to check.');
+        }
+        return;
+      }
+
+      let out;
+      try {
+        if (sortKeys && sortKeys.checked) {
+          const v = sortDeep(parseJSON(text));
+          out = mode === 'minify' ? JSON.stringify(v) : JSON.stringify(v, null, unit());
+        } else {
+          out = mode === 'minify' ? minify(text) : beautify(text, unit());
+        }
+      } catch (e) {
+        clearOutput();
+        setStatus('bad', 'This JSON is too large or too deeply nested to sort. Turn off sorting and try again.');
+        return;
+      }
+      lastOutput = out;
+      if (out.length < 3e6) output.innerHTML = highlight(out); else output.textContent = out;
+      const lines = countLines(out);
+      setGutter(outGutter, lines);
+      copyBtn.disabled = downloadBtn.disabled = false;
+
+      const inB = byteLength(text), outB = byteLength(out);
+      if (mode === 'minify') {
+        const pct = inB ? Math.round((1 - outB / inB) * 100) : 0;
+        setStatus('ok', '<strong>Valid JSON.</strong> Minified from ' + fmtBytes(inB) + ' to ' + fmtBytes(outB) + (pct > 0 ? ' (' + pct + '% smaller).' : '. It was already minified.'));
+      } else {
+        setStatus('ok', '<strong>Valid JSON.</strong> ' + lines.toLocaleString() + ' lines, ' + fmtBytes(outB) + '.');
+      }
+    }
+    const scheduleFormat = debounce(runFormat, () => (input.value.length > 1e6 ? 400 : 120));
+
+    input.addEventListener('input', scheduleFormat);
+    input.addEventListener('scroll', () => { inGutter.scrollTop = input.scrollTop; placeErrLine(); });
+    output.addEventListener('scroll', () => { outGutter.scrollTop = output.scrollTop; });
+    enableTabKey(input, unit);
+    if (indentSel) indentSel.addEventListener('change', () => { store.set('jw-indent', indentSel.value); runFormat(); });
+    if (sortKeys) sortKeys.addEventListener('change', () => { store.set('jw-sort', sortKeys.checked ? '1' : ''); runFormat(); });
+
+    copyBtn.addEventListener('click', async () => { toast((await copyText(lastOutput)) ? 'Copied' : 'Copy failed. Select the text and copy it manually'); });
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([lastOutput], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = mode === 'minify' ? 'minified.json' : 'formatted.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    $('clearBtn').addEventListener('click', () => { input.value = ''; runFormat(); input.focus(); });
+    $('sampleBtn').addEventListener('click', () => { input.value = SAMPLE; runFormat(); });
+    $('fileInput').addEventListener('change', (e) => { readFileInto(e.target.files[0], input, runFormat); e.target.value = ''; });
+    attachDrop(input, runFormat);
+
+    // Beautify and Minify share the saved input, so switching tools keeps your JSON.
+    const savedIndent = store.get('jw-indent');
+    if (indentSel && savedIndent) indentSel.value = savedIndent;
+    if (sortKeys) sortKeys.checked = store.get('jw-sort') === '1';
+    input.value = store.get('jw-input') || '';
+    runFormat();
+  }
+
+  /* ---------- compare page ---------- */
   function childPath(path, k) {
     if (typeof k === 'number') return path + '[' + k + ']';
     return /^[A-Za-z_$][\w$]*$/.test(k) ? path + '.' + k : path + '[' + JSON.stringify(k) + ']';
@@ -470,50 +500,11 @@
 
   function parseSide(text, label) {
     if (!text.trim()) return { empty: true };
-    try { validate(text); return { value: JSON.parse(text) }; }
+    try { validate(text); return { value: parseJSON(text) }; }
     catch (e) {
       if (e && e.jsonError) { const lc = lineCol(text, e.pos); return { error: label + ' has an error on line ' + lc.line + ', column ' + lc.col + ': ' + e.msg + '.' }; }
       return { error: label + ' could not be read.' };
     }
-  }
-
-  function runCompare() {
-    const lt = left.value, rt = right.value;
-    store.set('jw-left', lt.length < 5e5 ? lt : '');
-    store.set('jw-right', rt.length < 5e5 ? rt : '');
-    $('leftMeta').textContent = lt ? fmtBytes(byteLength(lt)) : '';
-    $('rightMeta').textContent = rt ? fmtBytes(byteLength(rt)) : '';
-    const sum = $('diffSummary'), diffEl = $('diff'), list = $('changeList');
-    const A = parseSide(lt, 'Original'), B = parseSide(rt, 'Changed');
-    diffEl.innerHTML = ''; list.innerHTML = '';
-    if (A.error || B.error) {
-      sum.innerHTML = [A.error, B.error].filter(Boolean).map((m) => '<span class="chip err">' + esc(m) + '</span>').join('');
-      return;
-    }
-    if (A.empty || B.empty) {
-      sum.innerHTML = (A.empty && B.empty) ? '' : '<span class="chip same">Paste JSON in both boxes to see the differences.</span>';
-      return;
-    }
-    const rows = [], changes = [];
-    merge(A.value, B.value, true, true, '$', 0, '', '', '', rows, changes);
-
-    const counts = { add: 0, del: 0, chg: 0 };
-    changes.forEach((c) => counts[c.kind]++);
-    if (!changes.length) {
-      sum.innerHTML = '<span class="chip same">No differences. Both documents contain the same data.</span>';
-    } else {
-      sum.innerHTML =
-        '<span class="chip add">' + counts.add + ' added</span>' +
-        '<span class="chip del">' + counts.del + ' removed</span>' +
-        '<span class="chip chg">' + counts.chg + ' changed</span>';
-    }
-    renderDiff(rows, $('onlyDiffs').checked && changes.length > 0);
-
-    list.innerHTML = changes.slice(0, 2000).map((c, x) => {
-      const label = c.kind === 'add' ? 'Added' : c.kind === 'del' ? 'Removed' : 'Changed';
-      const detail = c.kind === 'chg' ? short(c.a) + ' → ' + short(c.b) : short(c.kind === 'add' ? c.b : c.a);
-      return '<li><span class="tag ' + c.kind + '">' + label + '</span><span><button type="button" data-row="' + c.row + '">' + esc(c.path) + '</button> <span class="meta">' + esc(detail) + '</span></span></li>';
-    }).join('') + (changes.length > 2000 ? '<li>…and ' + (changes.length - 2000).toLocaleString() + ' more</li>' : '');
   }
 
   function renderDiff(rows, onlyDiffs) {
@@ -541,69 +532,96 @@
     $('diff').innerHTML = html.join('');
   }
 
-  $('changeList').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-row]');
-    if (!btn) return;
-    const tr = $('diff').querySelector('tr[data-i="' + btn.dataset.row + '"]');
-    if (!tr) return;
-    tr.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash');
-  });
-  const scheduleCompare = debounce(runCompare, () => (left.value.length + right.value.length > 1e6 ? 500 : 200));
-  left.addEventListener('input', scheduleCompare);
-  right.addEventListener('input', scheduleCompare);
-  $('onlyDiffs').addEventListener('change', runCompare);
-  $('swapBtn').addEventListener('click', () => { const t = left.value; left.value = right.value; right.value = t; runCompare(); });
-  $('cmpClearBtn').addEventListener('click', () => { left.value = right.value = ''; runCompare(); left.focus(); });
-  attachDrop(left, runCompare);
-  attachDrop(right, runCompare);
-  $('cmpSampleBtn').addEventListener('click', () => {
-    left.value = JSON.stringify({ name: 'checkout-service', version: '2.3.0', port: 8080, debug: true,
-      database: { host: 'db.internal', pool: 10, ssl: false }, features: ['coupons', 'gift-cards'], owner: 'payments' }, null, 2);
-    right.value = JSON.stringify({ version: '2.4.0', name: 'checkout-service', port: 8080,
-      database: { host: 'db.internal', pool: 25, ssl: true, timeoutMs: 3000 }, features: ['coupons', 'gift-cards', 'wallets'], owner: 'payments' }, null, 2);
-    runCompare();
-  });
+  function initCompare() {
+    const left = $('left'), right = $('right');
 
-  /* ---------- modes, theme, restore ---------- */
-  const tabs = [...document.querySelectorAll('.modes [role="tab"]')];
-  function setMode(m, focus) {
-    if (!['beautify', 'minify', 'compare'].includes(m)) m = 'beautify';
-    mode = m;
-    tabs.forEach((t) => { const on = t.dataset.mode === m; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
-    $('formatView').hidden = m === 'compare';
-    $('compareView').hidden = m !== 'compare';
-    $('outLabel').textContent = m === 'minify' ? 'Minified' : 'Beautified';
-    $('indentField').style.visibility = m === 'minify' ? 'hidden' : '';
-    if (location.hash.slice(1) !== m) history.replaceState(null, '', '#' + m);
-    if (m === 'compare') runCompare(); else runFormat();
-  }
-  tabs.forEach((t, x) => {
-    t.addEventListener('click', () => setMode(t.dataset.mode));
-    t.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        const next = tabs[(x + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-        setMode(next.dataset.mode, true);
+    function runCompare() {
+      const lt = left.value, rt = right.value;
+      store.set('jw-left', lt.length < 5e5 ? lt : '');
+      store.set('jw-right', rt.length < 5e5 ? rt : '');
+      $('leftMeta').textContent = lt ? fmtBytes(byteLength(lt)) : '';
+      $('rightMeta').textContent = rt ? fmtBytes(byteLength(rt)) : '';
+      const sum = $('diffSummary'), diffEl = $('diff'), list = $('changeList');
+      const A = parseSide(lt, 'Original'), B = parseSide(rt, 'Changed');
+      diffEl.innerHTML = ''; list.innerHTML = '';
+      if (A.error || B.error) {
+        sum.innerHTML = [A.error, B.error].filter(Boolean).map((m) => '<span class="chip err">' + esc(m) + '</span>').join('');
+        return;
       }
-    });
-  });
-  window.addEventListener('hashchange', () => setMode(location.hash.slice(1)));
+      if (A.empty || B.empty) {
+        sum.innerHTML = (A.empty && B.empty) ? '' : '<span class="chip same">Paste JSON in both boxes to see the differences.</span>';
+        return;
+      }
+      const rows = [], changes = [];
+      try {
+        merge(A.value, B.value, true, true, '$', 0, '', '', '', rows, changes);
+      } catch (e) {
+        sum.innerHTML = '<span class="chip err">These documents are too large or too deeply nested to compare.</span>';
+        return;
+      }
 
-  $('themeBtn').addEventListener('click', () => {
+      const counts = { add: 0, del: 0, chg: 0 };
+      changes.forEach((c) => counts[c.kind]++);
+      if (!changes.length) {
+        sum.innerHTML = '<span class="chip same">No differences. Both documents contain the same data.</span>';
+      } else {
+        sum.innerHTML =
+          '<span class="chip add">' + counts.add + ' added</span>' +
+          '<span class="chip del">' + counts.del + ' removed</span>' +
+          '<span class="chip chg">' + counts.chg + ' changed</span>';
+      }
+      renderDiff(rows, $('onlyDiffs').checked && changes.length > 0);
+
+      list.innerHTML = changes.slice(0, 2000).map((c) => {
+        const label = c.kind === 'add' ? 'Added' : c.kind === 'del' ? 'Removed' : 'Changed';
+        const detail = c.kind === 'chg' ? short(c.a) + ' → ' + short(c.b) : short(c.kind === 'add' ? c.b : c.a);
+        return '<li><span class="tag ' + c.kind + '">' + label + '</span><span><button type="button" data-row="' + c.row + '">' + esc(c.path) + '</button> <span class="meta">' + esc(detail) + '</span></span></li>';
+      }).join('') + (changes.length > 2000 ? '<li>…and ' + (changes.length - 2000).toLocaleString() + ' more</li>' : '');
+    }
+
+    $('changeList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-row]');
+      if (!btn) return;
+      const tr = $('diff').querySelector('tr[data-i="' + btn.dataset.row + '"]');
+      if (!tr) return;
+      tr.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash');
+    });
+    const scheduleCompare = debounce(runCompare, () => (left.value.length + right.value.length > 1e6 ? 500 : 200));
+    [left, right].forEach((ta) => {
+      ta.addEventListener('input', scheduleCompare);
+      enableTabKey(ta, () => IND);
+      attachDrop(ta, runCompare);
+    });
+    $('onlyDiffs').addEventListener('change', runCompare);
+    $('swapBtn').addEventListener('click', () => { const t = left.value; left.value = right.value; right.value = t; runCompare(); });
+    $('cmpClearBtn').addEventListener('click', () => { left.value = right.value = ''; runCompare(); left.focus(); });
+    $('cmpSampleBtn').addEventListener('click', () => {
+      left.value = JSON.stringify({ name: 'checkout-service', version: '2.3.0', port: 8080, debug: true,
+        database: { host: 'db.internal', pool: 10, ssl: false }, features: ['coupons', 'gift-cards'], owner: 'payments' }, null, 2);
+      right.value = JSON.stringify({ version: '2.4.0', name: 'checkout-service', port: 8080,
+        database: { host: 'db.internal', pool: 25, ssl: true, timeoutMs: 3000 }, features: ['coupons', 'gift-cards', 'wallets'], owner: 'payments' }, null, 2);
+      runCompare();
+    });
+
+    left.value = store.get('jw-left') || '';
+    right.value = store.get('jw-right') || '';
+    runCompare();
+  }
+
+  /* ---------- theme (every page) + start the page's tool ---------- */
+  const themeBtn = $('themeBtn');
+  if (themeBtn) themeBtn.addEventListener('click', () => {
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = dark ? 'light' : 'dark';
     store.set('jw-theme', root.dataset.theme);
   });
 
-  const savedIndent = store.get('jw-indent');
-  if (savedIndent) indentSel.value = savedIndent;
-  sortKeys.checked = store.get('jw-sort') === '1';
-  input.value = store.get('jw-input') || '';
-  left.value = store.get('jw-left') || '';
-  right.value = store.get('jw-right') || '';
-  setMode(location.hash.slice(1) || 'beautify');
+  const tool = document.body.dataset.tool;
+  if (tool === 'beautify' || tool === 'minify') initFormat(tool);
+  else if (tool === 'compare') initCompare();
 
   // Expose the pure functions for testing.
-  window.JSONWorkbench = { validate, minify, beautify, sortDeep };
+  window.JSONWorkbench = { validate, minify, beautify, sortDeep, parseJSON };
 })();

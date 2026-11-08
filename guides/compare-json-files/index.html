@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Compare Two JSON Files (jq, Python, JavaScript) | JSON Workbench</title>
+<meta name="description" content="Why a text diff is the wrong tool for JSON, and how to compare JSON files by their data with jq, Python, Node.js and online, including ignoring key order, array order and fields.">
+<link rel="canonical" href="https://example.com/guides/compare-json-files/">
+<meta property="og:title" content="How to compare two JSON files">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://example.com/guides/compare-json-files/">
+<meta name="theme-color" content="#F2F4F1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232346D6'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' fill='white' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<script>try{var t=localStorage.getItem('jw-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"How to compare two JSON files","datePublished":"2026-11-08","dateModified":"2026-11-08","author":{"@type":"Organization","name":"JSON Workbench"},"mainEntityOfPage":"https://example.com/guides/compare-json-files/"}
+</script>
+</head>
+<body>
+<header class="site-head wrap">
+  <a class="brand" href="../../" aria-label="JSON Workbench home"><span class="brand-mark" aria-hidden="true">{}</span>JSON Workbench</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../">Guides</a>
+    <a href="../../about/">About</a>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch color theme">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main class="prose wrap" style="margin-top:1rem">
+  <p class="crumbs"><a href="../">Guides</a> / Compare JSON files</p>
+  <h1>How to compare two JSON files</h1>
+  <p class="byline">Updated November 8, 2026</p>
+
+  <p>You have two versions of a config file, two API responses, or the expected and actual output of a test, and you want to know what changed. A normal text diff is the obvious tool, but for JSON it often shows far more "changes" than there really are. This guide explains why, and shows how to compare JSON by its data instead.</p>
+  <p class="callout">For a quick visual comparison, paste both documents into <a href="../../json-compare/">JSON Compare</a>. It ignores key order and formatting, and lists every added, removed and changed value with its path.</p>
+
+  <h2>Why <code>diff</code> shows too much</h2>
+  <p>These two documents contain exactly the same data:</p>
+  <pre><code>{"name": "checkout", "port": 8080, "debug": false}</code></pre>
+  <pre><code>{
+  "debug": false,
+  "name": "checkout",
+  "port": 8080
+}</code></pre>
+  <p>A line-based diff reports that every line changed. In JSON, the order of keys in an object has no meaning, and whitespace between values has no meaning either. Tools and libraries rewrite both all the time. To find real changes you need to either <strong>normalize</strong> both files first, so equal data produces equal text, or <strong>compare the parsed data</strong> directly.</p>
+
+  <h2>Normalize, then diff (jq)</h2>
+  <p><a href="https://jqlang.org/">jq</a> with <code>-S</code> sorts keys at every level, which gives both files the same layout. In bash or zsh:</p>
+  <pre><code>diff -u &lt;(jq -S . a.json) &lt;(jq -S . b.json)</code></pre>
+  <p>This keeps the familiar diff output and works with any diff viewer. To only check whether two files are equal, let jq compare the data:</p>
+  <pre><code>jq -n --slurpfile a a.json --slurpfile b b.json '$a == $b'   # prints true or false</code></pre>
+
+  <h2>Python</h2>
+  <p>Parsed JSON objects become dictionaries, and dictionary equality ignores key order:</p>
+  <pre><code>import json
+
+with open("a.json") as f: a = json.load(f)
+with open("b.json") as f: b = json.load(f)
+
+print(a == b)  # True if the data is the same</code></pre>
+  <p>To see <em>what</em> changed, the <code>deepdiff</code> package (<code>pip install deepdiff</code>) reports each difference with its path:</p>
+  <pre><code>from deepdiff import DeepDiff
+
+print(DeepDiff(a, b))
+# Output, simplified:
+# {'dictionary_item_added': ["root['database']['timeoutMs']"],
+#  'values_changed': {"root['database']['pool']": {'new_value': 25, 'old_value': 10}}}
+
+DeepDiff(a, b, ignore_order=True)  # treat arrays as unordered</code></pre>
+
+  <h2>JavaScript and Node.js</h2>
+  <p><code>===</code> compares object identity, not contents, so two equal objects are never <code>===</code>. Node.js has a deep comparison built in:</p>
+  <pre><code>import { isDeepStrictEqual } from 'node:util';
+import assert from 'node:assert/strict';
+
+isDeepStrictEqual(a, b);    // true or false, key order ignored
+assert.deepStrictEqual(actual, expected); // throws with a readable diff</code></pre>
+  <p><code>assert.deepStrictEqual</code> is ideal in tests: when the values differ, the error message shows exactly which parts are different. Test frameworks like Jest and Vitest do the same with <code>expect(actual).toEqual(expected)</code>.</p>
+  <p>Avoid comparing <code>JSON.stringify(a) === JSON.stringify(b)</code>. It depends on key order, so equal data can compare as different.</p>
+
+  <h2>When array order doesn't matter</h2>
+  <p>Arrays are ordered in JSON, so <code>[1, 2]</code> and <code>[2, 1]</code> are different values, and every tool above treats them that way. If your data is really a set, such as a list of tags or users, sort the arrays the same way before comparing:</p>
+  <pre><code>jq -S '.tags |= sort | .users |= sort_by(.id)' a.json</code></pre>
+  <p>In Python, use <code>DeepDiff(a, b, ignore_order=True)</code>.</p>
+
+  <h2>Ignoring fields that always change</h2>
+  <p>Timestamps, request IDs and generated tokens differ on every run and hide the real changes. Remove them before comparing:</p>
+  <pre><code># remove one field at the top level
+jq -S 'del(.updatedAt)' a.json
+
+# remove a field wherever it appears
+jq -S 'walk(if type == "object" then del(.updatedAt, .requestId) else . end)' a.json</code></pre>
+  <p>With DeepDiff, pass <code>exclude_regex_paths=[r"\['updatedAt'\]"]</code>.</p>
+
+  <h2>Saving a diff as data: JSON Patch</h2>
+  <p>If a program needs to apply the changes, rather than a person reading them, use <a href="https://www.rfc-editor.org/rfc/rfc6902">JSON Patch (RFC 6902)</a>. It describes changes as a list of operations:</p>
+  <pre><code>[
+  { "op": "replace", "path": "/database/pool", "value": 25 },
+  { "op": "add", "path": "/database/timeoutMs", "value": 3000 }
+]</code></pre>
+  <p>Libraries exist for most languages, such as <code>fast-json-patch</code> for JavaScript and <code>jsonpatch</code> for Python, to create a patch from two documents and apply it later.</p>
+
+  <h2>Which method to use</h2>
+  <table>
+    <thead><tr><th>Situation</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>Quick look at two documents</td><td><a href="../../json-compare/">JSON Compare</a></td></tr>
+      <tr><td>Terminal or code review</td><td><code>diff &lt;(jq -S . a.json) &lt;(jq -S . b.json)</code></td></tr>
+      <tr><td>Equal or not, in a script</td><td><code>jq ... '$a == $b'</code>, or <code>a == b</code> in Python</td></tr>
+      <tr><td>Automated tests</td><td><code>assert.deepStrictEqual</code>, <code>toEqual</code>, or <code>==</code> in pytest</td></tr>
+      <tr><td>Detailed report in Python</td><td><code>DeepDiff</code></td></tr>
+      <tr><td>Changes a program will apply</td><td>JSON Patch</td></tr>
+    </tbody>
+  </table>
+  <p>If one of the files won't parse, the comparison can't start. <a href="../fix-json-errors/">How to fix common JSON errors</a> explains the usual causes.</p>
+</main>
+
+<footer class="site-foot wrap">
+  <p>© 2026 JSON Workbench</p>
+  <nav aria-label="Footer"><a href="../../">JSON formatter</a><a href="../../json-minifier/">JSON minifier</a><a href="../../json-compare/">JSON compare</a><a href="../">Guides</a><a href="../../about/">About</a><a href="../../about/#contact">Contact</a><a href="../../privacy/">Privacy policy</a></nav>
+</footer>
+<script src="../../app.js"></script>
+</body>
+</html>

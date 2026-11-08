@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON Compare: Find Differences Between Two JSON Files | JSON Workbench</title>
+<meta name="description" content="Free online JSON compare and diff tool. See what was added, removed and changed between two JSON documents, ignoring key order and formatting. Runs in your browser.">
+<link rel="canonical" href="https://example.com/json-compare/">
+<meta property="og:title" content="JSON Compare">
+<meta property="og:description" content="Compare two JSON documents by their data, not their text. Runs in your browser, nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://example.com/json-compare/">
+<meta name="theme-color" content="#F2F4F1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232346D6'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' fill='white' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<script>try{var t=localStorage.getItem('jw-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+
+<!-- GOOGLE ADSENSE: uncomment after approval (same line as on the home page).
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"JSON Compare","url":"https://example.com/json-compare/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Compare two JSON documents and see what was added, removed and changed."}
+</script>
+</head>
+<body data-tool="compare">
+<a class="skip" href="#tool">Skip to the tool</a>
+
+<header class="site-head wrap">
+  <a class="brand" href="../" aria-label="JSON Workbench home"><span class="brand-mark" aria-hidden="true">{}</span>JSON Workbench</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../guides/">Guides</a>
+    <a href="../about/">About</a>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch color theme">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="tool" class="wrap">
+  <nav class="modes" aria-label="Tools">
+    <a href="../">Beautify</a>
+    <a href="../json-minifier/">Minify</a>
+    <a href="./" aria-current="page">Compare</a>
+  </nav>
+  <h1 class="lede">JSON compare. Paste two JSON documents to see what was added, removed and changed. It compares the data, so key order and indentation don't matter.</h1>
+
+  <section class="view" aria-label="Compare JSON">
+    <div class="toolbar">
+      <div class="group">
+        <label class="check"><input type="checkbox" id="onlyDiffs"> Show only differences</label>
+      </div>
+      <div class="group">
+        <button type="button" class="btn ghost" id="cmpSampleBtn">Try a sample</button>
+        <button type="button" class="btn ghost" id="swapBtn">Swap sides</button>
+        <button type="button" class="btn ghost" id="cmpClearBtn">Clear</button>
+      </div>
+    </div>
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-head"><span>Original</span><span class="meta" id="leftMeta"></span></div>
+        <div class="editor short"><textarea id="left" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Original JSON" placeholder="Paste the original JSON, or drop a file"></textarea></div>
+      </div>
+      <div class="pane">
+        <div class="pane-head"><span>Changed</span><span class="meta" id="rightMeta"></span></div>
+        <div class="editor short"><textarea id="right" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Changed JSON" placeholder="Paste the JSON to compare against"></textarea></div>
+      </div>
+    </div>
+    <div class="diff-summary" id="diffSummary" role="status"></div>
+    <div class="diff" id="diff"></div>
+    <ol class="change-list" id="changeList"></ol>
+  </section>
+</main>
+
+<!-- AD SLOT 1 (below the tool). Uncomment after approval and set data-ad-slot from your AdSense dashboard.
+<div class="ad-slot wrap">
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+-->
+
+<article class="prose wrap">
+  <h2>How to compare two JSON documents</h2>
+  <p>Paste the original JSON on the left and the changed version on the right, or drop a file onto each box. The differences appear below as you type: added values in green, removed values in red, and changed values in yellow. Turn on <em>Show only differences</em> to hide long unchanged stretches, and click any path in the list of changes to jump to it.</p>
+
+  <h2>Why a data diff beats a text diff</h2>
+  <p>A normal text diff, like <code>git diff</code>, compares lines. With JSON that produces noise: if a tool rewrote the file with different indentation, or put the keys in a different order, every line looks changed even though the data is the same.</p>
+  <p>This tool parses both documents first and compares the values. Keys are matched by name, so <code>{"a":1,"b":2}</code> and <code>{"b":2,"a":1}</code> are equal. Numbers are compared by value, so <code>1.0</code> and <code>1</code> are equal too. What's left is only the changes that matter.</p>
+
+  <h2>How changes are reported</h2>
+  <ul>
+    <li><strong>Added</strong>: a key or array item exists only in the changed document.</li>
+    <li><strong>Removed</strong>: it exists only in the original.</li>
+    <li><strong>Changed</strong>: it exists in both but the value differs, including a change of type, such as <code>"8080"</code> to <code>8080</code>.</li>
+  </ul>
+  <p>Each change is listed with its path, such as <code>$.database.pool</code> or <code>$.items[2].price</code>, where <code>$</code> is the top of the document. These are the same paths used by JSONPath tools.</p>
+
+  <!-- AD SLOT 2 (in the article). Uncomment after approval.
+  <div class="ad-slot">
+    <ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="2222222222"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+  -->
+
+  <h2>Arrays are compared in order</h2>
+  <p>In JSON, the order of array items is part of the data, so item 0 is compared with item 0, item 1 with item 1, and so on. If an item was inserted at the start of an array, every item after it will show as changed. When order doesn't matter for your data, sort both arrays the same way before comparing.</p>
+  <p>Want to compare JSON in a script or a CI job instead? See <a href="../guides/compare-json-files/">How to compare JSON files on the command line, in Python and in JavaScript</a>.</p>
+
+  <h2>Questions</h2>
+  <details>
+    <summary>Is my data sent to a server?</summary>
+    <p>No. Both documents are parsed and compared in your browser, and nothing is uploaded.</p>
+  </details>
+  <details>
+    <summary>Does it compare large numbers exactly?</summary>
+    <p>Compare reads numbers as JavaScript numbers, so integers above 9,007,199,254,740,991 can lose precision, and two very long IDs that differ only in the last digits can look equal. <a href="../guides/json-big-numbers/">Why this happens</a>.</p>
+  </details>
+  <details>
+    <summary>What if one side has an error?</summary>
+    <p>The tool tells you which side, and the line and column of the problem. Fix it, or paste it into the <a href="../">JSON formatter</a> for a closer look.</p>
+  </details>
+</article>
+
+<footer class="site-foot wrap">
+  <p>© 2026 JSON Workbench</p>
+  <nav aria-label="Footer"><a href="../">JSON formatter</a><a href="../json-minifier/">JSON minifier</a><a href="./">JSON compare</a><a href="../guides/">Guides</a><a href="../about/">About</a><a href="../about/#contact">Contact</a><a href="../privacy/">Privacy policy</a></nav>
+</footer>
+
+<script src="../app.js"></script>
+</body>
+</html>

@@ -3,17 +3,36 @@
 A static website that beautifies, minifies, validates and compares JSON entirely in the browser. No server, no build step, no dependencies.
 
 ```
-index.html     the tool + guide content (good for SEO and AdSense review)
-app.js         all logic: validator, formatter, minifier, diff
-style.css      shared styles, light + dark theme
-about.html     about + contact page
-privacy.html   privacy policy with the disclosures AdSense requires
-ads.txt        AdSense seller file (fill in your publisher ID)
-robots.txt     crawl rules + sitemap location
-sitemap.xml    list of pages for Google Search Console
+index.html                  /                  JSON formatter + validator (Beautify)
+json-minifier/index.html    /json-minifier/    JSON minifier
+json-compare/index.html     /json-compare/     JSON compare (diff)
+guides/index.html           /guides/           list of articles
+guides/<slug>/index.html    /guides/<slug>/    one article per folder
+about/index.html            /about/            about + contact
+privacy/index.html          /privacy/          privacy policy with the disclosures AdSense requires
+app.js                      all logic: validator, formatter, minifier, diff, theme
+style.css                   shared styles, light + dark theme
+ads.txt                     AdSense seller file (fill in your publisher ID)
+robots.txt                  crawl rules + sitemap location
+sitemap.xml                 list of pages for Google Search Console
 ```
 
-Run it locally: open `index.html` in a browser, or run `npx serve .` in this folder.
+Each tool has its own URL, so Google can rank it for its own searches. The tool pages set
+`<body data-tool="beautify|minify|compare">` and `app.js` starts the matching tool. Beautify and
+Minify share the saved input, so switching between them keeps your JSON.
+
+Every page lives in its own folder as `index.html`, which gives clean URLs on any static host. Links
+and asset paths are relative (`../style.css`), so the site works at the root of any domain.
+
+Run it locally with a static server, from this folder: `npx serve .` (opening the files directly with
+`file://` mostly works, but folder links show a directory listing instead of the page).
+
+### Adding a guide
+
+1. Copy `guides/fix-json-errors/` to `guides/<new-slug>/` and replace the content, title, description,
+   canonical URL and JSON-LD.
+2. Add it to the list in `guides/index.html` and to `sitemap.xml`.
+3. Link to it from a related tool page or guide.
 
 ## 1. Make it yours (10 minutes)
 
