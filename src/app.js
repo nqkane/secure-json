@@ -563,6 +563,34 @@
       return '<span class="p">' + t + '</span>';
     });
   }
+  // Beautified text with line numbers and a ▾ button on every line that opens an object or list.
+  // The lines inside (and the closing line) sit in a .fold span that the button hides; a summary such as
+  // "… 3 items ]," then shows on the opening line. Relies on beautify's layout: openers end a line, closers start one.
+  function foldHtml(text) {
+    const lines = text.split('\n');
+    const opens = new Map(), ends = new Set(), stack = [];
+    lines.forEach((l, i) => {
+      const c = l.trimStart()[0];
+      if (c === '}' || c === ']') { const o = stack.pop(); if (o !== undefined) { opens.get(o).end = i; ends.add(i); } return; }
+      if (stack.length) opens.get(stack[stack.length - 1]).n++;
+      const e = l[l.length - 1];
+      if (e === '{' || e === '[') { opens.set(i, { end: -1, n: 0, arr: e === '[' }); stack.push(i); }
+    });
+    const out = [];
+    lines.forEach((l, i) => {
+      out.push('<span class="g">' + (i + 1) + '</span>');
+      const o = opens.get(i);
+      if (o && o.end > i) {
+        out.push('<button type="button" class="tog" aria-expanded="true" aria-label="' + esc(t('collapse')) + '">▾</button>' + highlight(l) +
+          '<span class="sum" hidden> … ' + esc(t(o.arr ? 'foldItems' : 'foldFields', { n: o.n })) + ' <span class="p">' + esc(lines[o.end].trim()) + '</span></span>\n<span class="fold">');
+      } else {
+        out.push('<span class="tog-pad"></span>' + highlight(l) + '\n');
+        if (ends.has(i)) out.push('</span>');
+      }
+    });
+    return out.join('');
+  }
+
   function primHtml(v) {
     const t = JSON.stringify(v);
     if (typeof v === 'string') return '<span class="s">' + esc(t) + '</span>';
@@ -747,7 +775,32 @@
     }
     function clearOutput() {
       lastOutput = ''; output.textContent = ''; setGutter(outGutter, 1);
+      output.classList.remove('folding'); outGutter.hidden = false;
       copyBtn.disabled = downloadBtn.disabled = true;
+      if (foldAllBtn) foldAllBtn.disabled = unfoldAllBtn.disabled = true;
+    }
+    // Buttons, summaries and fold spans come in the same document order, so index k belongs together.
+    function setFolds(ks, collapse) {
+      const togs = output.querySelectorAll('.tog'), sums = output.querySelectorAll('.sum'), folds = output.querySelectorAll('.fold');
+      ks(togs.length).forEach((k) => {
+        togs[k].setAttribute('aria-expanded', String(!collapse));
+        togs[k].setAttribute('aria-label', t(collapse ? 'expand' : 'collapse'));
+        togs[k].textContent = collapse ? '▸' : '▾';
+        sums[k].hidden = !collapse;
+        folds[k].hidden = collapse;
+      });
+    }
+    const allButRoot = (n) => Array.from({ length: Math.max(0, n - 1) }, (x, k) => k + 1);
+    output.addEventListener('click', (e) => {
+      const b = e.target.closest('button.tog');
+      if (!b) return;
+      const k = Array.prototype.indexOf.call(output.querySelectorAll('.tog'), b);
+      setFolds(() => [k], b.getAttribute('aria-expanded') === 'true');
+    });
+    const foldAllBtn = $('foldAllBtn'), unfoldAllBtn = $('unfoldAllBtn');
+    if (foldAllBtn) {
+      foldAllBtn.addEventListener('click', () => { setFolds((n) => (n ? [0] : []), false); setFolds(allButRoot, true); });
+      unfoldAllBtn.addEventListener('click', () => setFolds((n) => Array.from({ length: n }, (x, k) => k), false));
     }
     function applyText(newText, summary) {
       const before = input.value;
@@ -819,10 +872,15 @@
         return;
       }
       lastOutput = out;
-      if (out.length < 3e6) output.innerHTML = highlight(out); else output.textContent = out;
       const lines = countLines(out);
+      const folding = mode === 'beautify' && out.length < 3e6 && lines < 200000;
+      if (folding) output.innerHTML = foldHtml(out);
+      else if (out.length < 3e6) output.innerHTML = highlight(out); else output.textContent = out;
+      output.classList.toggle('folding', folding);
+      outGutter.hidden = folding;
       setGutter(outGutter, lines);
       copyBtn.disabled = downloadBtn.disabled = false;
+      if (foldAllBtn) foldAllBtn.disabled = unfoldAllBtn.disabled = !folding || !output.querySelector('.tog');
 
       const inB = byteLength(text), outB = byteLength(out);
       let msg;
@@ -1093,6 +1151,692 @@
     runCompare();
   }
 
+  /* ---------- edit commands ----------
+   * `path = value` sets values (adding fields that are missing), `delete path`, `rename path to name`,
+   * and a bare `path` finds values. The JSON is read into a tree that remembers where each value sits in
+   * the text; only objects and arrays that change are written again, everything else is copied as it was,
+   * so numbers, key order and layout stay exactly the same. */
+  const cmdErr = (key, vars) => ({ cmdError: true, key, vars: vars || {} });
+
+  // Nodes: { t: 'o' | 'a' | 'v', p: start, q: end, e: entries }. Object entries are { k, kp, kq, v }
+  // (key, where the quoted key starts and ends, value); array entries are nodes. Expects valid JSON.
+  function parseTree(src) {
+    const n = src.length;
+    let i = src.charCodeAt(0) === 0xfeff ? 1 : 0;
+    const ws = () => { for (; i < n; i++) { const c = src.charCodeAt(i); if (c !== 32 && c !== 10 && c !== 13 && c !== 9) break; } };
+    const strEnd = (j) => { for (j++; ;) { const c = src.charCodeAt(j); if (c === 92) j += 2; else if (c === 34) return j + 1; else j++; } };
+    function value() {
+      ws();
+      const p = i, c = src.charCodeAt(i);
+      if (c === 123 || c === 91) {
+        const isO = c === 123, close = isO ? 125 : 93, e = [];
+        i++; ws();
+        if (src.charCodeAt(i) === close) i++;
+        else for (;;) {
+          if (isO) {
+            ws();
+            const kp = i, kq = strEnd(i), raw = src.slice(kp + 1, kq - 1);
+            i = kq; ws(); i++;
+            e.push({ k: raw.indexOf('\\') < 0 ? raw : JSON.parse(src.slice(kp, kq)), kp, kq, v: value() });
+          } else e.push(value());
+          ws();
+          if (src.charCodeAt(i++) === close) break;
+        }
+        return { t: isO ? 'o' : 'a', p, q: i, e };
+      }
+      let j = i;
+      if (c === 34) j = strEnd(i);
+      else while (j < n) { const d = src.charCodeAt(j); if (d === 44 || d === 93 || d === 125 || d === 32 || d === 10 || d === 13 || d === 9) break; j++; }
+      i = j;
+      return { t: 'v', p, q: j };
+    }
+    const root = value();
+    const ind = /\n([ \t]+)\S/.exec(src);
+    return { src, root, start: root.p, end: root.q, multi: /\n[ \t]*\S/.test(src), unit: ind ? (ind[1][0] === '\t' ? '\t' : ind[1]) : '  ' };
+  }
+
+  const isNameCh = (c) => c !== undefined && !/[\s.[\]=!<>~"'()]/.test(c);
+  // Segments: key, idx, all (* or [*]), append ([]), filter ([?cond]), deep (..). `rel`: inside a condition.
+  function parsePath(s, i, rel) {
+    const segs = [];
+    const ws = () => { while (s[i] === ' ' || s[i] === '\t') i++; };
+    const name = () => { let j = i; while (isNameCh(s[j])) j++; const w = s.slice(i, j); i = j; return w; };
+    const keySeg = (w) => (w === '*' ? { k: 'all' } : { k: 'key', name: w });
+    function quoted() {
+      const q = s[i];
+      let j = i + 1;
+      while (j < s.length && s[j] !== q) j += s[j] === '\\' ? 2 : 1;
+      if (j >= s.length) throw cmdErr('bracket');
+      const raw = s.slice(i + 1, j);
+      i = j + 1;
+      if (q === "'") return raw.replace(/\\(.)/g, '$1');
+      try { return JSON.parse('"' + raw + '"'); } catch (e) { return raw; }
+    }
+    function literal(paren) {
+      let j = i;
+      while (j < s.length) {
+        const c = s[j];
+        if (c === '"' || c === "'") { const q = c; j++; while (j < s.length && s[j] !== q) j += s[j] === '\\' ? 2 : 1; j++; continue; }
+        if (c === ']' || (paren && c === ')')) break;
+        j++;
+      }
+      const raw = s.slice(i, j).trim();
+      i = j;
+      if (!raw) throw cmdErr('filter');
+      try { validate(raw); return decodePrim(raw); } catch (e) { /* not JSON: a quoted or plain word */ }
+      const m = /^'([\s\S]*)'$/.exec(raw);
+      return m ? m[1] : raw;
+    }
+    function filter() {
+      ws();
+      const paren = s[i] === '(';
+      if (paren) i++;
+      const r = parsePath(s, i, true);
+      i = r.i; ws();
+      const om = /^(==|!=|>=|<=|=|>|<|~)/.exec(s.slice(i, i + 2));
+      let op = null, v;
+      if (om) { op = om[1] === '=' ? '==' : om[1]; i += om[1].length; ws(); v = literal(paren); }
+      else if (!r.segs.length) throw cmdErr('filter');
+      ws();
+      if (paren) { if (s[i] !== ')') throw cmdErr('filter'); i++; ws(); }
+      return { segs: r.segs, op, v };
+    }
+
+    ws();
+    if (s[i] === (rel ? '@' : '$') && !isNameCh(s[i + 1])) i++;
+    let first = true;
+    for (;;) {
+      const c = s[i];
+      if (c === '.') {
+        const deep = s[i + 1] === '.';
+        i += deep ? 2 : 1;
+        if (deep) segs.push({ k: 'deep' });
+        if (deep && s[i] === '[') continue;
+        const w = name();
+        if (!w) throw cmdErr(deep ? 'deep' : 'path', { at: s.slice(Math.max(0, i - 1), i + 12) });
+        segs.push(keySeg(w));
+      } else if (c === '[') {
+        i++; ws();
+        let g;
+        const d = s[i];
+        if (d === ']') g = { k: 'append' };
+        else if (d === '*') { i++; g = { k: 'all' }; }
+        else if (d === '"' || d === "'") g = { k: 'key', name: quoted() };
+        else if (d === '?') { i++; g = { k: 'filter', f: filter() }; }
+        else {
+          const m = /^-?\d+/.exec(s.slice(i, i + 20));
+          if (!m) throw cmdErr(i >= s.length ? 'bracket' : 'path', { at: s.slice(i - 1, i + 12) });
+          i += m[0].length; g = { k: 'idx', n: +m[0] };
+        }
+        ws();
+        if (s[i] !== ']') throw cmdErr('bracket');
+        i++;
+        segs.push(g);
+      } else if (first && isNameCh(c)) segs.push(keySeg(name()));
+      else break;
+      first = false;
+    }
+    if (segs.length && segs[segs.length - 1].k === 'deep') throw cmdErr('deep');
+    return { segs, i };
+  }
+
+  // A primitive's value: strings and booleans as themselves, numbers as { num: text } (exact), objects and arrays as { box }.
+  function decodePrim(raw) {
+    const c = raw[0];
+    if (c === '"') return JSON.parse(raw);
+    if (c === 't') return true;
+    if (c === 'f') return false;
+    if (c === 'n') return null;
+    if (c === '{' || c === '[') return { box: minify(raw) };
+    return { num: raw };
+  }
+  function numCmp(x, y) {
+    if (/^-?\d+$/.test(x) && /^-?\d+$/.test(y)) { const a = BigInt(x), b = BigInt(y); return a < b ? -1 : a > b ? 1 : 0; }
+    const d = Number(x) - Number(y);
+    return d < 0 ? -1 : d > 0 ? 1 : 0;
+  }
+  const primKind = (x) => (x === null ? 'null' : typeof x === 'object' ? (x.num !== undefined ? 'num' : 'box') : typeof x);
+  function cmpOp(a, op, b) {
+    if (op === '~') {
+      const as = typeof a === 'string' ? a : primKind(a) === 'num' ? a.num : null;
+      const bs = typeof b === 'string' ? b : primKind(b) === 'num' ? b.num : String(b);
+      return as !== null && as.toLowerCase().includes(bs.toLowerCase());
+    }
+    const ka = primKind(a), kb = primKind(b);
+    if (op === '==' || op === '!=') {
+      let eq = ka === kb;
+      if (eq && ka === 'num') eq = numCmp(a.num, b.num) === 0;
+      else if (eq && ka === 'box') eq = a.box === b.box;
+      else if (eq) eq = a === b;
+      return op === '==' ? eq : !eq;
+    }
+    let d;
+    if (ka === 'num' && kb === 'num') d = numCmp(a.num, b.num);
+    else if (ka === 'string' && kb === 'string') d = a < b ? -1 : a > b ? 1 : 0;
+    else return false;
+    return op === '>' ? d > 0 : op === '<' ? d < 0 : op === '>=' ? d >= 0 : d <= 0;
+  }
+  const nodeValue = (tree, nd) => decodePrim(tree.src.slice(nd.p, nd.q));
+  const kids = (nd, fn) => nd.e.forEach((x, j) => fn(nd.t === 'o' ? x.v : x, j));
+
+  // Slots: { node, c: container, i: index in it, up: the container's slot }. With `create`, also
+  // returns `pending`: objects that lack the key (and arrays to append to) when setting.
+  function select(tree, segs, create, start) {
+    let cur = [{ node: start || tree.root, c: null, i: -1, up: null }];
+    const pending = [], pendingSeen = new Set();
+    const keysToEnd = segs.map((g, k) => segs.slice(k).every((x) => x.k === 'key'));
+    const addPending = (sl, x) => { if (!pendingSeen.has(sl.node)) { pendingSeen.add(sl.node); pending.push(Object.assign({ at: sl }, x)); } };
+    const last = segs.length - 1;
+    segs.forEach((g, si) => {
+      if (g.k === 'deep') {
+        const out = [], seen = new Set();
+        cur.forEach((sl) => {
+          const stack = [sl];
+          while (stack.length) {
+            const x = stack.pop();
+            if (seen.has(x.node)) continue;
+            seen.add(x.node); out.push(x);
+            const nd = x.node;
+            if (nd.t !== 'v') for (let j = nd.e.length - 1; j >= 0; j--) stack.push({ node: nd.t === 'o' ? nd.e[j].v : nd.e[j], c: nd, i: j, up: x });
+          }
+        });
+        cur = out;
+        return;
+      }
+      const next = [];
+      cur.forEach((sl) => {
+        const nd = sl.node;
+        if (g.k === 'key') {
+          if (nd.t !== 'o') return;
+          let hit = false;
+          nd.e.forEach((x, j) => { if (x.k === g.name) { hit = true; next.push({ node: x.v, c: nd, i: j, up: sl }); } });
+          if (!hit && create && keysToEnd[si]) addPending(sl, { keys: segs.slice(si).map((x) => x.name) });
+        } else if (g.k === 'idx') {
+          if (nd.t !== 'a') return;
+          const j = g.n < 0 ? nd.e.length + g.n : g.n;
+          if (j >= 0 && j < nd.e.length) next.push({ node: nd.e[j], c: nd, i: j, up: sl });
+          else if (create && si === last && j === nd.e.length) addPending(sl, { append: true });
+        } else if (g.k === 'append') {
+          if (nd.t === 'a' && create) addPending(sl, { append: true });
+        } else if (nd.t !== 'v') {
+          kids(nd, (v, j) => { if (g.k === 'all' || passes(tree, v, g.f)) next.push({ node: v, c: nd, i: j, up: sl }); });
+        }
+      });
+      cur = next;
+    });
+    return { slots: cur, pending };
+  }
+  function passes(tree, nd, f) {
+    const targets = f.segs.length ? select(tree, f.segs, false, nd).slots.map((s) => s.node) : [nd];
+    if (!f.op) return targets.length > 0;
+    return targets.some((x) => cmpOp(x.t === 'v' ? nodeValue(tree, x) : { box: minify(tree.src.slice(x.p, x.q)) }, f.op, f.v));
+  }
+
+  // Parse a command. The value after "=" may be JSON, almost-JSON that auto fix can repair, or plain text.
+  function parseCommand(cmd) {
+    let s = cmd.trim(), kind = 'find', m;
+    if ((m = /^(?:delete|del|remove)\s+/i.exec(s))) { kind = 'delete'; s = s.slice(m[0].length); }
+    else if ((m = /^rename\s+/i.exec(s))) { kind = 'rename'; s = s.slice(m[0].length); }
+    const { segs, i } = parsePath(s, 0, false);
+    const rest = s.slice(i).trim();
+    if (kind === 'rename') {
+      const r = /^(?:to\s+|=>|->)\s*([\s\S]+)$/i.exec(rest);
+      if (!r || !segs.length) throw cmdErr(segs.length || i ? 'rename' : 'root');
+      let name = r[1].trim();
+      if (/^"[\s\S]*"$/.test(name)) { try { name = JSON.parse(name); } catch (e) { /* keep as typed */ } }
+      else if (/^'[\s\S]*'$/.test(name)) name = name.slice(1, -1);
+      return { kind, segs, name };
+    }
+    let value;
+    if (rest[0] === '=') {
+      if (kind !== 'find') throw cmdErr('path', { at: rest.slice(0, 12) });
+      if (rest[1] === '=') throw cmdErr('doubleEq');
+      if (!i) throw cmdErr('noPath');
+      kind = 'set';
+      const v = rest.slice(1).trim();
+      if (!v) throw cmdErr('noValue');
+      try { validate(v); value = minify(v); } catch (e) {
+        const r = repair(v);
+        value = r ? minify(r.text) : JSON.stringify(v);
+      }
+    } else if (rest) throw cmdErr('path', { at: rest.slice(0, 12) });
+    const ap = segs.findIndex((g) => g.k === 'append');
+    if (ap >= 0 && (kind !== 'set' || ap !== segs.length - 1)) throw cmdErr('append');
+    if (kind === 'delete' && !segs.length) throw cmdErr('root');
+    return { kind, segs, value };
+  }
+
+  // Before a container changes for the first time, remember its layout, so it is written back the same way.
+  function touch(tree, nd) {
+    if (nd.d) return;
+    nd.d = true;
+    const e = nd.e, src = tree.src;
+    if (!e.length) return;
+    const isO = nd.t === 'o';
+    const startOf = (x) => (isO ? x.kp : x.p), endOf = (x) => (isO ? x.v.q : x.q);
+    nd.L = {
+      lead: src.slice(nd.p + 1, startOf(e[0])),
+      trail: src.slice(endOf(e[e.length - 1]), nd.q - 1),
+      gap: e.length > 1 ? src.slice(endOf(e[0]), startOf(e[1])) : null,
+      colon: isO ? src.slice(e[0].kq, e[0].v.p) : null,
+    };
+  }
+  const touchUp = (tree, sl) => { for (let u = sl; u; u = u.up) touch(tree, u.node); };
+
+  // Writes the tree as text. `marks` collects where new ('add') and changed ('chg') values ended up.
+  function writeTree(tree, marks) {
+    const { src, multi, unit } = tree;
+    const lineIndent = (p) => { const ls = src.lastIndexOf('\n', p - 1) + 1; return /^[ \t]*/.exec(src.slice(ls, p))[0]; };
+    const parts = [];
+    let len = 0;
+    const put = (s) => { parts.push(s); len += s.length; };
+    const mark = (from, kind) => { if (marks && len > from) marks.push({ from, to: len, kind }); };
+    // ci: the indentation of the line a new value starts on, or null to keep it on one line.
+    function emit(v, ci) {
+      const from = len;
+      if (v.f !== undefined) { put(ci === null ? v.f : beautify(v.f, unit).replace(/\n/g, '\n' + ci)); if (v.h) mark(from, v.h); return; }
+      if (!v.d) { put(src.slice(v.p, v.q)); return; }
+      const isO = v.t === 'o', e = v.e;
+      if (!e.length) { put(isO ? '{}' : '[]'); return; }
+      let lead, trail, gap = null, colon = null;
+      if (v.L) ({ lead, trail, gap, colon } = v.L);
+      else { const b = lineIndent(v.p); lead = multi ? '\n' + b + unit : ''; trail = multi ? '\n' + b : ''; }
+      if (colon === null) colon = multi ? ': ' : ':';
+      if (gap === null) gap = ',' + (lead.includes('\n') ? lead : lead || (multi ? ' ' : ''));
+      const inner = lead.includes('\n') ? lead.slice(lead.lastIndexOf('\n') + 1) : null;
+      put((isO ? '{' : '[') + lead);
+      e.forEach((x, k) => {
+        if (k) put(gap);
+        if (!isO) { emit(x, inner); return; }
+        const orig = x.kp !== undefined, ks = len;
+        put(x.kr !== undefined ? x.kr : orig ? src.slice(x.kp, x.kq) : JSON.stringify(x.k));
+        if (x.kr !== undefined) mark(ks, 'chg');
+        put(x.c !== undefined ? x.c : orig && x.v.p !== undefined ? src.slice(x.kq, x.v.p) : colon);
+        emit(x.v, inner);
+        if (!orig) mark(ks, 'add');
+      });
+      put(trail + (isO ? '}' : ']'));
+    }
+    put(src.slice(0, tree.start));
+    emit(tree.root, multi ? '' : null);
+    put(src.slice(tree.end));
+    return parts.join('');
+  }
+
+  // Removes the slots' values. Returns where the objects and lists that this left empty now are,
+  // as entry indexes from the root, so they can be found again in the new text.
+  function deleteSlots(tree, slots) {
+    slots.forEach((sl) => touchUp(tree, sl.up));
+    const byC = new Map();
+    slots.forEach((sl) => { if (!byC.has(sl.c)) byC.set(sl.c, { set: new Set(), slot: sl.up }); byC.get(sl.c).set.add(sl.i); });
+    const emptied = [];
+    byC.forEach(({ set, slot }, ct) => {
+      ct.e = ct.e.filter((x, j) => !set.has(j));
+      if (!ct.e.length && slot.c) emptied.push(slot);
+    });
+    const paths = [];
+    emptied.forEach((s) => {
+      const path = [];
+      for (let u = s; u.c; u = u.up) {
+        const j = u.c.t === 'o' ? u.c.e.findIndex((x) => x.v === u.node) : u.c.e.indexOf(u.node);
+        if (j < 0) return; // inside something that was deleted as well
+        path.unshift(j);
+      }
+      paths.push(path);
+    });
+    return paths;
+  }
+  function removeAt(text, paths) {
+    const tree = parseTree(text);
+    const slots = [];
+    paths.forEach((path) => {
+      let sl = { node: tree.root, c: null, i: -1, up: null };
+      for (const j of path) {
+        const nd = sl.node;
+        if (nd.t === 'v' || j >= nd.e.length) return;
+        sl = { node: nd.t === 'o' ? nd.e[j].v : nd.e[j], c: nd, i: j, up: sl };
+      }
+      slots.push(sl);
+    });
+    const empties = deleteSlots(tree, slots);
+    return { text: writeTree(tree), n: slots.length, empties };
+  }
+
+  // Runs a command on a tree. Without `apply` it only counts what would change.
+  // Returns { c, slots, n: existing values affected, m: new fields or items, text: the new JSON when applied }.
+  function runEdit(tree, cmd, apply) {
+    const c = parseCommand(cmd);
+    const r = select(tree, c.segs, c.kind === 'set');
+    let slots = r.slots;
+    if (c.kind === 'find') return { c, slots, n: slots.length, m: 0 };
+    if (slots.some((s) => !s.c) && c.kind !== 'set') throw cmdErr('root');
+    if (c.kind === 'rename') slots = slots.filter((s) => s.c.t === 'o');
+    const res = { c, slots, n: slots.length, m: r.pending.length };
+    if (!apply || !(res.n + res.m)) return res;
+    if (c.kind === 'set') {
+      const changed = { f: c.value, h: 'chg' }, added = { f: c.value, h: 'add' };
+      slots.forEach((sl) => {
+        if (!sl.c) { tree.root = changed; return; }
+        touchUp(tree, sl.up);
+        if (sl.c.t === 'a') { sl.c.e[sl.i] = changed; return; }
+        const x = sl.c.e[sl.i];
+        if (x.kp !== undefined && x.c === undefined && x.v.p !== undefined) x.c = tree.src.slice(x.kq, x.v.p);
+        x.v = changed;
+      });
+      r.pending.forEach((pd) => {
+        touchUp(tree, pd.at);
+        if (pd.append) { pd.at.node.e.push(added); return; }
+        let v = c.value;
+        for (let k = pd.keys.length - 1; k >= 1; k--) v = '{' + JSON.stringify(pd.keys[k]) + ':' + v + '}';
+        pd.at.node.e.push({ k: pd.keys[0], v: { f: v } }); // the whole new entry is marked as added
+      });
+    } else if (c.kind === 'delete') {
+      res.empties = deleteSlots(tree, slots);
+    } else {
+      slots.forEach((sl) => {
+        touchUp(tree, sl.up);
+        const x = sl.c.e[sl.i];
+        x.k = c.name; x.kr = JSON.stringify(c.name);
+      });
+    }
+    res.marks = [];
+    res.text = writeTree(tree, res.marks);
+    return res;
+  }
+  function slotPath(sl) {
+    const parts = [];
+    for (let u = sl; u && u.c; u = u.up) parts.push(u.c.t === 'o' ? u.c.e[u.i].k : u.i);
+    let p = '$';
+    for (let k = parts.length - 1; k >= 0; k--) p = childPath(p, parts[k]);
+    return p === '$' ? p : p.replace(/^\$\.?/, '');
+  }
+
+  /* ---------- edit page ---------- */
+  const EDIT_SAMPLE = beautify(JSON.stringify({
+    store: 'Lisbon', updated: '2026-03-14T09:26:53Z',
+    items: [
+      { sku: 'KB-104', name: 'Mechanical keyboard', color: 'White', qty: 1, price: 89.99 },
+      { sku: 'MS-220', name: 'Wireless mouse', color: 'Gray', qty: 2, price: 19.98 },
+      { sku: 'HB-310', name: 'USB-C hub', color: 'Silver', qty: 5, price: 34.5 },
+    ],
+    customer: { name: 'Ana Souza', email: 'ana@example.com' },
+  }), '  ');
+
+  function initEdit() {
+    const input = $('input'), cmd = $('cmd'), hint = $('cmdHint'), list = $('matchList');
+    const gutter = $('inGutter'), errLine = $('errLine'), statusEl = $('status'), statusText = $('statusText');
+    const copyBtn = $('copyBtn'), downloadBtn = $('downloadBtn');
+    const issueEl = document.createElement('div');
+    issueEl.className = 'issue'; issueEl.hidden = true;
+    issueEl.setAttribute('aria-live', 'polite');
+    statusEl.after(issueEl);
+    const unit = () => { const v = store.get('sj-indent'); return v === 'tab' ? '\t' : ' '.repeat(+v || 2); };
+    let tree = null, treeText = null, valid = false, lastError = null, pendingFix = null, undoNote = null;
+    let found = [], foundAt = -1, hit = null;
+    let emptyNote = null; // { after: text, paths } when a delete left objects or lists empty
+    // Lines changed by the last command: green for added, yellow for changed. Cleared when the text changes.
+    const marksEl = $('marks');
+    let marked = null; // { text, ranges: [{ a, b, kind }] } with line numbers, sorted
+    function toLines(text, marks) {
+      marks.sort((x, y) => x.from - y.from);
+      let pos = 0, line = 1;
+      return marks.map((m) => {
+        let i;
+        while ((i = text.indexOf('\n', pos)) !== -1 && i < m.from) { line++; pos = i + 1; }
+        let b = line;
+        i = m.from;
+        while ((i = text.indexOf('\n', i)) !== -1 && i < m.to) { b++; i++; }
+        return { a: line, b, kind: m.kind };
+      });
+    }
+    function renderMarks() {
+      if (!marked) { marksEl.innerHTML = ''; return; }
+      marksEl.style.left = gutter.offsetWidth + 'px'; // keep the line numbers readable
+      const first = Math.floor((input.scrollTop - PAD) / LH) + 1, last = first + Math.ceil(input.clientHeight / LH) + 1;
+      const html = [];
+      for (const r of marked.ranges) {
+        if (r.a > last) break;
+        if (r.b < first) continue;
+        const a = Math.max(r.a, first - 1), b = Math.min(r.b, last);
+        html.push('<div class="mark-line ' + r.kind + '" style="top:' + (PAD + (a - 1) * LH - input.scrollTop) + 'px;height:' + ((b - a + 1) * LH) + 'px"></div>');
+      }
+      marksEl.innerHTML = html.join('');
+    }
+    const hitLine = $('hitLine');
+    const history = [];
+    let hpos = 0;
+
+    const getTree = () => {
+      if (treeText !== input.value) { treeText = input.value; try { tree = parseTree(treeText); } catch (e) { tree = null; } }
+      return tree;
+    };
+    const setHint = (kind, html) => { hint.className = 'cmd-hint' + (kind ? ' ' + kind : ''); hint.innerHTML = html; };
+    const setStatus = (kind, html) => { statusEl.className = 'status' + (kind ? ' ' + kind : ''); statusText.innerHTML = html; };
+    const clip = (x, n) => (x.length > n ? x.slice(0, n - 1) + '…' : x);
+    const showValue = (v) => '<code>' + esc(clip(v, 60)) + '</code>';
+    const errHtml = (e) => {
+      const vars = {};
+      Object.keys(e.vars).forEach((k) => { vars[k] = esc(String(e.vars[k])); });
+      return t('edit.e.' + e.key, vars);
+    };
+    function placeErrLine() {
+      if (!lastError) { errLine.hidden = true; return; }
+      const top = PAD + (lastError.line - 1) * LH - input.scrollTop;
+      errLine.hidden = top < 0 || top > input.clientHeight;
+      errLine.style.top = top + 'px';
+    }
+    function placeHit() {
+      if (!hit) { hitLine.hidden = true; return; }
+      const top = PAD + (hit - 1) * LH - input.scrollTop;
+      hitLine.hidden = top < 0 || top > input.clientHeight;
+      hitLine.style.top = top + 'px';
+    }
+    function selectRange(p, q) {
+      input.focus();
+      input.setSelectionRange(p, q);
+      const lc = lineCol(input.value, p);
+      input.scrollTop = Math.max(0, (lc.line - 1) * LH - input.clientHeight / 3);
+      const x = lc.col * 8.1; // approximate width of one character
+      input.scrollLeft = x > input.clientWidth - 60 ? x - input.clientWidth / 3 : 0;
+      placeErrLine();
+      return lc.line;
+    }
+    // Go to one of the found values. The editor's selection isn't shown while the command box has focus,
+    // so the line is also highlighted, and the hint says which match this is.
+    function jumpTo(x) {
+      foundAt = x;
+      const nd = found[x].node;
+      hit = selectRange(nd.p, nd.q);
+      placeHit();
+      list.querySelectorAll('li.active').forEach((li) => li.classList.remove('active'));
+      const b = list.querySelector('button[data-x="' + x + '"]');
+      if (b) { const li = b.closest('li'); li.classList.add('active'); li.scrollIntoView({ block: 'nearest' }); }
+      setHint('ok', t('edit.at', { i: x + 1, n: found.length }));
+    }
+    function setText(text, note) {
+      const before = input.value;
+      replaceText(input, text);
+      undoNote = note ? { before, after: input.value, note } : null;
+      check();
+    }
+
+    function check() {
+      const text = input.value;
+      setGutter(gutter, countLines(text));
+      $('inMeta').textContent = text ? fmtBytes(byteLength(text)) : '';
+      lastError = null; placeErrLine();
+      issueEl.hidden = true; issueEl.innerHTML = ''; issueEl.className = 'issue'; pendingFix = null;
+      if (undoNote && undoNote.after !== text) undoNote = null;
+      if (marked && marked.text !== text) marked = null;
+      renderMarks();
+      drafts.set('sj-input', text.length < 1e6 ? text : '');
+      valid = false;
+      copyBtn.disabled = downloadBtn.disabled = !text.trim();
+      if (!text.trim()) { setStatus('', t('edit.start')); preview(); return; }
+      try {
+        validate(text);
+        valid = true;
+        let msg = '<strong>' + t('valid') + '</strong> ' + t('beautifiedInfo', { lines: countLines(text), size: fmtBytes(byteLength(text)) });
+        if (undoNote) msg += ' ' + undoNote.note + '<button type="button" class="goto" data-act="undo">' + t('undo') + '</button>';
+        setStatus('ok', msg);
+        if (emptyNote && emptyNote.after === text) {
+          const n = emptyNote.paths.length;
+          issueEl.className = 'issue warn';
+          issueEl.innerHTML = '<h3>' + t('edit.emptyTitle', { n }) + '</h3><p>' + t('edit.emptyBody') + '</p>' +
+            '<div class="issue-actions"><button type="button" class="btn small" data-act="rmEmpty">' + t('edit.emptyBtn', { n }) + '</button></div>';
+          issueEl.hidden = false;
+        } else emptyNote = null;
+      } catch (e) {
+        if (e && e.jsonError) {
+          const lc = lineCol(text, e.pos);
+          lastError = { pos: e.pos, line: lc.line };
+          placeErrLine();
+          setStatus('bad', t('statusErr', { line: N(lc.line), col: N(lc.col), msg: esc(e.msg) }));
+          const d = describeIssue(text, e);
+          pendingFix = d.fix;
+          issueEl.innerHTML = issueHtml(text, e, d, { goto: true });
+          issueEl.hidden = false;
+        } else setStatus('bad', t('tooDeep'));
+      }
+      preview();
+    }
+
+    // Shows what the command would do, and the values its path points to.
+    function preview() {
+      list.innerHTML = ''; found = []; foundAt = -1; hit = null; placeHit();
+      const c = cmd.value.trim();
+      if (!c) { setHint('', valid ? t('edit.idle') : ''); return null; }
+      if (!valid) { setHint('bad', t(input.value.trim() ? 'edit.fixFirst' : 'edit.pasteFirst')); return null; }
+      const tr = getTree();
+      if (!tr) { setHint('bad', t('edit.tooLarge')); return null; }
+      let r;
+      try { r = runEdit(tr, c, false); } catch (e) {
+        setHint('bad', e && e.cmdError ? errHtml(e) : t('edit.tooLarge'));
+        return null;
+      }
+      found = r.slots.filter((s) => s.node.p !== undefined).sort((a, b) => a.node.p - b.node.p);
+      const k = r.c.kind;
+      if (!(r.n + r.m)) setHint('', t('edit.noMatch'));
+      else if (k === 'find') setHint('ok', t('edit.found', { n: r.n }));
+      else if (k === 'set') setHint('ok', t('edit.willSet', { n: r.n + r.m, value: showValue(r.c.value) }) + (r.m ? ' ' + t('edit.newOnes', { n: r.m }) : ''));
+      else if (k === 'delete') setHint('ok', t('edit.willDelete', { n: r.n }));
+      else setHint('ok', t('edit.willRename', { n: r.n, name: showValue(r.c.name) }));
+      const MAX = 500;
+      list.innerHTML = found.slice(0, MAX).map((s, x) => {
+        const nd = s.node;
+        const v = nd.t === 'o' ? '{…}' : nd.t === 'a' ? '[…]' : clip(tr.src.slice(nd.p, nd.q), 60);
+        return '<li><span><button type="button" data-x="' + x + '">' + esc(slotPath(s)) + '</button> <span class="meta">' + esc(v) + '</span></span></li>';
+      }).join('') + (found.length > MAX ? '<li>' + t('andMore', { n: found.length - MAX }) + '</li>' : '');
+      return r;
+    }
+
+    function apply() {
+      const c = cmd.value.trim(), prevAt = foundAt;
+      const r = preview();
+      if (!r || !(r.n + r.m)) return;
+      if (history[history.length - 1] !== c) history.push(c);
+      hpos = history.length;
+      if (r.c.kind === 'find') {
+        jumpTo((prevAt + 1) % found.length);
+        cmd.focus();
+        return;
+      }
+      let res;
+      try { res = runEdit(getTree(), c, true); } catch (e) { setHint('bad', t('edit.tooLarge')); return; }
+      treeText = null; // the tree was changed; read the new text next time
+      const k = r.c.kind;
+      const note = k === 'set' ? t('edit.didSet', { n: res.n + res.m }) + (res.m ? ' ' + t('edit.newOnes', { n: res.m }) : '')
+        : t(k === 'delete' ? 'edit.didDelete' : 'edit.didRename', { n: res.n });
+      emptyNote = res.empties && res.empties.length ? { after: res.text, paths: res.empties } : null;
+      const ranges = toLines(res.text, res.marks);
+      marked = ranges.length ? { text: res.text, ranges } : null;
+      setText(res.text, note);
+      if (marked) {
+        input.scrollTop = Math.max(0, (ranges[0].a - 1) * LH - input.clientHeight / 3);
+        renderMarks();
+      }
+      cmd.focus();
+    }
+
+    const scheduleCheck = debounce(check, () => (input.value.length > 1e6 ? 400 : 150));
+    const schedulePreview = debounce(preview, () => (input.value.length > 1e6 ? 250 : 60));
+    input.addEventListener('input', scheduleCheck);
+    input.addEventListener('scroll', () => { gutter.scrollTop = input.scrollTop; placeErrLine(); placeHit(); renderMarks(); });
+    enableTabKey(input, unit);
+    // Enter starts the new line with the same indentation as the current one.
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      const v = input.value, pos = input.selectionStart;
+      const ls = v.lastIndexOf('\n', pos - 1) + 1;
+      const indent = /^[ \t]*/.exec(v.slice(ls, pos))[0];
+      if (!indent) return;
+      e.preventDefault();
+      let ok = false;
+      try { ok = document.execCommand('insertText', false, '\n' + indent); } catch (err) { /* not supported */ }
+      if (!ok) {
+        input.setRangeText('\n' + indent, input.selectionStart, input.selectionEnd, 'end');
+        input.dispatchEvent(new Event('input'));
+      }
+    });
+    cmd.addEventListener('input', schedulePreview);
+    cmd.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); apply(); }
+      else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && history.length) {
+        e.preventDefault();
+        hpos = Math.max(0, Math.min(history.length, hpos + (e.key === 'ArrowUp' ? -1 : 1)));
+        cmd.value = history[hpos] || '';
+        preview();
+      }
+    });
+    $('applyBtn').addEventListener('click', apply);
+    list.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-x]');
+      if (b) jumpTo(+b.dataset.x);
+    });
+    document.querySelectorAll('.cmd-ex').forEach((b) => b.addEventListener('click', () => {
+      if (!input.value.trim()) input.value = EDIT_SAMPLE;
+      cmd.value = b.dataset.cmd;
+      check();
+      cmd.focus();
+    }));
+    issueEl.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-act]');
+      if (!b) return;
+      if (b.dataset.act === 'goto' && lastError) selectRange(lastError.pos, Math.min(lastError.pos + 1, input.value.length));
+      else if (b.dataset.act === 'fix' && pendingFix) setText(pendingFix.text, t('autoFixDone', { summary: esc(fixSummary(pendingFix.fixes)) }));
+      else if (b.dataset.act === 'rmEmpty' && emptyNote) {
+        // Removing them can empty their parent list in turn; that is reported the same way.
+        const r = removeAt(input.value, emptyNote.paths);
+        emptyNote = r.empties.length ? { after: r.text, paths: r.empties } : null;
+        setText(r.text, t('edit.didRemoveEmpty', { n: r.n }));
+      }
+    });
+    statusEl.addEventListener('click', (e) => {
+      if (!e.target.closest('button[data-act="undo"]') || !undoNote) return;
+      const before = undoNote.before;
+      undoNote = null;
+      replaceText(input, before);
+      check();
+    });
+    $('beautifyBtn').addEventListener('click', () => { if (valid) setText(beautify(input.value, unit())); else check(); });
+    $('minifyBtn').addEventListener('click', () => { if (valid) setText(minify(input.value)); else check(); });
+    $('sampleBtn').addEventListener('click', () => { input.value = EDIT_SAMPLE; undoNote = null; check(); });
+    $('clearBtn').addEventListener('click', () => { input.value = ''; undoNote = null; check(); input.focus(); });
+    $('fileInput').addEventListener('change', (e) => { readFileInto(e.target.files[0], input, check); e.target.value = ''; });
+    attachDrop(input, check);
+    copyBtn.addEventListener('click', async () => { toast(t((await copyText(input.value)) ? 'copied' : 'copyFail')); });
+    downloadBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([input.value], { type: 'application/json' }));
+      a.download = 'edited.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    input.value = drafts.get('sj-input') || '';
+    check();
+  }
+
   /* ---------- opened from disk (file://): make folder links open the page inside ----------
    * Web servers turn "json-minifier/" into "json-minifier/index.html"; browsers reading local files don't. */
   const IS_FILE = location.protocol === 'file:';
@@ -1145,7 +1889,9 @@
   const tool = document.body.dataset.tool;
   if (tool === 'beautify' || tool === 'minify') initFormat(tool);
   else if (tool === 'compare') initCompare();
+  else if (tool === 'edit') initEdit();
 
   // Expose the pure functions for testing.
-  window.SecureJSON = { validate, minify, beautify, sortDeep, parseJSON, repair, classify, fixSummary };
+  const edit = (text, cmd) => runEdit(parseTree(text), cmd, true);
+  window.SecureJSON = { validate, minify, beautify, sortDeep, parseJSON, repair, classify, fixSummary, edit };
 })();
