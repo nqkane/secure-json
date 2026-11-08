@@ -1,7 +1,43 @@
-/* Secure JSON — all processing happens locally in the browser.
+/*! Secure JSON | Copyright (c) 2026 Secure JSON, https://securejson.com | All rights reserved.
+ * Proprietary: copying, hosting or redistributing this code without written permission is not allowed. */
+/* All processing happens locally in the browser.
  * Each tool page sets <body data-tool="beautify|minify|compare">; this script wires up that tool. */
 (() => {
   'use strict';
+
+  /* ---------- official-site and framing checks ----------
+   * Both run entirely in the browser and send nothing anywhere.
+   * 1. A copy of the site hosted on another domain shows a notice pointing to the original.
+   * 2. If another site embeds a page in an iframe (to put its own ads around it, or to trick clicks),
+   *    the tools are hidden and replaced by a link to open Secure JSON directly. The _headers file
+   *    blocks this at the server too; this is the fallback for hosts that ignore it. */
+  const OFFICIAL_HOST = 'securejson.com';
+  const OFFICIAL_URL = 'https://' + OFFICIAL_HOST + '/';
+  const host = location.hostname.toLowerCase();
+  const isOfficial = host === OFFICIAL_HOST || host === 'www.' + OFFICIAL_HOST;
+  const isLocal = location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+  function notice(cls, strong, rest, linkText, target) {
+    const bar = document.createElement('div');
+    bar.className = cls;
+    bar.setAttribute('role', 'alert');
+    const b = document.createElement('strong');
+    b.textContent = strong;
+    const a = document.createElement('a');
+    a.href = OFFICIAL_URL; a.textContent = linkText;
+    if (target) { a.target = target; a.rel = 'noopener'; }
+    bar.append(b, ' ' + rest + ' ', a, '.');
+    document.body.prepend(bar);
+  }
+  let framedCrossOrigin = false;
+  if (window.top !== window.self) {
+    try { void window.top.location.href; } catch (e) { framedCrossOrigin = true; }
+  }
+  if (framedCrossOrigin) {
+    document.documentElement.classList.add('framed');
+    notice('frame-notice', 'Secure JSON can\'t be used inside another website.', 'To keep your data safe, open it directly at', 'securejson.com', '_blank');
+  } else if (!isOfficial && !isLocal) {
+    notice('copy-notice', 'This is not the official Secure JSON.', 'Nobody can vouch for how this copy handles your data. Use the original at', 'securejson.com');
+  }
 
   /* ---------- small helpers ---------- */
   const $ = (id) => document.getElementById(id);

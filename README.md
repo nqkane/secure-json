@@ -1,7 +1,10 @@
 # Secure JSON
 
-Private JSON tools: a static website that beautifies, minifies, validates, fixes and compares JSON
-entirely in the browser. No server, no build step, no dependencies.
+Private JSON tools at **https://securejson.com**: a static website that beautifies, minifies,
+validates, fixes and compares JSON entirely in the browser. No server and no runtime dependencies;
+one small build step minifies the code for publishing.
+
+Proprietary, all rights reserved. See `LICENSE`.
 
 **The promise the whole site is built on: the JSON people paste never leaves their browser.** It is
 never uploaded, logged or collected. Pasted JSON is kept in `sessionStorage` (this tab only) unless the
@@ -22,6 +25,9 @@ style.css                   shared styles, light + dark theme
 ads.txt                     AdSense seller file (fill in your publisher ID)
 robots.txt                  crawl rules + sitemap location
 sitemap.xml                 list of pages for Google Search Console
+_headers                    security headers for Cloudflare Pages / Netlify (blocks embedding in iframes)
+build.mjs, package.json     build step: copies the site to dist/ and minifies app.js + style.css
+LICENSE                     proprietary license (not published to the site)
 ```
 
 Each tool has its own URL, so Google can rank it for its own searches. The tool pages set
@@ -35,6 +41,35 @@ Run it locally by opening `index.html` in a browser, or with a static server fro
 (`npx serve .`). Links point to folders (`json-minifier/`) so the live site has clean URLs; when a page
 is opened from disk (`file://`), `app.js` rewrites them to `json-minifier/index.html` so they still work.
 
+### Build
+
+```
+npm install      # once: installs esbuild
+npm run build    # writes the publishable site to dist/
+```
+
+Edit the readable files in the project root; `dist/` is generated and not committed. Publish `dist/`,
+never the root folder (it contains the readable source, README and LICENSE).
+
+### Protection against copies
+
+Client-side code can always be copied, so these raise the bar rather than make copying impossible:
+
+- **Legal.** `LICENSE` reserves all rights, every footer says so, and the code starts with a
+  copyright notice that the build keeps. A copy hosted elsewhere can be taken down with a DMCA notice
+  to its host and to Google (search "Google DMCA removal request").
+- **Copy notice.** On any domain other than securejson.com (or localhost / `file://`), `app.js` shows
+  a banner saying the page is not the official site and linking to the original. The check runs in the
+  browser and sends nothing. Cloudflare preview URLs (`*.pages.dev`) show the banner too; that's expected.
+  If the domain ever changes, update `OFFICIAL_HOST` in `app.js`.
+- **No embedding.** `_headers` forbids other sites from showing these pages in an iframe. `app.js`
+  also hides the tools when embedded by another site, for hosts that ignore `_headers`.
+- **Search credit.** Every page has a canonical URL on securejson.com, so copies that keep the tags
+  credit the original.
+- **Minified code.** The build shortens names and strips comments, so the published code is hard to
+  read or modify. It is not heavily obfuscated, on purpose, so security-minded users can still check
+  that nothing is sent anywhere.
+
 ### Adding a guide
 
 1. Copy `guides/fix-json-errors/` to `guides/<new-slug>/` and replace the content, title, description,
@@ -42,31 +77,26 @@ is opened from disk (`file://`), `app.js` rewrites them to `json-minifier/index.
 2. Add it to the list in `guides/index.html` and to `sitemap.xml`.
 3. Link to it from a related tool page or guide.
 
-## 1. Make it yours (10 minutes)
+## 1. Email
 
-Search and replace across all files:
+The site lists `contact@securejson.com`. Make that address work, for example with Cloudflare Email
+Routing (free), which forwards it to your own inbox.
 
-| Find | Replace with |
-|---|---|
-| `https://example.com` | your domain, e.g. `https://securejson.dev` (check availability) |
-| `contact@example.com` | an email address you check |
-| `Secure JSON` | your site name, if you want a different one |
+## 2. Host it (free)
 
-## 2. Buy a domain and host it (free hosting)
+The domain is `securejson.com`. Cloudflare Pages is the recommended host because it applies `_headers`:
 
-AdSense works best with a domain you own (about $10/year from Cloudflare Registrar, Namecheap, Porkbun and others). Free subdomains such as `*.github.io` or `*.pages.dev` are hard or impossible to get approved, because you need `ads.txt` at the root of the domain.
+1. Push this repository to GitHub (keep the repository private).
+2. In Cloudflare, go to Workers & Pages → Create → Pages → Connect to Git, pick the repo.
+   Build command: `npm run build`. Output directory: `dist`.
+3. Under Custom domains, add `securejson.com` (and `www.securejson.com`). HTTPS is set up automatically.
 
-Any static host works. Cloudflare Pages is a good choice:
-
-1. Put this folder in a GitHub repository.
-2. In Cloudflare, go to Workers & Pages → Create → Pages → Connect to Git, pick the repo. Build command: none. Output directory: `/`.
-3. Under Custom domains, add your domain. HTTPS is set up automatically.
-
-Netlify (drag the folder onto app.netlify.com/drop) and Vercel work the same way.
+Netlify works the same way (it also reads `_headers`). GitHub Pages ignores `_headers`; the in-page
+framing guard still applies there.
 
 ## 3. Get indexed by Google
 
-1. Add the site to Google Search Console and submit `https://yourdomain/sitemap.xml`.
+1. Add the site to Google Search Console and submit `https://securejson.com/sitemap.xml`.
 2. Wait until pages show as indexed (usually days to a couple of weeks).
 
 ## 4. Apply for AdSense
