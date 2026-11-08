@@ -75,7 +75,7 @@ function formatTool(h, app, mode) {
       <div class="group">
         <button type="button" class="btn ghost" id="sampleBtn">${h.sample}</button>${mode === 'beautify' ? `
         <button type="button" class="btn ghost" id="brokenBtn">${h.broken}</button>` : ''}
-        <label class="btn ghost file-btn">${h.openFile}<input type="file" id="fileInput" accept=".json,application/json,text/plain"></label>
+        <label class="btn ghost file-btn">${h.openFile}<input type="file" id="fileInput"></label>
         <button type="button" class="btn ghost" id="clearBtn">${h.clear}</button>
       </div>
     </div>
