@@ -4,6 +4,7 @@ export default {
     skip: 'Vai allo strumento',
     homeAria: 'Home di Secure JSON',
     siteAria: 'Sito',
+    home: 'Home',
     guides: 'Guide',
     about: 'Chi siamo',
     themeAria: 'Cambia tema colori',

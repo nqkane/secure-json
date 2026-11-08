@@ -4,6 +4,7 @@ export default {
     skip: '跳到工具',
     homeAria: 'Secure JSON 首页',
     siteAria: '网站',
+    home: '首页',
     guides: '指南',
     about: '关于',
     themeAria: '切换配色主题',

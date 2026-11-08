@@ -233,6 +233,7 @@ ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 <header class="site-head wrap">
   <a class="brand" href="${to('')}" aria-label="${esc(h.homeAria)}"><span class="brand-mark" aria-hidden="true">${SHIELD}</span>Secure JSON</a>
   <nav class="site-nav" aria-label="${esc(h.siteAria)}">
+    <a href="${to('')}">${h.home}</a>
     <a href="${to('guides/')}">${h.guides}</a>
     <a href="${to('about/')}">${h.about}</a>
     ${langMenu}

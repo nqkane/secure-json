@@ -7,6 +7,7 @@ export default {
     skip: 'Skip to the tool',
     homeAria: 'Secure JSON home',
     siteAria: 'Site',
+    home: 'Home',
     guides: 'Guides',
     about: 'About',
     themeAria: 'Switch color theme',

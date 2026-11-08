@@ -4,6 +4,7 @@ export default {
     skip: 'Zum Tool springen',
     homeAria: 'Secure JSON Startseite',
     siteAria: 'Website',
+    home: 'Startseite',
     guides: 'Anleitungen',
     about: 'Über uns',
     themeAria: 'Farbschema wechseln',
