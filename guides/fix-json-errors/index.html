@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Fix Common JSON Errors ("Unexpected token" and More) | JSON Workbench</title>
+<meta name="description" content="What JSON parse errors like Unexpected token, Unexpected end of JSON input and Expecting value mean in JavaScript and Python, and how to fix each one.">
+<link rel="canonical" href="https://example.com/guides/fix-json-errors/">
+<meta property="og:title" content="How to fix common JSON errors">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://example.com/guides/fix-json-errors/">
+<meta name="theme-color" content="#F2F4F1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232346D6'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' fill='white' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<script>try{var t=localStorage.getItem('jw-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"How to fix common JSON errors","datePublished":"2026-11-08","dateModified":"2026-11-08","author":{"@type":"Organization","name":"JSON Workbench"},"mainEntityOfPage":"https://example.com/guides/fix-json-errors/"}
+</script>
+</head>
+<body>
+<header class="site-head wrap">
+  <a class="brand" href="../../" aria-label="JSON Workbench home"><span class="brand-mark" aria-hidden="true">{}</span>JSON Workbench</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../">Guides</a>
+    <a href="../../about/">About</a>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch color theme">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main class="prose wrap" style="margin-top:1rem">
+  <p class="crumbs"><a href="../">Guides</a> / JSON errors</p>
+  <h1>How to fix common JSON errors</h1>
+  <p class="byline">Updated November 8, 2026</p>
+
+  <p>JSON parsers are strict, and their error messages are short. "Unexpected token" tells you <em>where</em> parsing stopped, not <em>why</em>. This guide explains the messages you will see most often in JavaScript and Python, what usually causes them, and how to fix them.</p>
+  <p class="callout">The fastest way to find the problem is to paste the JSON into the <a href="../../">JSON formatter and validator</a>. It points to the exact line and column and explains the mistake in plain words.</p>
+
+  <h2>First, read the position</h2>
+  <p>Most messages include a position. JavaScript in Chrome and Node.js says <code>at position 42</code>, which counts characters from the start, beginning at 0. Firefox and Python give a line and column, for example <code>line 3 column 15</code>. The mistake is at that spot or just before it: when a parser complains about a <code>}</code>, the real problem is often the comma in front of it.</p>
+  <p>The exact wording depends on your browser or runtime version, so your message may differ slightly from the ones below.</p>
+
+  <h2>"Unexpected token &lt;" or "&lt;!DOCTYPE … is not valid JSON"</h2>
+  <pre><code>SyntaxError: Unexpected token '&lt;', "&lt;!DOCTYPE "... is not valid JSON</code></pre>
+  <p>This is the most common JSON error on the web, and the JSON is not the problem. You received an HTML page instead of JSON: usually a 404 page, a login redirect, or a server error page. Your code then tried to parse that HTML.</p>
+  <p>Check the response before parsing it:</p>
+  <pre><code>const res = await fetch('/api/orders');
+if (!res.ok) throw new Error('Request failed: ' + res.status);
+const type = res.headers.get('content-type') || '';
+if (!type.includes('application/json')) {
+  console.log(await res.text()); // see what the server really sent
+  throw new Error('Expected JSON but got ' + type);
+}
+const data = await res.json();</code></pre>
+  <p>Common causes are a wrong URL, a missing <code>/api</code> prefix, an expired session that redirects to a login page, or a development server that returns <code>index.html</code> for every unknown path.</p>
+
+  <h2>"Unexpected end of JSON input"</h2>
+  <pre><code>SyntaxError: Unexpected end of JSON input</code></pre>
+  <p>The parser reached the end of the text before the JSON was complete. Either the text is empty, or it was cut off.</p>
+  <ul>
+    <li><strong>Empty response.</strong> Calling <code>res.json()</code> on a <code>204 No Content</code> response, or on any empty body, gives this error. Check <code>res.status</code> first, or read <code>res.text()</code> and only parse it when it isn't empty.</li>
+    <li><strong>Truncated data.</strong> A file that was only partly written, a log line cut at a length limit, or a copy-paste that missed the end. Look for a missing <code>}</code> or <code>]</code> at the bottom.</li>
+    <li><strong>Parsing <code>""</code>.</strong> <code>JSON.parse(localStorage.getItem('x') || '')</code> fails when nothing is saved. Use a valid default such as <code>'null'</code> or <code>'{}'</code>.</li>
+  </ul>
+
+  <h2>"undefined" is not valid JSON</h2>
+  <pre><code>SyntaxError: "undefined" is not valid JSON</code></pre>
+  <p>You passed the value <code>undefined</code> to <code>JSON.parse()</code>, which turns it into the text <code>"undefined"</code>. This happens with a missing localStorage key, a missing property, or a function that didn't return anything. Check the value before parsing it.</p>
+
+  <h2>"Expecting value: line 1 column 1 (char 0)" in Python</h2>
+  <pre><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></pre>
+  <p>This is Python's version of the two errors above. At the very first character, Python found something that is not a JSON value: usually an empty string or an HTML page. With the <code>requests</code> library, print <code>r.status_code</code> and <code>r.text[:200]</code> before calling <code>r.json()</code> to see what you really received.</p>
+
+  <h2>Property names and quotes</h2>
+  <pre><code>SyntaxError: Expected property name or '}' in JSON at position 1
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)</code></pre>
+  <p>JSON requires double quotes around every key and every string. These are all invalid:</p>
+  <pre><code>{name: "Ana"}          // key without quotes
+{'name': 'Ana'}        // single quotes
+{"name": "Ana",}       // trailing comma</code></pre>
+  <p>The last one surprises people: a trailing comma makes the parser expect another key, so it reports a missing property name. Recent Python versions (3.13 and later) say <code>Illegal trailing comma before end of object</code> instead, which is clearer.</p>
+  <p>If the data came from Python code, a common cause is writing <code>str(my_dict)</code> instead of <code>json.dumps(my_dict)</code>. <code>str()</code> produces single quotes and <code>True</code>/<code>None</code>, which are not JSON.</p>
+
+  <h2>"Unexpected token" in the middle of the data</h2>
+  <p>When the position points somewhere inside the document, look for one of these:</p>
+  <ul>
+    <li><strong>A missing comma</strong> between two items: <code>{"a": 1 "b": 2}</code>.</li>
+    <li><strong>Comments.</strong> <code>// note</code> and <code>/* … */</code> are not allowed in JSON. Files such as <code>tsconfig.json</code> and VS Code settings use a looser format called JSONC that allows comments, but a normal JSON parser rejects them.</li>
+    <li><strong>JavaScript values</strong> that JSON doesn't have: <code>undefined</code>, <code>NaN</code>, <code>Infinity</code>, or a function.</li>
+    <li><strong>Python values</strong>: <code>True</code>, <code>False</code> and <code>None</code> must be written <code>true</code>, <code>false</code> and <code>null</code>.</li>
+    <li><strong>A real line break inside a string.</strong> Write <code>\n</code> instead.</li>
+    <li><strong>An unescaped double quote inside a string</strong>: <code>"He said "hi""</code> must be <code>"He said \"hi\""</code>.</li>
+    <li><strong>Smart quotes</strong> like <code>“ ”</code> pasted from a word processor or chat app. They look like double quotes but are different characters.</li>
+  </ul>
+
+  <h2>"Extra data" or "Unexpected non-whitespace character after JSON"</h2>
+  <pre><code>json.decoder.JSONDecodeError: Extra data: line 2 column 1 (char 14)
+SyntaxError: Unexpected non-whitespace character after JSON at position 13</code></pre>
+  <p>The parser read one complete JSON value and then found more text. Usually the input holds several JSON documents, one per line. That format is called JSON Lines (or NDJSON) and is common in logs and data exports. Parse it line by line:</p>
+  <pre><code>import json
+with open("events.jsonl") as f:
+    events = [json.loads(line) for line in f if line.strip()]</code></pre>
+  <p>If you expected a single document, wrap the items in an array and separate them with commas: <code>[{...}, {...}]</code>.</p>
+
+  <h2>"Unexpected UTF-8 BOM"</h2>
+  <pre><code>json.decoder.JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)</code></pre>
+  <p>Some Windows editors put an invisible byte order mark (BOM) at the start of a file. Python names the fix in the message: open the file with <code>encoding="utf-8-sig"</code>. In JavaScript, remove it with <code>text.replace(/^﻿/, '')</code> before parsing.</p>
+
+  <h2>JSON inside a string</h2>
+  <p>If <code>JSON.parse()</code> succeeds but returns a string such as <code>'{"a":1}'</code> instead of an object, the JSON was encoded twice. You'll often see escaped quotes like <code>"{\"a\":1}"</code>. Parse it a second time, and better, fix the code that calls <code>JSON.stringify()</code> on a value that is already a JSON string.</p>
+
+  <h2>Summary</h2>
+  <table>
+    <thead><tr><th>Message</th><th>Most likely cause</th></tr></thead>
+    <tbody>
+      <tr><td>Unexpected token &lt;</td><td>Got an HTML page instead of JSON</td></tr>
+      <tr><td>Unexpected end of JSON input</td><td>Empty or truncated text</td></tr>
+      <tr><td>"undefined" is not valid JSON</td><td>Parsed a missing value</td></tr>
+      <tr><td>Expecting value: line 1 column 1</td><td>Empty response or HTML (Python)</td></tr>
+      <tr><td>Expected property name / double quotes</td><td>Unquoted key, single quotes or trailing comma</td></tr>
+      <tr><td>Extra data / non-whitespace after JSON</td><td>Several documents, such as JSON Lines</td></tr>
+      <tr><td>Unexpected UTF-8 BOM</td><td>Invisible byte order mark at the start</td></tr>
+    </tbody>
+  </table>
+  <p>Still stuck? Paste the JSON into the <a href="../../">validator</a> to see the exact spot, or read <a href="../pretty-print-json/">how to pretty-print JSON</a> so problems are easier to spot in your own tools.</p>
+</main>
+
+<footer class="site-foot wrap">
+  <p>© 2026 JSON Workbench</p>
+  <nav aria-label="Footer"><a href="../../">JSON formatter</a><a href="../../json-minifier/">JSON minifier</a><a href="../../json-compare/">JSON compare</a><a href="../">Guides</a><a href="../../about/">About</a><a href="../../about/#contact">Contact</a><a href="../../privacy/">Privacy policy</a></nav>
+</footer>
+<script src="../../app.js"></script>
+</body>
+</html>

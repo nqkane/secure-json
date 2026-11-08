@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Pretty-Print and Minify JSON in JavaScript, Python and the Terminal | JSON Workbench</title>
+<meta name="description" content="Copy-paste examples to format and minify JSON with JavaScript, Node.js, Python, Go, jq, PowerShell and VS Code, including sorting keys and the common pitfalls.">
+<link rel="canonical" href="https://example.com/guides/pretty-print-json/">
+<meta property="og:title" content="How to pretty-print and minify JSON">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://example.com/guides/pretty-print-json/">
+<meta name="theme-color" content="#F2F4F1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232346D6'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' fill='white' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<script>try{var t=localStorage.getItem('jw-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"How to pretty-print and minify JSON in JavaScript, Python and the terminal","datePublished":"2026-11-08","dateModified":"2026-11-08","author":{"@type":"Organization","name":"JSON Workbench"},"mainEntityOfPage":"https://example.com/guides/pretty-print-json/"}
+</script>
+</head>
+<body>
+<header class="site-head wrap">
+  <a class="brand" href="../../" aria-label="JSON Workbench home"><span class="brand-mark" aria-hidden="true">{}</span>JSON Workbench</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../">Guides</a>
+    <a href="../../about/">About</a>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch color theme">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main class="prose wrap" style="margin-top:1rem">
+  <p class="crumbs"><a href="../">Guides</a> / Pretty-print JSON</p>
+  <h1>How to pretty-print and minify JSON in code and the terminal</h1>
+  <p class="byline">Updated November 8, 2026</p>
+
+  <p>"Pretty-printing" means adding line breaks and indentation so JSON is easy to read. "Minifying" is the opposite: removing every space that isn't needed. Every popular language can do both in one line. Here are the commands, plus the pitfalls that catch people out.</p>
+  <p class="callout">Just need to format something once? Paste it into the <a href="../../">JSON formatter</a> or the <a href="../../json-minifier/">JSON minifier</a>. Nothing is uploaded.</p>
+
+  <h2>JavaScript</h2>
+  <p>The third argument of <code>JSON.stringify()</code> sets the indentation: a number of spaces, or a string such as <code>'\t'</code>.</p>
+  <pre><code>const data = { name: 'Ana', tags: ['vip', 'newsletter'] };
+
+JSON.stringify(data, null, 2);    // 2 spaces
+JSON.stringify(data, null, '\t'); // tabs
+JSON.stringify(data);             // minified
+
+// Re-format a JSON string
+const pretty = JSON.stringify(JSON.parse(text), null, 2);</code></pre>
+  <p>In the browser console, <code>console.log(data)</code> already shows an expandable view. Use <code>console.log(JSON.stringify(data, null, 2))</code> when you want text you can copy.</p>
+  <p>There is no built-in option to sort keys. A short helper does it:</p>
+  <pre><code>const sortKeys = (v) =>
+  Array.isArray(v) ? v.map(sortKeys)
+  : v && typeof v === 'object'
+    ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]))
+    : v;
+
+JSON.stringify(sortKeys(data), null, 2);</code></pre>
+
+  <h2>Node.js from the command line</h2>
+  <p>Format a file without installing anything:</p>
+  <pre><code>node -e "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0, 'utf8')), null, 2))" &lt; data.json</code></pre>
+
+  <h2>Python</h2>
+  <pre><code>import json
+
+print(json.dumps(data, indent=2))                       # pretty
+print(json.dumps(data, indent=2, sort_keys=True))       # pretty, sorted keys
+print(json.dumps(data, indent=2, ensure_ascii=False))   # keep "é" instead of "é"
+print(json.dumps(data, separators=(",", ":")))          # minified</code></pre>
+  <p>Note the last line. Without <code>separators</code>, <code>json.dumps()</code> adds a space after every comma and colon, so the output isn't fully minified.</p>
+  <p>Python also includes a command-line formatter:</p>
+  <pre><code>python -m json.tool data.json
+python -m json.tool --indent 4 --sort-keys data.json
+python -m json.tool --compact data.json        # minify
+curl -s https://api.example.com/users | python -m json.tool</code></pre>
+
+  <h2>jq</h2>
+  <p><a href="https://jqlang.org/">jq</a> is the standard command-line JSON tool. It's in most package managers (<code>brew install jq</code>, <code>apt install jq</code>, <code>winget install jqlang.jq</code>).</p>
+  <pre><code>jq . data.json              # pretty-print with colors
+jq --indent 4 . data.json   # 4 spaces
+jq --tab . data.json        # tabs
+jq -S . data.json           # sort keys
+jq -c . data.json           # minify to one line
+curl -s https://api.example.com/users | jq .</code></pre>
+  <p>The <code>.</code> is a jq filter meaning "the whole document". Replace it to pick out parts, for example <code>jq '.items[0].name'</code>.</p>
+
+  <h2>Go</h2>
+  <pre><code>out, err := json.MarshalIndent(data, "", "  ") // pretty
+out, err := json.Marshal(data)                  // minified
+
+// Re-format raw JSON bytes without decoding them (numbers stay exact)
+var buf bytes.Buffer
+err := json.Indent(&amp;buf, raw, "", "  ")
+err = json.Compact(&amp;buf, raw)</code></pre>
+
+  <h2>PowerShell</h2>
+  <pre><code>Get-Content data.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 100
+Get-Content data.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 100 -Compress</code></pre>
+  <p>Always pass <code>-Depth</code>. The default depth of <code>ConvertTo-Json</code> is only 2, so anything nested deeper is flattened into a type name like <code>@{name=Ana}</code>. Windows PowerShell 5.1 does this silently; PowerShell 7 at least shows a warning. Windows PowerShell 5.1 also uses unusual, wide indentation. PowerShell 7 produces normal 2-space output.</p>
+
+  <h2>VS Code and other editors</h2>
+  <p>Open the file and run <em>Format Document</em>: <kbd>Shift+Alt+F</kbd> on Windows, <kbd>Shift+Option+F</kbd> on macOS, <kbd>Ctrl+Shift+I</kbd> on Linux. For a new unsaved file, first set the language to JSON using the language picker in the status bar. JetBrains IDEs use <kbd>Ctrl+Alt+L</kbd> (<kbd>Cmd+Option+L</kbd> on macOS).</p>
+
+  <h2>Pitfalls</h2>
+  <ul>
+    <li><strong>Large numbers.</strong> Parsing and re-serializing with JavaScript can change integers above 2<sup>53</sup>. <code>jq</code> before version 1.7 had the same problem. Tools that reformat the text without decoding it, like Go's <code>json.Indent</code> and this site's formatter, keep numbers exact. See <a href="../json-big-numbers/">why large numbers change</a>.</li>
+    <li><strong>Encoding.</strong> Python escapes non-ASCII characters by default. Add <code>ensure_ascii=False</code> if you want readable text, and write the file as UTF-8.</li>
+    <li><strong>Invalid input.</strong> Every one of these tools stops at the first error. If you get a parse error, see <a href="../fix-json-errors/">how to fix common JSON errors</a>.</li>
+  </ul>
+
+  <h2>Quick reference</h2>
+  <table>
+    <thead><tr><th>Tool</th><th>Pretty-print</th><th>Minify</th></tr></thead>
+    <tbody>
+      <tr><td>JavaScript</td><td><code>JSON.stringify(v, null, 2)</code></td><td><code>JSON.stringify(v)</code></td></tr>
+      <tr><td>Python</td><td><code>json.dumps(v, indent=2)</code></td><td><code>json.dumps(v, separators=(",", ":"))</code></td></tr>
+      <tr><td>Python CLI</td><td><code>python -m json.tool f.json</code></td><td><code>python -m json.tool --compact f.json</code></td></tr>
+      <tr><td>jq</td><td><code>jq . f.json</code></td><td><code>jq -c . f.json</code></td></tr>
+      <tr><td>Go</td><td><code>json.MarshalIndent(v, "", "  ")</code></td><td><code>json.Marshal(v)</code></td></tr>
+      <tr><td>PowerShell</td><td><code>ConvertTo-Json -Depth 100</code></td><td><code>ConvertTo-Json -Depth 100 -Compress</code></td></tr>
+    </tbody>
+  </table>
+</main>
+
+<footer class="site-foot wrap">
+  <p>© 2026 JSON Workbench</p>
+  <nav aria-label="Footer"><a href="../../">JSON formatter</a><a href="../../json-minifier/">JSON minifier</a><a href="../../json-compare/">JSON compare</a><a href="../">Guides</a><a href="../../about/">About</a><a href="../../about/#contact">Contact</a><a href="../../privacy/">Privacy policy</a></nav>
+</footer>
+<script src="../../app.js"></script>
+</body>
+</html>

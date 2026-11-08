@@ -5,23 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About JSON Workbench</title>
 <meta name="description" content="About JSON Workbench, a free browser-based tool to beautify, minify, validate and compare JSON.">
-<link rel="canonical" href="https://example.com/about.html">
+<link rel="canonical" href="https://example.com/about/">
+<meta name="theme-color" content="#F2F4F1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232346D6'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' fill='white' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../style.css">
 <script>try{var t=localStorage.getItem('jw-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
 <header class="site-head wrap">
-  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">{}</span>JSON Workbench</a>
-  <nav class="site-nav" aria-label="Site"><a href="./">Open the tool</a></nav>
+  <a class="brand" href="../" aria-label="JSON Workbench home"><span class="brand-mark" aria-hidden="true">{}</span>JSON Workbench</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../guides/">Guides</a>
+    <a href="./">About</a>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch color theme">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+    </button>
+  </nav>
 </header>
 
 <main class="prose wrap" style="margin-top:1rem">
   <h1>About JSON Workbench</h1>
-  <p>JSON Workbench is a free tool for developers, testers, students and anyone else who works with JSON. It does four things well: it makes JSON readable (beautify), makes it small (minify), tells you exactly where it is broken (validate), and shows what changed between two versions (compare).</p>
+  <p>JSON Workbench is a free tool for developers, testers, students and anyone else who works with JSON. It does four things well: it makes JSON readable (<a href="../">beautify</a>), makes it small (<a href="../json-minifier/">minify</a>), tells you exactly where it is broken (validate), and shows what changed between two versions (<a href="../json-compare/">compare</a>).</p>
   <p>I built it because most online JSON tools are slow, cluttered, or send your data to a server. Here, everything runs in your browser. Paste an API response with customer data or a config file with secrets, and it never leaves your computer.</p>
 
   <h2>What makes it different</h2>
@@ -31,6 +38,7 @@
     <li><strong>A real data diff.</strong> Compare matches keys by name, so reordered keys or different indentation don't show up as changes.</li>
     <li><strong>Works offline.</strong> Once the page has loaded, you can disconnect and keep working.</li>
   </ul>
+  <p>The <a href="../guides/">guides</a> cover the problems people run into most often with JSON, from parse errors to large numbers that lose precision.</p>
 
   <h2 id="contact">Contact</h2>
   <p>Found a bug, or have an idea for a feature? Email <a href="mailto:contact@example.com">contact@example.com</a>. I read every message.</p>
@@ -38,7 +46,8 @@
 
 <footer class="site-foot wrap">
   <p>© 2026 JSON Workbench</p>
-  <nav aria-label="Footer"><a href="./">Tool</a><a href="about.html">About</a><a href="privacy.html">Privacy policy</a></nav>
+  <nav aria-label="Footer"><a href="../">JSON formatter</a><a href="../json-minifier/">JSON minifier</a><a href="../json-compare/">JSON compare</a><a href="../guides/">Guides</a><a href="./">About</a><a href="#contact">Contact</a><a href="../privacy/">Privacy policy</a></nav>
 </footer>
+<script src="../app.js"></script>
 </body>
 </html>
