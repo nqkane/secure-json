@@ -1,0 +1,13 @@
+{
+  "name": "secure-json",
+  "version": "1.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Secure JSON (https://securejson.com). Proprietary, all rights reserved.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  }
+}

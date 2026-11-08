@@ -1,4 +1,5 @@
-/* Secure JSON — shared styles */
+/*! Secure JSON | Copyright (c) 2026 Secure JSON, https://securejson.com | All rights reserved. */
+/* Shared styles */
 :root {
   --paper: #F2F4F1;
   --surface: #FFFFFF;
@@ -236,6 +237,12 @@ details p { margin: .6rem 0 0; color: var(--muted); }
 .site-foot p { margin: 0; }
 .site-foot nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
 .site-foot a { color: var(--muted); }
+
+/* Shown by app.js on copies hosted elsewhere, and when another site embeds a page in an iframe */
+.copy-notice, .frame-notice { position: sticky; top: 0; z-index: 30; padding: .7rem 1rem; text-align: center; background: var(--del-bg); color: var(--del-fg); border-bottom: 1px solid var(--bad); font-size: .95rem; }
+.copy-notice a, .frame-notice a { color: inherit; font-weight: 700; }
+.framed body > :not(.frame-notice) { display: none !important; }
+.framed .frame-notice { position: static; min-height: 100vh; padding: 35vh 1.5rem 0; font-size: 1.05rem; }
 
 .toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: .55rem 1rem; border-radius: 8px; font-weight: 600; font-size: .9rem; z-index: 20; }
 
