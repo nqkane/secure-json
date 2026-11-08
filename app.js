@@ -882,7 +882,8 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
     $('clearBtn').addEventListener('click', () => { input.value = ''; runFormat(); input.focus(); });
-    $('sampleBtn').addEventListener('click', () => { input.value = SAMPLE; runFormat(); });
+    // Beautify gets the compact sample to expand; Minify gets an indented one, so there is something to compress.
+    $('sampleBtn').addEventListener('click', () => { input.value = mode === 'minify' ? beautify(SAMPLE, '    ') : SAMPLE; runFormat(); });
     const brokenBtn = $('brokenBtn');
     if (brokenBtn) brokenBtn.addEventListener('click', () => { input.value = BROKEN_SAMPLE; runFormat(); });
     $('fileInput').addEventListener('change', (e) => { readFileInto(e.target.files[0], input, runFormat); e.target.value = ''; });
