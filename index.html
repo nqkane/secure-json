@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JSON Formatter and Validator: Beautify JSON Online | JSON Workbench</title>
-<meta name="description" content="Free online JSON formatter and validator. Beautify messy JSON, find errors with clear line-by-line messages, and sort keys. Runs in your browser, nothing is uploaded.">
+<title>JSON Formatter and Validator: Beautify and Fix JSON Online | JSON Workbench</title>
+<meta name="description" content="Free online JSON formatter and validator. Beautify messy JSON, see exactly what is wrong and fix common errors in one click. Runs in your browser, nothing is uploaded.">
 <link rel="canonical" href="https://example.com/">
 <meta property="og:title" content="JSON Formatter and Validator">
 <meta property="og:description" content="Beautify and validate JSON in your browser, with clear error messages. Nothing is uploaded.">
@@ -62,6 +62,7 @@
       </div>
       <div class="group">
         <button type="button" class="btn ghost" id="sampleBtn">Try a sample</button>
+        <button type="button" class="btn ghost" id="brokenBtn">Try broken JSON</button>
         <label class="btn ghost file-btn">Open file<input type="file" id="fileInput" accept=".json,application/json,text/plain"></label>
         <button type="button" class="btn ghost" id="clearBtn">Clear</button>
       </div>
@@ -105,25 +106,11 @@
   <h2>How to format JSON</h2>
   <p>Paste your JSON into the Input box, open a <code>.json</code> file, or drop one onto the box. The formatted result appears on the right as you type. Choose 2 spaces, 4 spaces or tabs for indentation, then copy the result or download it as a file.</p>
   <p>Turn on <em>Sort keys A–Z</em> to put every object's keys in alphabetical order, at every level. This makes two similar documents much easier to read side by side, and gives you a stable order to commit to version control.</p>
-  <p>Every change is validated as you type. If your JSON has a mistake, the status bar tells you the line, the column and what is wrong in plain words, and <em>Show me</em> jumps straight to it.</p>
+  <p>Every change is validated as you type. If your JSON has a mistake, the status bar tells you the line and column, and the line is highlighted in the editor.</p>
 
-  <h2>Common JSON errors and how to fix them</h2>
-  <dl class="errors">
-    <dt>Trailing comma</dt>
-    <dd><code>{"a": 1,}</code> is not valid. JSON doesn't allow a comma after the last item in an object or array. Delete the final comma.</dd>
-    <dt>Single quotes</dt>
-    <dd><code>{'name': 'Ana'}</code> works in JavaScript but not in JSON. Keys and strings must use double quotes: <code>{"name": "Ana"}</code>.</dd>
-    <dt>Unquoted keys</dt>
-    <dd><code>{name: "Ana"}</code> needs quotes around the key: <code>{"name": "Ana"}</code>.</dd>
-    <dt>Comments</dt>
-    <dd>JSON has no comments. Remove lines starting with <code>//</code> and blocks wrapped in <code>/* */</code>.</dd>
-    <dt>Line breaks inside strings</dt>
-    <dd>A string can't span lines. Write <code>\n</code> where you want a line break.</dd>
-    <dt>Special values</dt>
-    <dd><code>undefined</code>, <code>NaN</code> and <code>Infinity</code> aren't part of JSON. Use <code>null</code> or a string instead.</dd>
-    <dt>Leading zeros</dt>
-    <dd><code>007</code> is not a valid number. Write <code>7</code>, or <code>"007"</code> if the zeros matter.</dd>
-  </dl>
+  <h2>Fix broken JSON automatically</h2>
+  <p>When your JSON has a mistake, the tool doesn't just say "invalid". It shows the line with the problem marked, explains what is wrong and why, and tells you how to fix it by hand. For most problems there is also a <em>Fix automatically</em> button that repairs the whole document in one click, and says exactly what it changed. Undo is one click away, and <kbd>Ctrl+Z</kbd> works too.</p>
+  <p>Auto fix handles the mistakes people make most often: trailing and missing commas, single or curly quotes, keys without quotes, comments, Python's <code>True</code>/<code>False</code>/<code>None</code>, <code>undefined</code> and <code>NaN</code>, line breaks inside strings, Windows paths with single backslashes, numbers like <code>.5</code> or <code>007</code>, missing closing brackets, one-object-per-line JSON Lines, and JavaScript code such as <code>const data =</code> around the JSON. Click <em>Try broken JSON</em> above to see it work.</p>
   <p>Seeing a message like <em>Unexpected token</em> or <em>Expecting value</em> in your own code? The guide <a href="guides/fix-json-errors/">How to fix common JSON errors</a> explains what each message from JavaScript and Python means.</p>
 
   <!-- AD SLOT 2 (in the article). Uncomment after approval.
@@ -149,6 +136,10 @@
   <details>
     <summary>Will very large numbers stay exact?</summary>
     <p>Yes, numbers are copied character for character. Only <em>Sort keys</em> reads the data as JavaScript numbers, so integers above 9,007,199,254,740,991 can lose precision when sorting is on. <a href="guides/json-big-numbers/">Why this happens</a>.</p>
+  </details>
+  <details>
+    <summary>Is auto fix safe to use?</summary>
+    <p>It only offers a fix when the result is valid JSON, and it lists every change before you click. When it would have to guess, for example where a string with a missing closing quote is meant to end, it doesn't offer a fix and explains how to fix it by hand instead. Always check the result, especially numbers like <code>007</code>, which become <code>7</code>.</p>
   </details>
   <details>
     <summary>Is a formatted file different from the original?</summary>
