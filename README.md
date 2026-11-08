@@ -12,6 +12,12 @@ visitor ticks "Keep my JSON after closing the tab" (then also `localStorage`, on
 it that way: never add analytics, error reporting or any feature that sends editor contents over the
 network, and keep the About page (`/about/#privacy`) and privacy policy in sync with the code.
 
+**Rule: never send user data to any server, including our own.** `npm run build` enforces it: the
+build stops if `app.js` or an inline script uses `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`,
+`EventSource`, WebRTC, workers, dynamic `import()`, or sets `.src`/`.action`/`.ping`, if a page has a
+`<form>`, or if a page loads a script from any domain other than securejson.com and Google AdSense.
+If the build stops, remove the feature; never loosen the check.
+
 ```
 index.html                  /                  JSON formatter + validator (Beautify)
 json-minifier/index.html    /json-minifier/    JSON minifier
