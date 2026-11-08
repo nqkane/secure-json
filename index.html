@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON Workbench: Beautify, Minify, Validate and Compare JSON Online</title>
+<meta name="description" content="Free online JSON beautifier, minifier, validator and diff tool. Format, compress and compare JSON instantly in your browser. Your data never leaves your device.">
+<link rel="canonical" href="https://example.com/">
+<meta property="og:title" content="JSON Workbench: Beautify, Minify and Compare JSON">
+<meta property="og:description" content="Format, minify, validate and compare JSON in your browser. Nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F2F4F1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232346D6'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' fill='white' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('jw-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+
+<!-- GOOGLE ADSENSE: after you are approved, uncomment the next line and replace ca-pub-XXXXXXXXXXXXXXXX with your publisher ID.
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"JSON Workbench","url":"https://example.com/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Beautify, minify, validate and compare JSON in your browser."}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the tool</a>
+
+<header class="site-head wrap">
+  <a class="brand" href="./" aria-label="JSON Workbench home"><span class="brand-mark" aria-hidden="true">{}</span>JSON Workbench</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="#guide">Guide</a>
+    <a href="about.html">About</a>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch color theme">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="tool" class="wrap">
+  <div class="modes" role="tablist" aria-label="Tool">
+    <button role="tab" id="tab-beautify" data-mode="beautify" aria-selected="true">Beautify</button>
+    <button role="tab" id="tab-minify" data-mode="minify" aria-selected="false">Minify</button>
+    <button role="tab" id="tab-compare" data-mode="compare" aria-selected="false">Compare</button>
+  </div>
+  <h1 class="lede">Format, minify, validate and compare JSON. Everything runs in your browser, so your data is never uploaded.</h1>
+
+  <!-- FORMAT VIEW (beautify + minify) -->
+  <section id="formatView" class="view" aria-label="Format JSON">
+    <div class="toolbar">
+      <div class="group">
+        <label class="field" id="indentField">Indent
+          <select id="indent">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tab</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="sortKeys"> Sort keys A–Z</label>
+      </div>
+      <div class="group">
+        <button type="button" class="btn ghost" id="sampleBtn">Try a sample</button>
+        <label class="btn ghost file-btn">Open file<input type="file" id="fileInput" accept=".json,application/json,text/plain"></label>
+        <button type="button" class="btn ghost" id="clearBtn">Clear</button>
+      </div>
+    </div>
+
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-head"><span>Input</span><span class="meta" id="inMeta"></span></div>
+        <div class="editor" id="inEditor">
+          <div class="gutter" id="inGutter" aria-hidden="true">1</div>
+          <div class="err-line" id="errLine" hidden></div>
+          <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="JSON input" placeholder="Paste JSON here, or drop a .json file"></textarea>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <span id="outLabel">Beautified</span>
+          <span class="pane-actions">
+            <button type="button" class="btn small" id="copyBtn" disabled>Copy</button>
+            <button type="button" class="btn small ghost" id="downloadBtn" disabled>Download</button>
+          </span>
+        </div>
+        <div class="editor out">
+          <div class="gutter" id="outGutter" aria-hidden="true"></div>
+          <pre id="output" tabindex="0" aria-label="Result" aria-live="polite"></pre>
+        </div>
+      </div>
+    </div>
+    <div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">Paste JSON on the left to get started.</span></div>
+  </section>
+
+  <!-- COMPARE VIEW -->
+  <section id="compareView" class="view" aria-label="Compare JSON" hidden>
+    <div class="toolbar">
+      <div class="group">
+        <label class="check"><input type="checkbox" id="onlyDiffs"> Show only differences</label>
+      </div>
+      <div class="group">
+        <button type="button" class="btn ghost" id="cmpSampleBtn">Try a sample</button>
+        <button type="button" class="btn ghost" id="swapBtn">Swap sides</button>
+        <button type="button" class="btn ghost" id="cmpClearBtn">Clear</button>
+      </div>
+    </div>
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-head"><span>Original</span><span class="meta" id="leftMeta"></span></div>
+        <div class="editor short"><textarea id="left" spellcheck="false" wrap="off" aria-label="Original JSON" placeholder="Paste the original JSON"></textarea></div>
+      </div>
+      <div class="pane">
+        <div class="pane-head"><span>Changed</span><span class="meta" id="rightMeta"></span></div>
+        <div class="editor short"><textarea id="right" spellcheck="false" wrap="off" aria-label="Changed JSON" placeholder="Paste the JSON to compare against"></textarea></div>
+      </div>
+    </div>
+    <div class="diff-summary" id="diffSummary" role="status"></div>
+    <div class="diff" id="diff"></div>
+    <ol class="change-list" id="changeList"></ol>
+  </section>
+</main>
+
+<!-- AD SLOT 1 (below the tool). Uncomment after approval and set data-ad-slot from your AdSense dashboard.
+<div class="ad-slot wrap">
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+-->
+
+<article id="guide" class="prose wrap">
+  <h2>How to use JSON Workbench</h2>
+  <p><strong>Beautify</strong> turns compressed or messy JSON into readable, indented text. Paste your JSON on the left and the formatted result appears on the right as you type. Choose 2 spaces, 4 spaces or tabs, and turn on <em>Sort keys A–Z</em> if you want object keys in alphabetical order, which makes two similar files much easier to read side by side.</p>
+  <p><strong>Minify</strong> removes every space and line break that JSON doesn't need. The data stays exactly the same, but the file gets smaller, which helps when you send JSON over a network or store it in a database. The status bar shows how many bytes you saved.</p>
+  <p><strong>Compare</strong> shows what changed between two JSON documents. It compares the data, not the text, so a different key order or different indentation doesn't count as a change. Added values are marked green, removed values red, and changed values yellow. Click any path in the list of changes to jump to it.</p>
+  <p>Every result is checked as you type. If your JSON has a mistake, the tool tells you what is wrong and highlights the line, so you can fix it without hunting.</p>
+
+  <h2>Common JSON errors and how to fix them</h2>
+  <dl class="errors">
+    <dt>Trailing comma</dt>
+    <dd><code>{"a": 1,}</code> is not valid. JSON doesn't allow a comma after the last item in an object or array. Delete the final comma.</dd>
+    <dt>Single quotes</dt>
+    <dd><code>{'name': 'Ana'}</code> works in JavaScript but not in JSON. Keys and strings must use double quotes: <code>{"name": "Ana"}</code>.</dd>
+    <dt>Unquoted keys</dt>
+    <dd><code>{name: "Ana"}</code> needs quotes around the key: <code>{"name": "Ana"}</code>.</dd>
+    <dt>Comments</dt>
+    <dd>JSON has no comments. Remove lines starting with <code>//</code> and blocks wrapped in <code>/* */</code>.</dd>
+    <dt>Line breaks inside strings</dt>
+    <dd>A string can't span lines. Write <code>\n</code> where you want a line break.</dd>
+    <dt>Special values</dt>
+    <dd><code>undefined</code>, <code>NaN</code> and <code>Infinity</code> aren't part of JSON. Use <code>null</code> or a string instead.</dd>
+    <dt>Leading zeros</dt>
+    <dd><code>007</code> is not a valid number. Write <code>7</code>, or <code>"007"</code> if the zeros matter.</dd>
+  </dl>
+
+  <!-- AD SLOT 2 (in the article). Uncomment after approval.
+  <div class="ad-slot">
+    <ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="2222222222"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+  -->
+
+  <h2>What is JSON?</h2>
+  <p>JSON (JavaScript Object Notation) is a plain-text format for structured data. Almost every web API sends and receives JSON, and many tools use it for configuration files. A JSON document is built from six kinds of values: objects (<code>{}</code>), arrays (<code>[]</code>), strings, numbers, <code>true</code>/<code>false</code>, and <code>null</code>. The format is defined by <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
+
+  <h2>Questions</h2>
+  <details>
+    <summary>Is my data sent to a server?</summary>
+    <p>No. Formatting, minifying, validating and comparing all happen in your browser with JavaScript. You can even disconnect from the internet after the page loads and the tool keeps working.</p>
+  </details>
+  <details>
+    <summary>How large a file can I format?</summary>
+    <p>Files of several megabytes work well on a modern computer. Very large files (50 MB and up) depend on your device's memory. Syntax colors are turned off above 3 MB to keep things fast.</p>
+  </details>
+  <details>
+    <summary>Will very large numbers stay exact?</summary>
+    <p>Yes for Beautify and Minify: numbers are copied character for character. Sorting keys and comparing read the data as JavaScript numbers, so integers above 9,007,199,254,740,991 can lose precision in those two features.</p>
+  </details>
+  <details>
+    <summary>Does Compare care about the order of array items?</summary>
+    <p>Yes. Arrays are ordered in JSON, so item 0 is compared with item 0, item 1 with item 1, and so on. Object keys are compared by name, so their order doesn't matter.</p>
+  </details>
+</article>
+
+<footer class="site-foot wrap">
+  <p>© 2026 JSON Workbench</p>
+  <nav aria-label="Footer"><a href="about.html">About</a><a href="about.html#contact">Contact</a><a href="privacy.html">Privacy policy</a></nav>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
