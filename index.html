@@ -68,7 +68,7 @@
           </select>
         </label>
         <label class="check"><input type="checkbox" id="sortKeys"> Sort keys A–Z</label>
-        <label class="check" title="When off, your JSON is kept only in this tab and erased when you close it."><input type="checkbox" class="remember"> Keep my JSON after closing the tab</label>
+        <span class="keep"><label class="check"><input type="checkbox" class="remember"> Keep my JSON after closing the tab</label><button type="button" class="info-tip" aria-label="About keeping your JSON" aria-describedby="keepTip" aria-expanded="false">!</button><span class="tip" id="keepTip" role="tooltip">Your JSON is saved only in this browser, on this device. It never leaves your machine, and we never receive or store your data. When this is off, it is erased as soon as you close the tab.</span></span>
       </div>
       <div class="group">
         <button type="button" class="btn ghost" id="sampleBtn">Try a sample</button>
