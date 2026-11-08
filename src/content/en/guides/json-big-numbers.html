@@ -22,7 +22,7 @@ JSON.parse('9007199254740993')   // 9007199254740992  (off by one)</code></pre>
 <ul>
   <li><strong>64-bit IDs.</strong> Databases use 64-bit integers (<code>BIGINT</code>) for IDs, and ID schemes such as Twitter's and Discord's "snowflake" IDs produce numbers far above 2<sup>53</sup>. This is why the Twitter API added an <code>id_str</code> field next to <code>id</code>, and why Discord sends IDs as strings.</li>
   <li><strong>Round trips.</strong> A Java, Go or Python backend sends an exact number, a JavaScript frontend rounds it, then sends the wrong value back.</li>
-  <li><strong>Tools.</strong> Any tool that parses JSON with JavaScript can change the numbers when it saves them again. Check that your formatter copies numbers as text. The <a href="@/">formatter</a> and <a href="@/json-minifier/">minifier</a> on this site do; key sorting and compare do not.</li>
+  <li><strong>Tools.</strong> Any tool that parses JSON with JavaScript can change the numbers when it saves them again. Check that your formatter copies numbers as text. The <a href="@/json-beautifier/">formatter</a> and <a href="@/json-minifier/">minifier</a> on this site do; key sorting and compare do not.</li>
 </ul>
 
 <h2>Fix 1: send large numbers as strings</h2>

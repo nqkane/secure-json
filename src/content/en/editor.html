@@ -1,0 +1,67 @@
+<!--
+title: Secure JSON Editor: Find, Change and Add Fields in Large JSON
+description: Edit JSON with one-line commands: change a value in every item, add or rename fields, delete keys, and find values by path. Runs in your browser, so your data is never uploaded.
+h1: The secure JSON editor. Change, add, rename or delete fields across a whole document with one line, without sending it anywhere.
+appName: Secure JSON Editor
+-->
+<h2>How to use the JSON editor</h2>
+<p>Paste your JSON into the box, open a file or drop one on it. Then type a command in the <em>Command</em> field. As you type, the editor shows how many values the command will change and lists where they are. Press Enter or <em>Apply</em> to make the change. <em>Undo</em> in the status bar, or Ctrl+Z in the box, takes it back.</p>
+<p>A command with just a path, such as <code>items[*].name</code>, finds values without changing anything. Click a result to jump to it, or press Enter to go from one match to the next. This is the quickest way to move around a large file.</p>
+
+<h2>Commands</h2>
+<table>
+  <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>items[*].name = "Black"</code></td><td>Sets <code>name</code> in every item of the <code>items</code> list. Items that don't have a <code>name</code> get one.</td></tr>
+    <tr><td><code>items[0].qty = 5</code></td><td>Changes only the first item. <code>[-1]</code> is the last one.</td></tr>
+    <tr><td><code>shipping.gift = true</code></td><td>Adds a new field, or changes it if it already exists.</td></tr>
+    <tr><td><code>items[] = {"sku": "CB-001"}</code></td><td>Adds an item to the end of a list.</td></tr>
+    <tr><td><code>delete items[*].price</code></td><td>Removes the field from every item.</td></tr>
+    <tr><td><code>rename items[*].qty to quantity</code></td><td>Renames the field and keeps its value and position.</td></tr>
+    <tr><td><code>items[*].sku</code></td><td>Finds values without changing them.</td></tr>
+  </tbody>
+</table>
+
+<h2>Writing paths</h2>
+<ul>
+  <li><strong><code>.name</code></strong> goes into a field. Put names with spaces or dots in brackets: <code>["first name"]</code>.</li>
+  <li><strong><code>[2]</code></strong> picks one item of a list, counting from 0.</li>
+  <li><strong><code>[*]</code></strong> or <code>.*</code> picks every item of a list, or every field of an object.</li>
+  <li><strong><code>..email</code></strong> searches the whole document, at any depth.</li>
+  <li><strong><code>[?qty &gt; 1]</code></strong> keeps only the items where a condition is true.</li>
+</ul>
+<p>A path may start with <code>$</code>, as in JSONPath (<code>$.items[*].name</code>), but it doesn't have to.</p>
+
+<h2>Conditions</h2>
+<p>A condition picks items by what they contain. It is written as <code>[?field operator value]</code> and checks each item of a list:</p>
+<pre><code>items[?sku == "MS-220"].qty = 3
+items[?price &gt;= 50].discount = 10
+items[?name ~ "mouse"].color = "Black"
+delete items[?qty == 0]
+users[?address.country == "PT"].region = "EU"
+orders[?coupon]</code></pre>
+<p>The operators are <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code> and <code>~</code>, which means "contains", ignoring upper and lower case. A field on its own, like <code>[?coupon]</code>, matches items that have that field. For a list of plain values, use <code>@</code> for the value itself: <code>tags[?@ == "vip"]</code>. Text compares in alphabetical order, so dates written like <code>"2026-03-14"</code> compare correctly.</p>
+
+<h2>Values</h2>
+<p>After <code>=</code>, write any JSON value: <code>"text"</code>, <code>42</code>, <code>true</code>, <code>null</code>, an object or a list. The editor is forgiving: <code>{size: 'M'}</code> is read as <code>{"size": "M"}</code>, and a word that isn't JSON, like <code>= Black</code>, is set as the text <code>"Black"</code>. The preview always shows the exact value that will be written.</p>
+
+<h2>Your formatting stays as it is</h2>
+<p>Only the parts you change are written again. Everything else, including indentation, key order and numbers, is copied character for character. Long IDs are never rounded, which can happen when JSON is edited with JavaScript's <code>JSON.parse()</code>. If the formatting is messy to begin with, the <em>Beautify</em> button tidies the whole document.</p>
+
+<h2>Questions</h2>
+<details>
+  <summary>Is my data sent to a server?</summary>
+  <p>No. The editor runs in your browser with JavaScript, and nothing you paste is uploaded, logged or collected. Your JSON is kept only in this tab unless you turn on <em>Keep my JSON after closing the tab</em>. If you do, it is saved in your browser's local storage, on this device only. It still never leaves your browser, and you can remove it at any time with <em>Clear</em> or by turning the option off. <a href="@/about/#privacy">How Secure JSON protects your data</a>.</p>
+</details>
+<details>
+  <summary>How large a file can I edit?</summary>
+  <p>Files of several megabytes work well, since only the parts you change are rewritten. The limit is your browser's memory.</p>
+</details>
+<details>
+  <summary>Is this JSONPath or jq?</summary>
+  <p>Paths are close to JSONPath, so <code>$.items[*].name</code> and <code>$..email</code> work as you would expect. Commands are simpler than jq: one change per line, no programming. For scripts and pipelines, see <a href="@/guides/pretty-print-json/">How to pretty-print and minify JSON</a> for jq basics.</p>
+</details>
+<details>
+  <summary>What if my JSON has an error?</summary>
+  <p>The editor marks the problem and explains how to fix it. For common mistakes, like trailing commas, single quotes or comments, it offers a <em>Fix automatically</em> button. Commands work as soon as the JSON is valid.</p>
+</details>

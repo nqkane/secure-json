@@ -20,10 +20,14 @@ export const LANGS = [
 ];
 
 const GUIDE_SLUGS = ['fix-json-errors', 'pretty-print-json', 'compare-json-files', 'json-vs-yaml', 'json-big-numbers'];
+// `id` names the content file. A page with `canonical` is a second address for another page: it works
+// the same, but tells search engines the canonical address and is left out of the sitemap.
 export const PAGES = [
-  { id: 'home', path: '', tool: 'beautify' },
+  { id: 'compare', path: '', tool: 'compare' },
+  { id: 'compare', path: 'json-compare/', tool: 'compare', canonical: '' },
+  { id: 'editor', path: 'json-editor/', tool: 'edit' },
+  { id: 'formatter', path: 'json-beautifier/', tool: 'beautify' },
   { id: 'minifier', path: 'json-minifier/', tool: 'minify' },
-  { id: 'compare', path: 'json-compare/', tool: 'compare' },
   { id: 'guides', path: 'guides/' },
   ...GUIDE_SLUGS.map((s) => ({ id: 'guides/' + s, path: 'guides/' + s + '/', article: true })),
   { id: 'about', path: 'about/' },
@@ -92,7 +96,9 @@ function formatTool(h, app, mode) {
       <div class="pane">
         <div class="pane-head">
           <span>${mode === 'beautify' ? h.beautified : h.minified}</span>
-          <span class="pane-actions">
+          <span class="pane-actions">${mode === 'beautify' ? `
+            <button type="button" class="btn small ghost" id="foldAllBtn" disabled>${h.collapseAll}</button>
+            <button type="button" class="btn small ghost" id="unfoldAllBtn" disabled>${h.expandAll}</button>` : ''}
             <button type="button" class="btn small" id="copyBtn" disabled>${h.copy}</button>
             <button type="button" class="btn small ghost" id="downloadBtn" disabled>${h.download}</button>
           </span>
@@ -137,18 +143,80 @@ function compareTool(h, app) {
   </section>`;
 }
 
+// Commands are code, so they are the same in every language; the label is shown as a tooltip.
+const EDIT_EXAMPLES = [
+  ['exSet', 'items[*].color = "Black"'],
+  ['exAdd', 'items[*].inStock = true'],
+  ['exFilter', 'items[?qty > 1].discount = 10'],
+  ['exAppend', 'items[] = {"sku": "CB-001", "name": "USB cable", "qty": 1}'],
+  ['exDelete', 'delete items[*].price'],
+  ['exRename', 'rename items[*].qty to quantity'],
+  ['exFind', '..name'],
+  ['exDeepSet', '..name = "Green"'],
+];
+
+function editTool(h, app) {
+  return `
+  <section class="view" aria-label="${esc(h.editAria)}">
+    <div class="toolbar">
+      <div class="group">
+        ${KEEP(h)}
+      </div>
+      <div class="group">
+        <button type="button" class="btn ghost" id="sampleBtn">${h.sample}</button>
+        <label class="btn ghost file-btn">${h.openFile}<input type="file" id="fileInput"></label>
+        <button type="button" class="btn ghost" id="beautifyBtn">${h.beautify}</button>
+        <button type="button" class="btn ghost" id="minifyBtn">${h.minify}</button>
+        <button type="button" class="btn ghost" id="clearBtn">${h.clear}</button>
+      </div>
+    </div>
+
+    <div class="cmdbar">
+      <label class="cmd-label" for="cmd">${h.command}</label>
+      <div class="cmd-row">
+        <input type="text" id="cmd" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="go" placeholder="${esc(h.cmdPlaceholder)}">
+        <button type="button" class="btn" id="applyBtn">${h.apply}</button>
+      </div>
+      <div class="cmd-hint" id="cmdHint" aria-live="polite"></div>
+      <ol class="change-list match-list" id="matchList"></ol>
+      <div class="cmd-examples"><span>${h.examples}</span>
+${EDIT_EXAMPLES.map(([k, c]) => `        <button type="button" class="cmd-ex" data-cmd="${esc(c)}" title="${esc(h[k])}">${esc(c)}</button>`).join('\n')}
+      </div>
+    </div>
+
+    <div class="pane edit-pane">
+      <div class="pane-head">
+        <span>${h.input} <span class="meta" id="inMeta"></span></span>
+        <span class="pane-actions">
+          <button type="button" class="btn small" id="copyBtn" disabled>${h.copy}</button>
+          <button type="button" class="btn small ghost" id="downloadBtn" disabled>${h.download}</button>
+        </span>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="inGutter" aria-hidden="true">1</div>
+        <div class="err-line" id="errLine" hidden></div>
+        <div class="marks" id="marks" aria-hidden="true"></div>
+        <div class="hit-line" id="hitLine" hidden></div>
+        <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="${esc(h.inputAria)}" placeholder="${esc(h.placeholder)}"></textarea>
+      </div>
+    </div>
+    <div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">${app.edit.start}</span></div>
+  </section>`;
+}
+
 // One page in one language. `strings` is the language file, `content` the parsed content file.
 export function renderPage({ lang, page, strings, content }) {
   const h = strings.html, app = strings.app, { meta } = content;
   const here = lang.dir + page.path;                    // this page's path on the site
   const to = (p) => rel(here, lang.dir + p);            // link to another page in the same language
   const root = rel(here, '') === './' ? '' : rel(here, ''); // site root, for style.css
-  const url = SITE + here;
+  const canon = page.canonical ?? page.path;
+  const url = SITE + lang.dir + canon;
   const title = meta.title;
   const body = content.body.replace(/href="@\/([^"]*)"/g, (m, p) => 'href="' + (to(p.replace(/#.*/, '')) + (p.includes('#') ? p.slice(p.indexOf('#')) : '')) + '"');
 
-  const alternates = LANGS.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${SITE + l.dir + page.path}">`)
-    .concat(`<link rel="alternate" hreflang="x-default" href="${SITE + page.path}">`).join('\n');
+  const alternates = LANGS.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${SITE + l.dir + canon}">`)
+    .concat(`<link rel="alternate" hreflang="x-default" href="${SITE + canon}">`).join('\n');
 
   // English pages send visitors who chose another language to that language's version of the page.
   const others = LANGS.filter((l) => l.code !== 'en').map((l) => l.code).join('|');
@@ -169,7 +237,7 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
       </ul>
     </details>`;
 
-  const modes = [['', h.beautify, 'home'], ['json-minifier/', h.minify, 'minifier'], ['json-compare/', h.compare, 'compare']]
+  const modes = [['', h.compare, 'compare'], ['json-editor/', h.edit, 'editor'], ['json-beautifier/', h.beautify, 'formatter'], ['json-minifier/', h.minify, 'minifier']]
     .map(([p, label, id]) => `<a href="${to(p)}"${id === page.id ? ' aria-current="page"' : ''}>${label}</a>`).join('\n    ');
 
   let main;
@@ -184,7 +252,7 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
 ${h.trust.map((x) => `    <li>${x}</li>`).join('\n')}
     <li class="trust-link"><a href="${to('about/')}#privacy">${h.howItWorks}</a></li>
   </ul>
-${page.tool === 'compare' ? compareTool(h, app) : formatTool(h, app, page.tool)}
+${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editTool(h, app) : formatTool(h, app, page.tool)}
 </main>
 
 <article class="prose wrap">
@@ -246,7 +314,7 @@ ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 ${main}
 <footer class="site-foot wrap">
   <p>${h.copyright}</p>
-  <nav aria-label="${esc(h.footerAria)}"><a href="${to('')}">${h.fFormatter}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('json-compare/')}">${h.fCompare}</a><a href="${to('guides/')}">${h.guides}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
+  <nav aria-label="${esc(h.footerAria)}"><a href="${to('json-beautifier/')}">${h.fFormatter}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('')}">${h.fCompare}</a><a href="${to('json-editor/')}">${h.fEditor}</a><a href="${to('guides/')}">${h.guides}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
 </footer>
 
 <script src="${rel(here, lang.dir) === './' ? '' : rel(here, lang.dir)}app.js"></script>

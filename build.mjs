@@ -105,7 +105,7 @@ console.log('Privacy check passed: no code that sends data.');
 files.set('style.css', await readFile('src/style.css', 'utf8'));
 files.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${PAGES.flatMap((p) => LANGS.map((l) => `  <url><loc>${SITE + l.dir + p.path}</loc><lastmod>${UPDATED}</lastmod>
+${PAGES.filter((p) => p.canonical === undefined).flatMap((p) => LANGS.map((l) => `  <url><loc>${SITE + l.dir + p.path}</loc><lastmod>${UPDATED}</lastmod>
 ${LANGS.map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${SITE + a.dir + p.path}"/>`).join('\n')}
   </url>`)).join('\n')}
 </urlset>

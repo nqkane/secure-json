@@ -42,6 +42,9 @@ body {
 a { color: var(--cobalt); text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 code, pre, textarea { font-family: var(--mono); }
+/* Show operators as typed: no font ligatures turning != into ≠ or >= into ≥ */
+/* (!important because the `font` shorthand used on inputs and buttons resets ligatures to normal) */
+code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligatures: none !important; }
 .wrap { width: min(1440px, 100% - 2.5rem); margin-inline: auto; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--surface); padding: .5rem .75rem; z-index: 10; }
@@ -147,6 +150,20 @@ code, pre, textarea { font-family: var(--mono); }
 .editor textarea::placeholder { color: var(--muted); }
 .editor pre:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus); }
 .editor textarea { position: relative; z-index: 1; }
+/* Beautified output with fold buttons: line numbers are part of the text so hidden lines skip their numbers */
+.editor pre.folding { padding-left: 0; }
+.folding .g {
+  display: inline-block; position: sticky; left: 0; z-index: 1; width: 3.2rem; padding-right: .6rem; margin-right: .15rem;
+  text-align: right; font-size: 13px; color: var(--faint); background: var(--surface); border-right: 1px solid var(--line);
+  user-select: none; font-variant-numeric: tabular-nums;
+}
+.folding .tog, .folding .tog-pad { display: inline-block; width: 1.3rem; user-select: none; }
+.folding .tog { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; text-align: center; }
+.folding .tog:hover { color: var(--cobalt); }
+.folding .sum { color: var(--muted); font-style: italic; }
+.folding .sum .p { font-style: normal; }
+.pane-head { flex-wrap: wrap; gap: .35rem; }
+.pane-actions { flex-wrap: wrap; }
 .err-line { position: absolute; z-index: 0; left: 0; right: 0; height: var(--lh-code); background: var(--del-bg); pointer-events: none; border-left: 3px solid var(--bad); }
 
 /* Syntax colors */
@@ -165,6 +182,7 @@ code, pre, textarea { font-family: var(--mono); }
 .issue { margin-top: .6rem; padding: .9rem 1.1rem 1rem; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--bad); border-radius: 8px; font-size: .93rem; }
 .issue[hidden] { display: none; }
 .issue.info { border-left-color: var(--cobalt); }
+.issue.warn { border-left-color: var(--chg-fg); }
 .issue h3 { margin: 0 0 .5rem; font-size: 1.02rem; font-weight: 700; }
 .issue p { margin: .45rem 0; max-width: 78ch; }
 .issue .issue-note { margin-top: .6rem; color: var(--muted); font-size: .88rem; }
@@ -207,6 +225,39 @@ code, pre, textarea { font-family: var(--mono); }
 .tag.add { background: var(--add-bg); color: var(--add-fg); }
 .tag.del { background: var(--del-bg); color: var(--del-fg); }
 .tag.chg { background: var(--chg-bg); color: var(--chg-fg); }
+
+/* Edit */
+.cmdbar { margin-bottom: 1rem; }
+.cmd-label { display: block; font-weight: 600; font-size: .92rem; margin: 0 .1rem .35rem; }
+.cmd-row { display: flex; gap: .5rem; }
+.cmd-row input {
+  flex: 1; min-width: 0; font: 14px/1.4 var(--mono); color: var(--ink); background: var(--surface);
+  padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 8px;
+}
+.cmd-row input::placeholder { color: var(--muted); }
+.cmd-row input:focus { outline: none; border-color: var(--cobalt); box-shadow: 0 0 0 3px rgba(35, 70, 214, .15); }
+.cmd-row .btn { padding-inline: 1.1rem; }
+.cmd-hint { min-height: 1.5em; margin: .45rem .1rem 0; font-size: .9rem; color: var(--muted); }
+.cmd-hint.ok { color: var(--ink); }
+.cmd-hint.bad { color: var(--bad); }
+.cmd-hint code { font-size: .88em; background: var(--surface); border: 1px solid var(--line); padding: 0 .3em; border-radius: 4px; overflow-wrap: anywhere; }
+.match-list { columns: auto; max-height: 14rem; overflow: auto; margin: .4rem 0 0; padding: 0 .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.match-list:empty { display: none; }
+.match-list li:last-child { border-bottom: 0; }
+.cmd-examples { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .7rem; font-size: .85rem; color: var(--muted); }
+.cmd-ex {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+  font: 12.5px var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: .2rem .65rem;
+}
+.cmd-ex:hover { border-color: var(--cobalt); color: var(--cobalt); }
+.edit-pane .editor { height: clamp(360px, 62vh, 760px); }
+.hit-line { position: absolute; z-index: 0; left: 0; right: 0; height: var(--lh-code); background: rgba(35, 70, 214, .14); border-left: 3px solid var(--cobalt); pointer-events: none; }
+:root[data-theme="dark"] .hit-line { background: rgba(123, 149, 255, .2); }
+.marks { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.mark-line { position: absolute; left: 0; right: 0; border-left: 3px solid; }
+.mark-line.add { background: var(--add-bg); border-color: var(--add-fg); }
+.mark-line.chg { background: var(--chg-bg); border-color: var(--chg-fg); }
+.match-list li.active button { color: var(--cobalt); font-weight: 700; }
 
 /* Article / content pages */
 .prose { margin-top: 4.5rem; margin-bottom: 3rem; }

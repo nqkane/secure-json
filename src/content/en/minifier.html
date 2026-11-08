@@ -14,7 +14,7 @@ appName: Secure JSON Minifier
   <li><strong>Storing JSON.</strong> Database columns, cache entries and log lines take less space.</li>
   <li><strong>Embedding JSON.</strong> A single line is easier to put in an environment variable, a command-line argument or an HTML attribute.</li>
 </ul>
-<p>Keep the readable version for anything people edit by hand, such as configuration files in a repository. You can always <a href="@/">beautify</a> minified JSON again.</p>
+<p>Keep the readable version for anything people edit by hand, such as configuration files in a repository. You can always <a href="@/json-beautifier/">beautify</a> minified JSON again.</p>
 
 <h2>Minify or gzip?</h2>
 <p>If your web server already compresses responses with gzip or Brotli, minifying saves less than you might expect, because compression already handles repeated whitespace well. Both together still give the smallest result. Where there is no compression, such as data stored in a database or localStorage, minifying makes a bigger difference.</p>
@@ -29,7 +29,7 @@ appName: Secure JSON Minifier
 </details>
 <details>
   <summary>Is my data sent to a server?</summary>
-  <p>No. Minifying happens in your browser with JavaScript, and nothing you paste is uploaded, logged or collected. Your JSON is kept only in this tab unless you turn on <em>Keep my JSON after closing the tab</em>. <a href="@/about/#privacy">How Secure JSON protects your data</a>.</p>
+  <p>No. Minifying happens in your browser with JavaScript, and nothing you paste is uploaded, logged or collected. Your JSON is kept only in this tab unless you turn on <em>Keep my JSON after closing the tab</em>. If you do, it is saved in your browser's local storage, on this device only. It still never leaves your browser, and you can remove it at any time with <em>Clear</em> or by turning the option off. <a href="@/about/#privacy">How Secure JSON protects your data</a>.</p>
 </details>
 <details>
   <summary>What if my JSON has an error?</summary>
