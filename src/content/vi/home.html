@@ -1,0 +1,45 @@
+<!--
+title: Secure JSON: Công cụ định dạng, kiểm tra và sửa JSON riêng tư
+description: Định dạng, kiểm tra và sửa JSON mà không gửi đi đâu cả. Secure JSON chạy hoàn toàn trong trình duyệt của bạn: dữ liệu không bao giờ bị tải lên, ghi log hay thu thập. Miễn phí.
+h1: Công cụ định dạng và kiểm tra JSON an toàn. Làm đẹp, kiểm tra và sửa JSON mà không gửi đi đâu cả.
+appName: Secure JSON – Định dạng và kiểm tra JSON
+-->
+<h2>Cách định dạng JSON</h2>
+<p>Dán JSON vào ô Đầu vào, mở một tệp <code>.json</code>, hoặc thả tệp vào ô. Kết quả đã định dạng hiện ở bên phải ngay khi bạn gõ. Chọn thụt lề 2 dấu cách, 4 dấu cách hoặc tab, rồi sao chép kết quả hoặc tải xuống dưới dạng tệp.</p>
+<p>Bật <em>Sắp xếp khóa A–Z</em> để xếp khóa của mọi đối tượng theo thứ tự bảng chữ cái, ở mọi cấp. Nhờ vậy, hai tài liệu tương tự nhau sẽ dễ đọc song song hơn nhiều, và bạn có một thứ tự ổn định để commit vào hệ thống quản lý phiên bản.</p>
+<p>Mọi thay đổi đều được kiểm tra ngay khi bạn gõ. Nếu JSON có lỗi, thanh trạng thái sẽ cho bạn biết dòng và cột, và dòng đó được tô sáng trong trình soạn thảo.</p>
+
+<h2>Tự động sửa JSON bị lỗi</h2>
+<p>Khi JSON có lỗi, công cụ không chỉ báo "không hợp lệ". Nó hiển thị dòng có vấn đề kèm đánh dấu, giải thích sai ở đâu và vì sao, và hướng dẫn bạn cách sửa thủ công. Với hầu hết các lỗi, còn có nút <em>Tự động sửa</em> để sửa toàn bộ tài liệu chỉ bằng một cú nhấp, và cho biết chính xác những gì đã thay đổi. Hoàn tác cũng chỉ cần một cú nhấp, và <kbd>Ctrl+Z</kbd> cũng dùng được.</p>
+<p>Tự động sửa xử lý những lỗi mọi người hay mắc nhất: dấu phẩy thừa ở cuối và dấu phẩy bị thiếu, dấu nháy đơn hoặc dấu ngoặc cong, khóa không có dấu ngoặc kép, chú thích, <code>True</code>/<code>False</code>/<code>None</code> của Python, <code>undefined</code> và <code>NaN</code>, xuống dòng bên trong chuỗi, đường dẫn Windows với dấu gạch chéo ngược đơn, các số như <code>.5</code> hoặc <code>007</code>, thiếu dấu ngoặc đóng, JSON Lines mỗi dòng một đối tượng, và mã JavaScript như <code>const data =</code> bao quanh JSON. Nhấp <em>Thử JSON bị lỗi</em> ở trên để xem cách nó hoạt động.</p>
+<p>Bạn gặp thông báo như <em>Unexpected token</em> hay <em>Expecting value</em> trong mã của mình? Hướng dẫn <a href="@/guides/fix-json-errors/">Cách sửa các lỗi JSON thường gặp</a> giải thích ý nghĩa của từng thông báo từ JavaScript và Python.</p>
+
+<h2>JSON là gì?</h2>
+<p>JSON (JavaScript Object Notation) là một định dạng văn bản thuần cho dữ liệu có cấu trúc. Hầu như mọi web API đều gửi và nhận JSON, và nhiều công cụ dùng nó cho tệp cấu hình. Một tài liệu JSON được xây dựng từ sáu loại giá trị: đối tượng (<code>{}</code>), mảng (<code>[]</code>), chuỗi, số, <code>true</code>/<code>false</code> và <code>null</code>. Định dạng này được định nghĩa trong <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
+<p>Bạn cần định dạng JSON từ mã hoặc dòng lệnh? Xem <a href="@/guides/pretty-print-json/">Cách định dạng JSON trong JavaScript, Python và dòng lệnh</a>.</p>
+
+<h2>Câu hỏi thường gặp</h2>
+<details>
+  <summary>Dữ liệu của tôi có được gửi đến máy chủ không?</summary>
+  <p>Không. Việc định dạng, kiểm tra và sửa đều diễn ra trong trình duyệt của bạn bằng JavaScript, và không có máy chủ nào có thể nhận JSON của bạn. Bạn có thể tự kiểm chứng: mở công cụ dành cho nhà phát triển của trình duyệt ở thẻ Network rồi dán thứ gì đó vào, hoặc ngắt kết nối internet sau khi trang tải xong. Công cụ vẫn tiếp tục hoạt động. <a href="@/about/#privacy">Tìm hiểu thêm về cách Secure JSON bảo vệ dữ liệu của bạn</a>.</p>
+</details>
+<details>
+  <summary>JSON của tôi có được lưu ở đâu không?</summary>
+  <p>Không bao giờ được lưu trên bất kỳ máy chủ nào. Trong trình duyệt, nó chỉ được giữ trong tab hiện tại để bạn có thể chuyển qua lại giữa các công cụ, và sẽ bị xóa khi bạn đóng tab. Bật <em>Giữ JSON của tôi sau khi đóng tab</em> nếu bạn muốn nó vẫn còn ở lần sau; khi đó nó chỉ được lưu trên thiết bị của bạn, và nút <em>Xóa</em> sẽ xóa nó.</p>
+</details>
+<details>
+  <summary>Tôi có thể định dạng tệp lớn đến mức nào?</summary>
+  <p>Tệp vài megabyte chạy tốt trên máy tính hiện đại. Tệp rất lớn (từ 50 MB trở lên) phụ thuộc vào bộ nhớ của thiết bị. Màu cú pháp sẽ tắt khi tệp vượt quá 3 MB để giữ tốc độ nhanh.</p>
+</details>
+<details>
+  <summary>Các số rất lớn có được giữ chính xác không?</summary>
+  <p>Có, các số được sao chép nguyên văn từng ký tự. Chỉ có <em>Sắp xếp khóa</em> đọc dữ liệu dưới dạng số JavaScript, nên khi bật sắp xếp, các số nguyên lớn hơn 9.007.199.254.740.991 có thể mất độ chính xác. <a href="@/guides/json-big-numbers/">Vì sao lại như vậy</a>.</p>
+</details>
+<details>
+  <summary>Dùng tự động sửa có an toàn không?</summary>
+  <p>Nó chỉ đề xuất sửa khi kết quả là JSON hợp lệ, và liệt kê mọi thay đổi trước khi bạn nhấp. Khi phải đoán, ví dụ một chuỗi thiếu dấu ngoặc kép đóng lẽ ra kết thúc ở đâu, nó sẽ không đề xuất sửa mà giải thích cách sửa thủ công. Hãy luôn kiểm tra kết quả, đặc biệt là các số như <code>007</code>, vốn sẽ trở thành <code>7</code>.</p>
+</details>
+<details>
+  <summary>Tệp đã định dạng có khác tệp gốc không?</summary>
+  <p>Chỉ khác ở khoảng trắng. Định dạng thêm xuống dòng và thụt lề, nhưng dữ liệu giữ nguyên hoàn toàn. Dùng <a href="@/json-minifier/">công cụ rút gọn JSON</a> để loại bỏ khoảng trắng một lần nữa.</p>
+</details>

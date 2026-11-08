@@ -1,0 +1,38 @@
+<!--
+title: Secure JSON Compare: Diff Two JSON Files Privately in Your Browser
+description: Compare two JSON documents without sending them anywhere. See what was added, removed and changed, ignoring key order and formatting. Your data is never uploaded, logged or collected.
+h1: The secure JSON compare tool. See what was added, removed and changed between two documents, without sending either of them anywhere.
+appName: Secure JSON Compare
+-->
+<h2>How to compare two JSON documents</h2>
+<p>Paste the original JSON on the left and the changed version on the right, or drop a file onto each box. The differences appear below as you type: added values in green, removed values in red, and changed values in yellow. Turn on <em>Show only differences</em> to hide long unchanged stretches, and click any path in the list of changes to jump to it.</p>
+
+<h2>Why a data diff beats a text diff</h2>
+<p>A normal text diff, like <code>git diff</code>, compares lines. With JSON that produces noise: if a tool rewrote the file with different indentation, or put the keys in a different order, every line looks changed even though the data is the same.</p>
+<p>This tool parses both documents first and compares the values. Keys are matched by name, so <code>{"a":1,"b":2}</code> and <code>{"b":2,"a":1}</code> are equal. Numbers are compared by value, so <code>1.0</code> and <code>1</code> are equal too. What's left is only the changes that matter.</p>
+
+<h2>How changes are reported</h2>
+<ul>
+  <li><strong>Added</strong>: a key or array item exists only in the changed document.</li>
+  <li><strong>Removed</strong>: it exists only in the original.</li>
+  <li><strong>Changed</strong>: it exists in both but the value differs, including a change of type, such as <code>"8080"</code> to <code>8080</code>.</li>
+</ul>
+<p>Each change is listed with its path, such as <code>$.database.pool</code> or <code>$.items[2].price</code>, where <code>$</code> is the top of the document. These are the same paths used by JSONPath tools.</p>
+
+<h2>Arrays are compared in order</h2>
+<p>In JSON, the order of array items is part of the data, so item 0 is compared with item 0, item 1 with item 1, and so on. If an item was inserted at the start of an array, every item after it will show as changed. When order doesn't matter for your data, sort both arrays the same way before comparing.</p>
+<p>Want to compare JSON in a script or a CI job instead? See <a href="@/guides/compare-json-files/">How to compare JSON files on the command line, in Python and in JavaScript</a>.</p>
+
+<h2>Questions</h2>
+<details>
+  <summary>Is my data sent to a server?</summary>
+  <p>No. Both documents are parsed and compared in your browser, and nothing is uploaded, logged or collected. That makes it safe to compare production configs, API responses with customer data, or files that contain secrets. <a href="@/about/#privacy">How Secure JSON protects your data</a>.</p>
+</details>
+<details>
+  <summary>Does it compare large numbers exactly?</summary>
+  <p>Compare reads numbers as JavaScript numbers, so integers above 9,007,199,254,740,991 can lose precision, and two very long IDs that differ only in the last digits can look equal. <a href="@/guides/json-big-numbers/">Why this happens</a>.</p>
+</details>
+<details>
+  <summary>What if one side has an error?</summary>
+  <p>The tool tells you which side, and the line and column of the problem. Fix it, or paste it into the <a href="@/">JSON formatter</a> for a closer look.</p>
+</details>

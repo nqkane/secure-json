@@ -1,0 +1,31 @@
+<!--
+title: Über Secure JSON
+description: Secure JSON ist eine kostenlose Sammlung von JSON-Tools, die vollständig in deinem Browser laufen. Dein JSON wird nie hochgeladen, protokolliert oder gesammelt. So funktioniert es und so kannst du es prüfen.
+-->
+<h1>Über Secure JSON</h1>
+<p>Secure JSON ist eine Sammlung kostenloser JSON-Tools, die auf einem Versprechen aufbaut: <strong>Das JSON, das du einfügst, verlässt nie deinen Browser.</strong> Es macht JSON lesbar (<a href="@/">formatieren</a>), macht es klein (<a href="@/json-minifier/">minifizieren</a>), zeigt dir genau, wo es fehlerhaft ist, und repariert es (validieren), und es zeigt, was sich zwischen zwei Versionen geändert hat (<a href="@/json-compare/">vergleichen</a>).</p>
+<p>In JSON stecken sensible Daten: API-Antworten mit Kundendaten, Konfigurationsdateien mit Schlüsseln und Passwörtern, Tokens, Logs. Viele Online-JSON-Tools senden das Eingefügte zur Verarbeitung an ihren Server, und manche behalten es. Secure JSON wurde gebaut, damit du dir darüber nie Gedanken machen musst.</p>
+
+<h2 id="privacy">Datenschutz von Grund auf</h2>
+<ul>
+  <li><strong>Alles läuft in deinem Browser.</strong> Formatieren, Validieren, Reparieren und Vergleichen erledigt JavaScript auf deinem eigenen Gerät. Die Website besteht aus statischen Dateien. Es gibt keinen serverseitigen Code, der dein JSON empfangen, verarbeiten oder protokollieren könnte.</li>
+  <li><strong>Nichts, was du einfügst, wird irgendwohin gesendet.</strong> Keine Anfrage enthält jemals dein JSON: weder an uns noch an einen Analyse- oder Logging-Dienst.</li>
+  <li><strong>Nur gespeichert, wenn du es willst.</strong> Dein JSON bleibt nur im aktuellen Browser-Tab, damit du zwischen den Tools wechseln kannst, und wird beim Schließen des Tabs gelöscht. Schaltest du <em>JSON nach dem Schließen des Tabs behalten</em> ein, wird es nur auf deinem eigenen Gerät gespeichert, und <em>Leeren</em> entfernt es.</li>
+  <li><strong>Funktioniert offline.</strong> Sobald eine Seite geladen ist, kannst du die Internetverbindung trennen und weiterarbeiten.</li>
+</ul>
+<h3>Prüfe es selbst</h3>
+<p>Du musst uns nicht beim Wort nehmen. Öffne die Entwicklertools deines Browsers (<kbd>F12</kbd>), wechsle zum Tab <em>Netzwerk</em> und füge dann JSON ein, formatiere und vergleiche es: Keine Anfrage enthält es. Oder lade die Seite, schalte dein WLAN aus und sieh, dass jedes Tool weiterhin funktioniert.</p>
+<p>Die Website ist kostenlos, weil sie Werbung zeigt. Werbung verwendet Cookies, wie in der <a href="@/privacy/">Datenschutzerklärung</a> beschrieben, aber das betrifft deinen Besuch, nicht deine Daten: Secure JSON gibt das eingefügte JSON nie an ein Werbenetzwerk oder sonst jemanden weiter.</p>
+
+<h2>Was es anders macht</h2>
+<ul>
+  <li><strong>Verständliche Fehlermeldungen.</strong> Statt „Unexpected token“ bekommst du Zeile, Spalte und eine klare Erklärung, etwa „Überzähliges Komma vor ]. Entferne das letzte Komma.“</li>
+  <li><strong>Reparatur mit einem Klick.</strong> Abschließende Kommas, einfache Anführungszeichen, Kommentare, Python-Werte und andere häufige Fehler lassen sich automatisch beheben, mit einer genauen Liste der Änderungen und einer Schaltfläche zum Rückgängigmachen.</li>
+  <li><strong>Exakte Zahlen.</strong> Formatieren und Minifizieren übernehmen Zahlen Zeichen für Zeichen, lange IDs werden also nicht gerundet.</li>
+  <li><strong>Ein echter Datenvergleich.</strong> Der Vergleich ordnet Schlüssel nach Namen zu, umsortierte Schlüssel oder andere Einrückung erscheinen also nicht als Änderungen.</li>
+  <li><strong>Funktioniert offline.</strong> Sobald die Seite geladen ist, kannst du die Verbindung trennen und weiterarbeiten.</li>
+</ul>
+<p>Die <a href="@/guides/">Anleitungen</a> behandeln die Probleme, die bei JSON am häufigsten auftreten, von Parse-Fehlern bis zu großen Zahlen, die an Genauigkeit verlieren.</p>
+
+<h2 id="contact">Kontakt</h2>
+<p>Einen Fehler gefunden oder eine Idee für eine Funktion? Schreib eine E-Mail an <a href="mailto:contact@securejson.com">contact@securejson.com</a>. Ich lese jede Nachricht.</p>

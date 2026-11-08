@@ -1,0 +1,31 @@
+<!--
+title: About Secure JSON
+description: Secure JSON is a free set of JSON tools that run entirely in your browser. Your JSON is never uploaded, logged or collected. Here is how that works and how to check it.
+-->
+<h1>About Secure JSON</h1>
+<p>Secure JSON is a set of free JSON tools built around one promise: <strong>the JSON you paste never leaves your browser.</strong> It makes JSON readable (<a href="@/">beautify</a>), makes it small (<a href="@/json-minifier/">minify</a>), tells you exactly where it is broken and fixes it (validate), and shows what changed between two versions (<a href="@/json-compare/">compare</a>).</p>
+<p>JSON is where sensitive data lives: API responses with customer details, config files with keys and passwords, tokens, logs. Many online JSON tools send what you paste to their server to process it, and some keep it. Secure JSON was built so you never have to wonder about that.</p>
+
+<h2 id="privacy">Privacy by design</h2>
+<ul>
+  <li><strong>Everything runs in your browser.</strong> Formatting, validating, fixing and comparing are done by JavaScript on your own device. The site is a set of static files. There is no server-side code that could receive, process or log your JSON.</li>
+  <li><strong>Nothing you paste is sent anywhere.</strong> No request ever carries your JSON: not to us, and not to any analytics or logging service.</li>
+  <li><strong>Not saved unless you ask.</strong> Your JSON is kept only in the current browser tab, so you can switch between tools, and it is erased when you close the tab. If you turn on <em>Keep my JSON after closing the tab</em>, it is saved on your own device only, and <em>Clear</em> removes it.</li>
+  <li><strong>Works offline.</strong> Once a page has loaded, you can disconnect from the internet and keep working.</li>
+</ul>
+<h3>Check it yourself</h3>
+<p>You don't have to take our word for it. Open your browser's developer tools (<kbd>F12</kbd>), go to the <em>Network</em> tab, then paste, format and compare some JSON: no request contains it. Or load the page, turn off your Wi-Fi, and see that every tool still works.</p>
+<p>The site is free because it shows ads. Ads use cookies as described in the <a href="@/privacy/">privacy policy</a>, but that is about your visit, not your data: Secure JSON never passes the JSON you paste to an ad network or anyone else.</p>
+
+<h2>What makes it different</h2>
+<ul>
+  <li><strong>Clear error messages.</strong> Instead of "Unexpected token", you get the line, the column and a plain explanation, such as "Trailing comma before ]. Remove the last comma."</li>
+  <li><strong>One-click repair.</strong> Trailing commas, single quotes, comments, Python values and other common mistakes can be fixed automatically, with a list of exactly what changed and an Undo button.</li>
+  <li><strong>Exact numbers.</strong> Beautify and Minify copy numbers character for character, so long IDs don't get rounded.</li>
+  <li><strong>A real data diff.</strong> Compare matches keys by name, so reordered keys or different indentation don't show up as changes.</li>
+  <li><strong>Works offline.</strong> Once the page has loaded, you can disconnect and keep working.</li>
+</ul>
+<p>The <a href="@/guides/">guides</a> cover the problems people run into most often with JSON, from parse errors to large numbers that lose precision.</p>
+
+<h2 id="contact">Contact</h2>
+<p>Found a bug, or have an idea for a feature? Email <a href="mailto:contact@securejson.com">contact@securejson.com</a>. I read every message.</p>

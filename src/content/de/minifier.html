@@ -1,0 +1,41 @@
+<!--
+title: Secure JSON Minifizierer: JSON privat im Browser komprimieren
+description: JSON minifizieren und validieren, ohne es irgendwohin zu senden. Entferne überflüssigen Leerraum und sieh, wie viele Bytes du gespart hast. Deine Daten werden nie hochgeladen, protokolliert oder gesammelt.
+h1: Der sichere JSON-Minifizierer. Entfernt jedes Leerzeichen, das JSON nicht braucht, und prüft auf Fehler, ohne etwas irgendwohin zu senden.
+appName: Secure JSON Minifizierer
+-->
+<h2>Was das Minifizieren von JSON bewirkt</h2>
+<p>Beim Minifizieren wird der Leerraum zwischen den Werten entfernt: Leerzeichen, Tabs und Zeilenumbrüche, die nur dazu da sind, JSON für Menschen lesbar zu machen. Leerraum innerhalb von Strings bleibt erhalten, weil er zu deinen Daten gehört. Das Ergebnis ergibt beim Parsen genau dieselben Daten wie das Original, es ist nur kleiner.</p>
+<p>Wie viel kleiner, hängt von der Formatierung ab. Eine mit 4 Leerzeichen eingerückte, tief verschachtelte Datei schrumpft oft um 30 bis 50 %. Eine bereits kompakte Datei ändert sich kaum. Die Statusleiste zeigt die Größe vorher und nachher, sodass du die Ersparnis siehst.</p>
+
+<h2>Wann du JSON minifizieren solltest</h2>
+<ul>
+  <li><strong>Beim Senden von JSON über ein Netzwerk.</strong> API-Antworten, Webhooks und Nachrichten in einer Queue werden kleiner und schneller übertragen.</li>
+  <li><strong>Beim Speichern von JSON.</strong> Datenbankspalten, Cache-Einträge und Logzeilen brauchen weniger Platz.</li>
+  <li><strong>Beim Einbetten von JSON.</strong> Eine einzelne Zeile lässt sich leichter in eine Umgebungsvariable, ein Kommandozeilenargument oder ein HTML-Attribut einsetzen.</li>
+</ul>
+<p>Behalte die lesbare Version für alles, was Menschen von Hand bearbeiten, etwa Konfigurationsdateien in einem Repository. Minifiziertes JSON kannst du jederzeit wieder <a href="@/">formatieren</a>.</p>
+
+<h2>Minifizieren oder gzip?</h2>
+<p>Wenn dein Webserver Antworten bereits mit gzip oder Brotli komprimiert, spart das Minifizieren weniger als erwartet, weil die Kompression wiederholten Leerraum schon gut verarbeitet. Beides zusammen ergibt trotzdem das kleinste Ergebnis. Wo nicht komprimiert wird, etwa bei Daten in einer Datenbank oder im localStorage, macht das Minifizieren einen größeren Unterschied.</p>
+
+<h2>JSON im Code minifizieren</h2>
+<p>In JavaScript liefert <code>JSON.stringify(JSON.parse(text))</code> die kompakteste Form. In Python verwendest du <code>json.dumps(data, separators=(",", ":"))</code>, da die Standardeinstellung nach jedem Komma und Doppelpunkt ein Leerzeichen einfügt. Auf der Kommandozeile erledigt <code>jq -c . file.json</code> dasselbe. Weitere Beispiele findest du in <a href="@/guides/pretty-print-json/">JSON formatieren und minifizieren</a>.</p>
+
+<h2>Fragen</h2>
+<details>
+  <summary>Verändert das Minifizieren meine Daten?</summary>
+  <p>Nein. Entfernt wird nur Leerraum außerhalb von Strings. Zahlen werden Zeichen für Zeichen übernommen, lange IDs werden also nicht gerundet.</p>
+</details>
+<details>
+  <summary>Werden meine Daten an einen Server gesendet?</summary>
+  <p>Nein. Das Minifizieren passiert in deinem Browser per JavaScript, und nichts, was du einfügst, wird hochgeladen, protokolliert oder gesammelt. Dein JSON bleibt nur in diesem Tab, es sei denn, du schaltest <em>JSON nach dem Schließen des Tabs behalten</em> ein. <a href="@/about/#privacy">Wie Secure JSON deine Daten schützt</a>.</p>
+</details>
+<details>
+  <summary>Was, wenn mein JSON einen Fehler hat?</summary>
+  <p>Das Tool markiert das Problem, erklärt, wie du es behebst, und bietet bei häufigen Fehlern wie abschließenden Kommas, einfachen Anführungszeichen oder Kommentaren eine Schaltfläche <em>Automatisch korrigieren</em> an. Die Ausgabe erscheint, sobald das JSON gültig ist.</p>
+</details>
+<details>
+  <summary>Was macht „Schlüssel sortieren“ hier?</summary>
+  <p>Es ordnet die Schlüssel jedes Objekts vor dem Minifizieren alphabetisch. Zwei Dokumente mit denselben Daten ergeben dann exakt dieselbe Ausgabe, was beim Caching und bei der Prüfung hilft, ob sich Daten geändert haben.</p>
+</details>

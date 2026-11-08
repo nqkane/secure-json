@@ -1,0 +1,88 @@
+<!--
+title: JSON và YAML: khác biệt, cạm bẫy và khi nào dùng loại nào | Secure JSON
+description: So sánh thực tế giữa JSON và YAML: cú pháp, chú thích, kiểu dữ liệu, vấn đề Na Uy, bảo mật, và nên chọn định dạng nào cho API và tệp cấu hình.
+crumb: JSON và YAML
+h1: JSON và YAML: khác biệt và khi nào dùng loại nào
+headline: JSON và YAML: khác biệt và khi nào dùng loại nào
+-->
+<p>JSON và YAML mô tả cùng những loại dữ liệu: đối tượng (YAML gọi là ánh xạ), danh sách, chuỗi, số, boolean và null. Sự khác biệt nằm ở việc chúng được viết cho ai. JSON nghiêm ngặt và đơn giản, nên rất lý tưởng để các chương trình trao đổi với nhau. YAML dễ đọc hơn và cho phép chú thích, nên phổ biến cho các tệp cấu hình mà con người chỉnh sửa bằng tay.</p>
+
+<h2>Cùng một dữ liệu ở cả hai định dạng</h2>
+<pre><code>{
+  "service": "checkout",
+  "replicas": 3,
+  "debug": false,
+  "ports": [8080, 8443],
+  "database": {
+    "host": "db.internal",
+    "pool": 10
+  }
+}</code></pre>
+<pre><code># cài đặt cho dịch vụ checkout
+service: checkout
+replicas: 3
+debug: false
+ports:
+  - 8080
+  - 8443
+database:
+  host: db.internal
+  pool: 10   # tăng lên khi tải cao</code></pre>
+<p>YAML bỏ đi dấu ngoặc nhọn, ngoặc vuông, dấu phẩy và hầu hết dấu ngoặc kép, và dùng thụt lề để thể hiện cấu trúc. Nó cũng cho phép chú thích, điều mà JSON không làm được.</p>
+
+<h2>Những khác biệt chính</h2>
+<table>
+  <thead><tr><th></th><th>JSON</th><th>YAML</th></tr></thead>
+  <tbody>
+    <tr><td>Cấu trúc</td><td>Ngoặc nhọn và ngoặc vuông</td><td>Thụt lề (chỉ dấu cách, không dùng tab)</td></tr>
+    <tr><td>Chú thích</td><td>Không cho phép</td><td><code># chú thích</code></td></tr>
+    <tr><td>Chuỗi</td><td>Luôn trong dấu ngoặc kép</td><td>Dấu ngoặc thường không bắt buộc</td></tr>
+    <tr><td>Văn bản nhiều dòng</td><td>Mã thoát <code>\n</code></td><td>Kiểu khối <code>|</code> và <code>&gt;</code></td></tr>
+    <tr><td>Tái sử dụng</td><td>Không có</td><td>Anchor <code>&amp;</code> và alias <code>*</code></td></tr>
+    <tr><td>Nhiều tài liệu trong một tệp</td><td>Không (dùng JSON Lines)</td><td>Có, ngăn cách bằng <code>---</code></td></tr>
+    <tr><td>Độ dài đặc tả</td><td>Vài trang (<a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>)</td><td>Dài, có nhiều phiên bản</td></tr>
+    <tr><td>Phân tích</td><td>Tích hợp sẵn trong mọi ngôn ngữ và trình duyệt</td><td>Cần thư viện, chậm hơn</td></tr>
+  </tbody>
+</table>
+
+<h2>YAML (gần như) là tập cha của JSON</h2>
+<p>Từ YAML 1.2, hầu như mọi tài liệu JSON cũng là YAML hợp lệ. Bạn có thể dán JSON vào tệp YAML và trình phân tích YAML vẫn đọc được. Điều này tiện lợi khi bạn tạo cấu hình bằng chương trình: hãy ghi ra JSON, và các công cụ mong đợi YAML vẫn sẽ chấp nhận. Chiều ngược lại thì không đúng: phần lớn YAML không phải JSON hợp lệ.</p>
+
+<h2>Cạm bẫy của YAML</h2>
+<p>Vì YAML đoán kiểu dữ liệu từ các giá trị không có dấu ngoặc, đôi khi nó đoán sai. Ví dụ nổi tiếng nhất là <strong>vấn đề Na Uy</strong>:</p>
+<pre><code>countries:
+  - GB
+  - NO     # được đọc là boolean false, không phải chuỗi "NO"
+version: 1.10   # được đọc là số 1.1
+mode: 0755      # có thể được đọc là số bát phân</code></pre>
+<p>Những quy tắc này đến từ YAML 1.1, trong đó <code>yes</code>, <code>no</code>, <code>on</code> và <code>off</code> là boolean. YAML 1.2 đã sửa điều này, nhưng nhiều trình phân tích phổ biến, bao gồm PyYAML của Python, vẫn theo 1.1. Thói quen an toàn là <strong>đặt trong dấu ngoặc kép mọi chuỗi có thể bị hiểu nhầm thành thứ khác</strong>: <code>"NO"</code>, <code>"1.10"</code>, <code>"0755"</code>.</p>
+<p>Những vấn đề thường gặp khác:</p>
+<ul>
+  <li><strong>Lỗi thụt lề.</strong> Thừa hoặc thiếu một dấu cách có thể làm thay đổi cấu trúc mà không gây ra lỗi nào. Không được dùng tab để thụt lề.</li>
+  <li><strong>Bảo mật.</strong> Một số trình tải YAML có thể tạo ra đối tượng tùy ý từ các thẻ trong tệp. Trong Python, hãy luôn dùng <code>yaml.safe_load()</code>, không bao giờ dùng <code>yaml.load()</code> trần, với đầu vào mà bạn không kiểm soát.</li>
+  <li><strong>Quá nhiều cách viết cùng một thứ.</strong> Chuỗi có thể là dạng thường, nháy đơn, nháy kép hoặc dạng khối, khiến việc tạo YAML đúng khó hơn tạo JSON.</li>
+</ul>
+
+<h2>Cạm bẫy của JSON</h2>
+<ul>
+  <li><strong>Không có chú thích.</strong> Bạn không thể giải thích một cài đặt ngay bên cạnh nó. Một số công cụ chấp nhận JSONC (JSON có chú thích), như cài đặt VS Code và <code>tsconfig.json</code>, nhưng các trình phân tích tiêu chuẩn từ chối nó.</li>
+  <li><strong>Không cho phép dấu phẩy thừa ở cuối</strong>, và mọi khóa đều cần dấu ngoặc kép. JSON chỉnh sửa bằng tay thường bị hỏng vì những lý do này. Xem <a href="@/guides/fix-json-errors/">cách sửa các lỗi JSON thường gặp</a>.</li>
+  <li><strong>Rối mắt với con người.</strong> Các tệp lớn, lồng sâu đầy dấu câu, khiến việc đọc lướt và review diff khó hơn.</li>
+</ul>
+
+<h2>Bạn nên dùng loại nào?</h2>
+<p><strong>Dùng JSON</strong> cho dữ liệu mà chương trình tạo ra và đọc: yêu cầu và phản hồi API, tin nhắn giữa các dịch vụ, tệp dữ liệu, bộ nhớ trình duyệt, và mọi thứ nhạy cảm về hiệu năng. Mọi ngôn ngữ đều phân tích nó theo cùng một cách, nên không có bất ngờ.</p>
+<p><strong>Dùng YAML</strong> cho cấu hình mà con người viết và review: pipeline CI (GitHub Actions, GitLab CI), manifest Kubernetes, tệp Docker Compose và playbook Ansible. Ở đó, chú thích và tính dễ đọc quan trọng hơn, và các công cụ này đã chọn YAML thay bạn.</p>
+<p><strong>Cân nhắc TOML</strong> cho cấu hình ứng dụng đơn giản hơn. Nó cho phép chú thích, có kiểu dữ liệu tường minh mà không phải đoán như YAML, và được dùng trong <code>pyproject.toml</code> và <code>Cargo.toml</code> của Rust.</p>
+
+<h2>Chuyển đổi qua lại</h2>
+<p>Python có thể chuyển đổi chỉ trong vài dòng với PyYAML (<code>pip install pyyaml</code>):</p>
+<pre><code>import json, yaml
+
+with open("config.yaml") as f:
+    print(json.dumps(yaml.safe_load(f), indent=2))   # YAML sang JSON
+
+with open("data.json") as f:
+    print(yaml.safe_dump(json.load(f), sort_keys=False))  # JSON sang YAML</code></pre>
+<p>Trên dòng lệnh, <a href="https://github.com/mikefarah/yq">yq</a> làm điều tương tự: <code>yq -o=json . config.yaml</code> và <code>yq -p=json -o=yaml . data.json</code>.</p>
+<p>Sau khi chuyển sang JSON, hãy dán kết quả vào <a href="@/">công cụ định dạng JSON</a> để kiểm tra, và chú ý những giá trị như <code>false</code> ở chỗ bạn mong đợi <code>"NO"</code>.</p>

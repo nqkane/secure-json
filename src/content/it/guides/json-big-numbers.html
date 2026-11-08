@@ -1,0 +1,72 @@
+<!--
+title: Perché i numeri grandi cambiano in JSON e come mantenerli esatti | Secure JSON
+description: Perché JSON.parse trasforma 12345678901234567890 in 12345678901234567000, cosa significa Number.MAX_SAFE_INTEGER e quattro modi per mantenere esatti ID e importi.
+crumb: Numeri grandi
+h1: Perché i numeri grandi cambiano in JSON e come mantenerli esatti
+headline: Perché i numeri grandi cambiano in JSON e come mantenerli esatti
+-->
+<p>Prova questo nella console del browser:</p>
+<pre><code>JSON.parse('{"id": 12345678901234567890}').id
+// 12345678901234567000</code></pre>
+<p>Le ultime cifre sono cambiate e non c’è stato alcun errore. Se quel numero era l’ID di un ordine o di un utente, ora il tuo codice punta al record sbagliato. Questa guida spiega perché succede e come evitarlo.</p>
+
+<h2>Perché succede</h2>
+<p>Il formato JSON di per sé non pone limiti alla dimensione dei numeri. Il limite dipende dal programma che lo legge. JavaScript memorizza ogni numero come valore in virgola mobile a 64 bit (il «double» IEEE 754), che ha 53 bit per le cifre. Qualsiasi intero fino a 2<sup>53</sup> − 1 può essere memorizzato esattamente:</p>
+<pre><code>Number.MAX_SAFE_INTEGER   // 9007199254740991
+
+JSON.parse('9007199254740993')   // 9007199254740992  (sbagliato di uno)</code></pre>
+<p>Oltre quel valore, la distanza tra i numeri rappresentabili diventa maggiore di 1, quindi il parser arrotonda al numero più vicino che riesce a memorizzare. Lo standard JSON (<a href="https://www.rfc-editor.org/rfc/rfc8259#section-6">RFC 8259, sezione 6</a>) avverte proprio di questo e raccomanda di restare entro questo intervallo se vuoi che i dati funzionino ovunque.</p>
+<p>Lo stesso arrotondamento riguarda i decimali, ed è per questo che <code>0.1 + 0.2</code> dà <code>0.30000000000000004</code>. Per prezzi e altri importi conta quanto per gli ID.</p>
+
+<h2>Dove crea problemi nella pratica</h2>
+<ul>
+  <li><strong>ID a 64 bit.</strong> I database usano interi a 64 bit (<code>BIGINT</code>) per gli ID, e schemi come gli ID «snowflake» di Twitter e Discord producono numeri ben oltre 2<sup>53</sup>. Per questo l’API di Twitter ha aggiunto un campo <code>id_str</code> accanto a <code>id</code>, e per questo Discord invia gli ID come stringhe.</li>
+  <li><strong>Andata e ritorno.</strong> Un backend in Java, Go o Python invia un numero esatto, un frontend JavaScript lo arrotonda e poi rimanda indietro il valore sbagliato.</li>
+  <li><strong>Strumenti.</strong> Qualsiasi strumento che analizza JSON con JavaScript può modificare i numeri quando li salva di nuovo. Verifica che il tuo formattatore copi i numeri come testo. Il <a href="@/">formattatore</a> e il <a href="@/json-minifier/">minificatore</a> di questo sito lo fanno; l’ordinamento delle chiavi e il confronto no.</li>
+</ul>
+
+<h2>Soluzione 1: inviare i numeri grandi come stringhe</h2>
+<p>La soluzione più affidabile sta dal lato che produce il JSON: inviare gli ID come stringhe.</p>
+<pre><code>{"id": "12345678901234567890", "amount": "19.99"}</code></pre>
+<p>Le stringhe sopravvivono a qualsiasi parser in qualsiasi linguaggio. Gli ID sono comunque etichette: nessuno ci fa calcoli. Molti framework hanno un’opzione apposita. In Go, aggiungi l’opzione <code>string</code> al tag della struct: <code>ID int64 `json:"id,string"`</code>. Il driver PostgreSQL per Node.js, <code>pg</code>, restituisce già per impostazione predefinita le colonne <code>BIGINT</code> come stringhe proprio per questo motivo.</p>
+<p>Per il denaro, invia un numero intero di centesimi (<code>1999</code>) o una stringa decimale (<code>"19.99"</code>), e usa un tipo decimale nei calcoli.</p>
+
+<h2>Soluzione 2: leggere il testo originale con un reviver</h2>
+<p>Il JavaScript moderno permette a una funzione reviver di vedere il testo originale di ogni valore, così puoi convertire gli interi grandi in <code>BigInt</code> prima che vengano arrotondati:</p>
+<pre><code>const data = JSON.parse(text, (key, value, context) =>
+  typeof value === 'number' &amp;&amp; !Number.isSafeInteger(value) &amp;&amp;
+  context &amp;&amp; /^-?\d+$/.test(context.source)
+    ? BigInt(context.source)
+    : value
+);
+
+data.id   // 12345678901234567890n</code></pre>
+<p>Questa funzionalità (l’argomento <code>context</code> e <code>JSON.rawJSON</code>) è disponibile nelle versioni attuali di Chrome, Edge, Firefox e Node.js. Consulta una tabella di compatibilità prima di farci affidamento in Safari o nei browser più vecchi. Il controllo <code>context &amp;&amp;</code> mantiene il codice sicuro dove non è disponibile: ottieni semplicemente il comportamento precedente.</p>
+<p><code>JSON.stringify()</code> rifiuta i valori <code>BigInt</code> con <code>TypeError: Do not know how to serialize a BigInt</code>. Riscrivili come numeri grezzi:</p>
+<pre><code>JSON.stringify(data, (key, value) =>
+  typeof value === 'bigint' ? JSON.rawJSON(value.toString()) : value
+);
+// {"id":12345678901234567890}</code></pre>
+
+<h2>Soluzione 3: usare una libreria JSON senza perdita</h2>
+<p>Per gli ambienti più vecchi esistono librerie che analizzano i numeri senza arrotondarli:</p>
+<ul>
+  <li><a href="https://www.npmjs.com/package/lossless-json"><code>lossless-json</code></a> conserva ogni numero come testo originale finché non decidi come convertirlo.</li>
+  <li><a href="https://www.npmjs.com/package/json-bigint"><code>json-bigint</code></a> sostituisce direttamente <code>JSON.parse</code> e <code>JSON.stringify</code> e usa tipi per numeri grandi.</li>
+</ul>
+<pre><code>import { parse, stringify } from 'lossless-json';
+
+const data = parse('{"id": 12345678901234567890}');
+stringify(data);   // '{"id":12345678901234567890}'  (invariato)</code></pre>
+
+<h2>Soluzione 4: gli altri linguaggi di solito vanno bene già così</h2>
+<p>L’<code>int</code> di Python non ha limiti di dimensione, quindi <code>json.loads()</code> mantiene esatti gli interi grandi. I decimali vengono comunque letti come float; per mantenerli esatti, usa <code>Decimal</code>:</p>
+<pre><code>import json
+from decimal import Decimal
+
+data = json.loads('{"amount": 0.1}', parse_float=Decimal)
+data["amount"]   # Decimal('0.1')</code></pre>
+<p>Il pacchetto <code>encoding/json</code> di Go arrotonda i numeri quando decodifica in <code>interface{}</code>, perché diventano <code>float64</code>. Chiama <code>decoder.UseNumber()</code> oppure decodifica in una struct con campi <code>int64</code>. Le librerie Java come Jackson si possono configurare per usare <code>BigInteger</code> e <code>BigDecimal</code>.</p>
+
+<h2>Come controllare i tuoi dati</h2>
+<p>Cerca gli interi con più di 15 cifre. Tutti gli interi fino a 15 cifre sono sicuri; con 16 cifre alcuni lo sono e altri no. In JavaScript, <code>Number.isSafeInteger(n)</code> ti dice se un numero è esatto. Se confronti due documenti JSON con ID lunghi, confrontali come testo o con uno strumento senza perdita. Un confronto basato su JavaScript può considerare uguali due ID diversi. Leggi <a href="@/guides/compare-json-files/">come confrontare file JSON</a>.</p>

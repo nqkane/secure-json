@@ -1,0 +1,72 @@
+<!--
+title: Vì sao số lớn bị thay đổi trong JSON, và cách giữ chúng chính xác | Secure JSON
+description: Vì sao JSON.parse biến 12345678901234567890 thành 12345678901234567000, Number.MAX_SAFE_INTEGER nghĩa là gì, và bốn cách giữ chính xác ID và số tiền.
+crumb: Số lớn
+h1: Vì sao số lớn bị thay đổi trong JSON, và cách giữ chúng chính xác
+headline: Vì sao số lớn bị thay đổi trong JSON, và cách giữ chúng chính xác
+-->
+<p>Hãy thử đoạn này trong console của trình duyệt:</p>
+<pre><code>JSON.parse('{"id": 12345678901234567890}').id
+// 12345678901234567000</code></pre>
+<p>Vài chữ số cuối đã thay đổi mà không có lỗi nào. Nếu số đó là ID của một đơn hàng hay người dùng, mã của bạn giờ đang trỏ đến sai bản ghi. Hướng dẫn này giải thích vì sao điều đó xảy ra và cách tránh nó.</p>
+
+<h2>Vì sao điều này xảy ra</h2>
+<p>Bản thân định dạng JSON không giới hạn kích thước của số. Giới hạn đến từ chương trình đọc nó. JavaScript lưu mọi số dưới dạng giá trị dấu phẩy động 64 bit ("double" theo IEEE 754), có 53 bit dành cho các chữ số. Mọi số nguyên đến 2<sup>53</sup> − 1 đều có thể được lưu chính xác:</p>
+<pre><code>Number.MAX_SAFE_INTEGER   // 9007199254740991
+
+JSON.parse('9007199254740993')   // 9007199254740992  (lệch 1)</code></pre>
+<p>Vượt quá mức đó, khoảng cách giữa các số biểu diễn được trở nên lớn hơn 1, nên trình phân tích làm tròn đến số gần nhất mà nó lưu được. Tiêu chuẩn JSON (<a href="https://www.rfc-editor.org/rfc/rfc8259#section-6">RFC 8259, mục 6</a>) cảnh báo chính về điều này và khuyến nghị giữ trong phạm vi đó nếu bạn muốn dữ liệu hoạt động ở mọi nơi.</p>
+<p>Việc làm tròn tương tự cũng ảnh hưởng đến số thập phân, và đó là lý do <code>0.1 + 0.2</code> cho ra <code>0.30000000000000004</code>. Với giá cả và các khoản tiền khác, điều này quan trọng không kém gì với ID.</p>
+
+<h2>Nơi điều này gây rắc rối trong thực tế</h2>
+<ul>
+  <li><strong>ID 64 bit.</strong> Cơ sở dữ liệu dùng số nguyên 64 bit (<code>BIGINT</code>) cho ID, và các cơ chế như ID "snowflake" của Twitter và Discord tạo ra những số vượt xa 2<sup>53</sup>. Đó là lý do API của Twitter thêm trường <code>id_str</code> bên cạnh <code>id</code>, và vì sao Discord gửi ID dưới dạng chuỗi.</li>
+  <li><strong>Gửi đi rồi gửi lại.</strong> Backend Java, Go hoặc Python gửi một số chính xác, frontend JavaScript làm tròn nó, rồi gửi lại giá trị sai.</li>
+  <li><strong>Công cụ.</strong> Bất kỳ công cụ nào phân tích JSON bằng JavaScript đều có thể làm thay đổi số khi lưu lại. Hãy kiểm tra xem công cụ định dạng của bạn có sao chép số dưới dạng văn bản không. <a href="@/">Công cụ định dạng</a> và <a href="@/json-minifier/">công cụ rút gọn</a> của trang này làm vậy; còn tính năng sắp xếp khóa và công cụ so sánh thì không.</li>
+</ul>
+
+<h2>Cách sửa 1: gửi số lớn dưới dạng chuỗi</h2>
+<p>Cách sửa đáng tin cậy nhất nằm ở phía tạo ra JSON: gửi ID dưới dạng chuỗi.</p>
+<pre><code>{"id": "12345678901234567890", "amount": "19.99"}</code></pre>
+<p>Chuỗi được giữ nguyên qua mọi trình phân tích trong mọi ngôn ngữ. Dù sao thì ID cũng chỉ là nhãn: không ai làm phép tính với chúng. Nhiều framework có tùy chọn cho việc này. Trong Go, thêm tùy chọn <code>string</code> vào thẻ struct: <code>ID int64 `json:"id,string"`</code>. Trình điều khiển PostgreSQL cho Node.js, <code>pg</code>, mặc định đã trả về cột <code>BIGINT</code> dưới dạng chuỗi vì lý do này.</p>
+<p>Với tiền, hãy gửi số nguyên theo đơn vị nhỏ nhất (<code>1999</code> xu) hoặc chuỗi thập phân (<code>"19.99"</code>), và dùng kiểu decimal khi tính toán.</p>
+
+<h2>Cách sửa 2: đọc văn bản gốc bằng reviver</h2>
+<p>JavaScript hiện đại cho phép hàm reviver xem văn bản gốc của từng giá trị, nhờ đó bạn có thể chuyển số nguyên lớn thành <code>BigInt</code> trước khi chúng bị làm tròn:</p>
+<pre><code>const data = JSON.parse(text, (key, value, context) =>
+  typeof value === 'number' &amp;&amp; !Number.isSafeInteger(value) &amp;&amp;
+  context &amp;&amp; /^-?\d+$/.test(context.source)
+    ? BigInt(context.source)
+    : value
+);
+
+data.id   // 12345678901234567890n</code></pre>
+<p>Tính năng này (đối số <code>context</code> và <code>JSON.rawJSON</code>) có trong các phiên bản hiện tại của Chrome, Edge, Firefox và Node.js. Hãy xem bảng tương thích trước khi dựa vào nó trên Safari hoặc trình duyệt cũ. Phép kiểm tra <code>context &amp;&amp;</code> giữ cho mã an toàn ở nơi chưa hỗ trợ: bạn chỉ đơn giản nhận được hành vi cũ.</p>
+<p><code>JSON.stringify()</code> từ chối giá trị <code>BigInt</code> với lỗi <code>TypeError: Do not know how to serialize a BigInt</code>. Hãy ghi chúng ra lại dưới dạng số thô:</p>
+<pre><code>JSON.stringify(data, (key, value) =>
+  typeof value === 'bigint' ? JSON.rawJSON(value.toString()) : value
+);
+// {"id":12345678901234567890}</code></pre>
+
+<h2>Cách sửa 3: dùng thư viện JSON không mất dữ liệu</h2>
+<p>Với các môi trường cũ hơn, có những thư viện phân tích số mà không làm tròn:</p>
+<ul>
+  <li><a href="https://www.npmjs.com/package/lossless-json"><code>lossless-json</code></a> giữ mỗi số ở dạng văn bản gốc cho đến khi bạn quyết định cách chuyển đổi.</li>
+  <li><a href="https://www.npmjs.com/package/json-bigint"><code>json-bigint</code></a> thay thế trực tiếp <code>JSON.parse</code> và <code>JSON.stringify</code> và dùng kiểu số lớn.</li>
+</ul>
+<pre><code>import { parse, stringify } from 'lossless-json';
+
+const data = parse('{"id": 12345678901234567890}');
+stringify(data);   // '{"id":12345678901234567890}'  (không đổi)</code></pre>
+
+<h2>Cách sửa 4: các ngôn ngữ khác thường đã ổn sẵn</h2>
+<p><code>int</code> của Python không giới hạn kích thước, nên <code>json.loads()</code> giữ chính xác các số nguyên lớn. Số thập phân vẫn được đọc thành float; để giữ chúng chính xác, hãy dùng <code>Decimal</code>:</p>
+<pre><code>import json
+from decimal import Decimal
+
+data = json.loads('{"amount": 0.1}', parse_float=Decimal)
+data["amount"]   # Decimal('0.1')</code></pre>
+<p><code>encoding/json</code> của Go làm tròn số khi giải mã vào <code>interface{}</code>, vì chúng trở thành <code>float64</code>. Hãy gọi <code>decoder.UseNumber()</code> hoặc giải mã vào struct có trường <code>int64</code>. Các thư viện Java như Jackson có thể được cấu hình để dùng <code>BigInteger</code> và <code>BigDecimal</code>.</p>
+
+<h2>Cách kiểm tra dữ liệu của bạn</h2>
+<p>Hãy tìm các số nguyên dài hơn 15 chữ số. Mọi số nguyên đến 15 chữ số đều an toàn; với 16 chữ số, có số an toàn và có số không. Trong JavaScript, <code>Number.isSafeInteger(n)</code> cho bạn biết một số có chính xác không. Nếu bạn so sánh hai tài liệu JSON có ID dài, hãy so sánh chúng dưới dạng văn bản hoặc bằng công cụ không mất dữ liệu. Phép so sánh dựa trên JavaScript có thể coi hai ID khác nhau là bằng nhau. Xem <a href="@/guides/compare-json-files/">cách so sánh tệp JSON</a>.</p>

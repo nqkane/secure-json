@@ -1,0 +1,45 @@
+<!--
+title: Secure JSON: formattatore, validatore e correttore JSON privato
+description: Formatta, valida e correggi JSON senza inviarlo da nessuna parte. Secure JSON funziona interamente nel tuo browser: i tuoi dati non vengono mai caricati, registrati o raccolti. Gratis.
+h1: Il formattatore e validatore JSON sicuro. Formatta, controlla e correggi JSON senza inviarlo da nessuna parte.
+appName: Secure JSON – Formattatore e validatore
+-->
+<h2>Come formattare un JSON</h2>
+<p>Incolla il tuo JSON nel riquadro Input, apri un file <code>.json</code> oppure trascinalo sul riquadro. Il risultato formattato compare a destra mentre scrivi. Scegli un rientro di 2 spazi, 4 spazi o tabulazioni, poi copia il risultato o scaricalo come file.</p>
+<p>Attiva <em>Ordina chiavi A–Z</em> per mettere in ordine alfabetico le chiavi di ogni oggetto, a tutti i livelli. Così due documenti simili diventano molto più facili da leggere fianco a fianco, e ottieni un ordine stabile da salvare nel controllo di versione.</p>
+<p>Ogni modifica viene validata mentre scrivi. Se il tuo JSON contiene un errore, la barra di stato indica riga e colonna, e la riga viene evidenziata nell’editor.</p>
+
+<h2>Correggere automaticamente un JSON non valido</h2>
+<p>Quando il tuo JSON contiene un errore, lo strumento non si limita a dire “non valido”. Mostra la riga con il problema segnato, spiega cosa c’è di sbagliato e perché, e ti dice come correggerlo a mano. Per la maggior parte dei problemi c’è anche un pulsante <em>Correggi automaticamente</em> che ripara l’intero documento con un clic e indica esattamente cosa ha cambiato. Annullare richiede un solo clic, e funziona anche <kbd>Ctrl+Z</kbd>.</p>
+<p>La correzione automatica gestisce gli errori più comuni: virgole finali e virgole mancanti, apici singoli o virgolette tipografiche, chiavi senza virgolette, commenti, <code>True</code>/<code>False</code>/<code>None</code> di Python, <code>undefined</code> e <code>NaN</code>, a capo dentro le stringhe, percorsi di Windows con barre rovesciate singole, numeri come <code>.5</code> o <code>007</code>, parentesi di chiusura mancanti, JSON Lines con un oggetto per riga e codice JavaScript come <code>const data =</code> attorno al JSON. Fai clic su <em>Prova JSON non valido</em> qui sopra per vederla all’opera.</p>
+<p>Vedi un messaggio come <em>Unexpected token</em> o <em>Expecting value</em> nel tuo codice? La guida <a href="@/guides/fix-json-errors/">Come correggere gli errori JSON più comuni</a> spiega cosa significa ogni messaggio di JavaScript e Python.</p>
+
+<h2>Che cos’è JSON?</h2>
+<p>JSON (JavaScript Object Notation) è un formato di testo semplice per dati strutturati. Quasi tutte le API web inviano e ricevono JSON, e molti strumenti lo usano per i file di configurazione. Un documento JSON è composto da sei tipi di valori: oggetti (<code>{}</code>), array (<code>[]</code>), stringhe, numeri, <code>true</code>/<code>false</code> e <code>null</code>. Il formato è definito dalla <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
+<p>Devi invece formattare JSON dal codice o dal terminale? Leggi <a href="@/guides/pretty-print-json/">Come formattare JSON in JavaScript, Python e da riga di comando</a>.</p>
+
+<h2>Domande</h2>
+<details>
+  <summary>I miei dati vengono inviati a un server?</summary>
+  <p>No. Formattazione, validazione e correzione avvengono nel tuo browser con JavaScript, e non esiste alcun server che potrebbe ricevere il tuo JSON. Puoi verificarlo tu stesso: apri gli strumenti per sviluppatori del browser nella scheda Rete e incolla qualcosa, oppure disconnettiti da internet dopo il caricamento della pagina. Lo strumento continua a funzionare. <a href="@/about/#privacy">Scopri di più su come Secure JSON protegge i tuoi dati</a>.</p>
+</details>
+<details>
+  <summary>Il mio JSON viene salvato da qualche parte?</summary>
+  <p>Mai su un server. Nel browser viene conservato solo per la scheda corrente, così puoi passare da uno strumento all’altro, e viene cancellato quando chiudi la scheda. Attiva <em>Conserva il mio JSON dopo la chiusura della scheda</em> se vuoi ritrovarlo la prossima volta; in quel caso viene salvato solo sul tuo dispositivo, e <em>Cancella</em> lo rimuove.</p>
+</details>
+<details>
+  <summary>Quanto possono essere grandi i file da formattare?</summary>
+  <p>File di diversi megabyte funzionano bene su un computer moderno. Per file molto grandi (da 50 MB in su) dipende dalla memoria del dispositivo. Sopra i 3 MB i colori della sintassi vengono disattivati per mantenere tutto veloce.</p>
+</details>
+<details>
+  <summary>I numeri molto grandi restano esatti?</summary>
+  <p>Sì, i numeri vengono copiati carattere per carattere. Solo <em>Ordina chiavi</em> legge i dati come numeri JavaScript, quindi con l’ordinamento attivo gli interi superiori a 9.007.199.254.740.991 possono perdere precisione. <a href="@/guides/json-big-numbers/">Perché succede</a>.</p>
+</details>
+<details>
+  <summary>La correzione automatica è sicura?</summary>
+  <p>Propone una correzione solo se il risultato è JSON valido, ed elenca ogni modifica prima che tu faccia clic. Quando dovrebbe tirare a indovinare, per esempio dove deve finire una stringa senza virgoletta di chiusura, non propone correzioni e spiega invece come correggere a mano. Controlla sempre il risultato, soprattutto i numeri come <code>007</code>, che diventano <code>7</code>.</p>
+</details>
+<details>
+  <summary>Un file formattato è diverso dall’originale?</summary>
+  <p>Solo negli spazi. La formattazione aggiunge a capo e rientri, ma i dati restano esattamente gli stessi. Usa il <a href="@/json-minifier/">minificatore JSON</a> per togliere di nuovo gli spazi.</p>
+</details>

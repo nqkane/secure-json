@@ -1,0 +1,41 @@
+<!--
+title: Secure JSON Minifier: Compress JSON Privately in Your Browser
+description: Minify and validate JSON without sending it anywhere. Remove unneeded whitespace and see how many bytes you saved. Your data is never uploaded, logged or collected.
+h1: The secure JSON minifier. Strip every space JSON doesn't need and check it for errors, without sending it anywhere.
+appName: Secure JSON Minifier
+-->
+<h2>What minifying JSON does</h2>
+<p>Minifying removes the whitespace between values: spaces, tabs and line breaks that only exist to make JSON readable for people. Whitespace inside strings is kept, because it is part of your data. The result parses to exactly the same data as the original, it is just smaller.</p>
+<p>How much smaller depends on the formatting. A file indented with 4 spaces and deeply nested often shrinks by 30 to 50%. A file that is already compact barely changes. The status bar shows the size before and after, so you can see the saving.</p>
+
+<h2>When to minify JSON</h2>
+<ul>
+  <li><strong>Sending JSON over a network.</strong> API responses, webhooks and messages on a queue are smaller and faster to send.</li>
+  <li><strong>Storing JSON.</strong> Database columns, cache entries and log lines take less space.</li>
+  <li><strong>Embedding JSON.</strong> A single line is easier to put in an environment variable, a command-line argument or an HTML attribute.</li>
+</ul>
+<p>Keep the readable version for anything people edit by hand, such as configuration files in a repository. You can always <a href="@/">beautify</a> minified JSON again.</p>
+
+<h2>Minify or gzip?</h2>
+<p>If your web server already compresses responses with gzip or Brotli, minifying saves less than you might expect, because compression already handles repeated whitespace well. Both together still give the smallest result. Where there is no compression, such as data stored in a database or localStorage, minifying makes a bigger difference.</p>
+
+<h2>Minify JSON from code</h2>
+<p>In JavaScript, <code>JSON.stringify(JSON.parse(text))</code> gives the most compact form. In Python, use <code>json.dumps(data, separators=(",", ":"))</code>, since the default adds a space after every comma and colon. On the command line, <code>jq -c . file.json</code> does the same. More examples are in <a href="@/guides/pretty-print-json/">How to pretty-print and minify JSON</a>.</p>
+
+<h2>Questions</h2>
+<details>
+  <summary>Does minifying change my data?</summary>
+  <p>No. Only whitespace outside strings is removed. Numbers are copied character for character, so long IDs are not rounded.</p>
+</details>
+<details>
+  <summary>Is my data sent to a server?</summary>
+  <p>No. Minifying happens in your browser with JavaScript, and nothing you paste is uploaded, logged or collected. Your JSON is kept only in this tab unless you turn on <em>Keep my JSON after closing the tab</em>. <a href="@/about/#privacy">How Secure JSON protects your data</a>.</p>
+</details>
+<details>
+  <summary>What if my JSON has an error?</summary>
+  <p>The tool marks the problem, explains how to fix it, and for common mistakes like trailing commas, single quotes or comments offers a <em>Fix automatically</em> button. The output appears as soon as the JSON is valid.</p>
+</details>
+<details>
+  <summary>What does "Sort keys" do here?</summary>
+  <p>It puts every object's keys in alphabetical order before minifying. Two documents with the same data then produce exactly the same output, which is useful for caching and for checking whether data changed.</p>
+</details>

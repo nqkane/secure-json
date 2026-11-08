@@ -1,0 +1,89 @@
+<!--
+title: Come confrontare due file JSON (jq, Python, JavaScript) | Secure JSON
+description: Perché un confronto di testo non funziona con JSON e come confrontare file JSON in base ai dati con jq, Python, Node.js e online, anche ignorando l’ordine delle chiavi, l’ordine degli array e determinati campi.
+crumb: Confrontare file JSON
+h1: Come confrontare due file JSON
+headline: Come confrontare due file JSON
+-->
+<p>Hai due versioni di un file di configurazione, due risposte di un’API o l’output atteso e quello reale di un test, e vuoi sapere cosa è cambiato. Un normale confronto di testo è lo strumento più ovvio, ma con JSON spesso mostra molte più «modifiche» di quante ce ne siano davvero. Questa guida spiega perché e mostra come confrontare JSON in base ai dati.</p>
+<p class="callout">Per un rapido confronto visivo, incolla i due documenti nello <a href="@/json-compare/">strumento di confronto JSON</a>. Ignora l’ordine delle chiavi e la formattazione, ed elenca ogni valore aggiunto, rimosso e modificato con il suo percorso.</p>
+
+<h2>Perché <code>diff</code> mostra troppo</h2>
+<p>Questi due documenti contengono esattamente gli stessi dati:</p>
+<pre><code>{"name": "checkout", "port": 8080, "debug": false}</code></pre>
+<pre><code>{
+  "debug": false,
+  "name": "checkout",
+  "port": 8080
+}</code></pre>
+<p>Un confronto riga per riga segnala che tutte le righe sono cambiate. In JSON l’ordine delle chiavi di un oggetto non ha significato, e nemmeno gli spazi tra i valori. Strumenti e librerie riscrivono continuamente entrambi. Per trovare le modifiche reali devi prima <strong>normalizzare</strong> entrambi i file, in modo che gli stessi dati producano lo stesso testo, oppure <strong>confrontare direttamente i dati analizzati</strong>.</p>
+
+<h2>Normalizzare, poi confrontare (jq)</h2>
+<p><a href="https://jqlang.org/">jq</a> con <code>-S</code> ordina le chiavi a tutti i livelli, dando a entrambi i file la stessa struttura. In bash o zsh:</p>
+<pre><code>diff -u &lt;(jq -S . a.json) &lt;(jq -S . b.json)</code></pre>
+<p>Così mantieni il solito output di diff, e funziona con qualsiasi visualizzatore di differenze. Per verificare soltanto se due file sono uguali, lascia che sia jq a confrontare i dati:</p>
+<pre><code>jq -n --slurpfile a a.json --slurpfile b b.json '$a == $b'   # stampa true o false</code></pre>
+
+<h2>Python</h2>
+<p>Gli oggetti JSON analizzati diventano dizionari, e l’uguaglianza tra dizionari ignora l’ordine delle chiavi:</p>
+<pre><code>import json
+
+with open("a.json") as f: a = json.load(f)
+with open("b.json") as f: b = json.load(f)
+
+print(a == b)  # True se i dati sono uguali</code></pre>
+<p>Per vedere <em>cosa</em> è cambiato, il pacchetto <code>deepdiff</code> (<code>pip install deepdiff</code>) riporta ogni differenza con il suo percorso:</p>
+<pre><code>from deepdiff import DeepDiff
+
+print(DeepDiff(a, b))
+# Output, semplificato:
+# {'dictionary_item_added': ["root['database']['timeoutMs']"],
+#  'values_changed': {"root['database']['pool']": {'new_value': 25, 'old_value': 10}}}
+
+DeepDiff(a, b, ignore_order=True)  # tratta gli array come non ordinati</code></pre>
+
+<h2>JavaScript e Node.js</h2>
+<p><code>===</code> confronta l’identità degli oggetti, non il loro contenuto, quindi due oggetti uguali non sono mai <code>===</code>. Node.js include un confronto profondo:</p>
+<pre><code>import { isDeepStrictEqual } from 'node:util';
+import assert from 'node:assert/strict';
+
+isDeepStrictEqual(a, b);    // true o false, ignora l’ordine delle chiavi
+assert.deepStrictEqual(actual, expected); // lancia un errore con un diff leggibile</code></pre>
+<p><code>assert.deepStrictEqual</code> è ottimo nei test: quando i valori differiscono, il messaggio di errore mostra esattamente quali parti sono diverse. Framework di test come Jest e Vitest fanno lo stesso con <code>expect(actual).toEqual(expected)</code>.</p>
+<p>Evita di confrontare con <code>JSON.stringify(a) === JSON.stringify(b)</code>. Dipende dall’ordine delle chiavi, quindi dati uguali possono sembrare diversi.</p>
+
+<h2>Quando l’ordine degli array non conta</h2>
+<p>Gli array JSON sono ordinati, quindi <code>[1, 2]</code> e <code>[2, 1]</code> sono valori diversi, e tutti gli strumenti visti sopra li trattano così. Se i tuoi dati sono in realtà un insieme, come un elenco di tag o di utenti, ordina gli array allo stesso modo prima del confronto:</p>
+<pre><code>jq -S '.tags |= sort | .users |= sort_by(.id)' a.json</code></pre>
+<p>In Python, usa <code>DeepDiff(a, b, ignore_order=True)</code>.</p>
+
+<h2>Ignorare i campi che cambiano sempre</h2>
+<p>Timestamp, ID di richiesta e token generati cambiano a ogni esecuzione e nascondono le modifiche reali. Rimuovili prima del confronto:</p>
+<pre><code># rimuovere un campo di primo livello
+jq -S 'del(.updatedAt)' a.json
+
+# rimuovere un campo ovunque compaia
+jq -S 'walk(if type == "object" then del(.updatedAt, .requestId) else . end)' a.json</code></pre>
+<p>Con DeepDiff, passa <code>exclude_regex_paths=[r"\['updatedAt'\]"]</code>.</p>
+
+<h2>Salvare un diff come dati: JSON Patch</h2>
+<p>Se le modifiche devono essere applicate da un programma invece che lette da una persona, usa <a href="https://www.rfc-editor.org/rfc/rfc6902">JSON Patch (RFC 6902)</a>. Descrive le modifiche come un elenco di operazioni:</p>
+<pre><code>[
+  { "op": "replace", "path": "/database/pool", "value": 25 },
+  { "op": "add", "path": "/database/timeoutMs", "value": 3000 }
+]</code></pre>
+<p>Esistono librerie per la maggior parte dei linguaggi, come <code>fast-json-patch</code> per JavaScript e <code>jsonpatch</code> per Python, che creano una patch a partire da due documenti e la applicano in seguito.</p>
+
+<h2>Quale metodo usare</h2>
+<table>
+  <thead><tr><th>Situazione</th><th>Usa</th></tr></thead>
+  <tbody>
+    <tr><td>Un’occhiata veloce a due documenti</td><td><a href="@/json-compare/">Confronto JSON</a></td></tr>
+    <tr><td>Terminale o code review</td><td><code>diff &lt;(jq -S . a.json) &lt;(jq -S . b.json)</code></td></tr>
+    <tr><td>Uguali o no, in uno script</td><td><code>jq ... '$a == $b'</code>, oppure <code>a == b</code> in Python</td></tr>
+    <tr><td>Test automatici</td><td><code>assert.deepStrictEqual</code>, <code>toEqual</code> o <code>==</code> in pytest</td></tr>
+    <tr><td>Report dettagliato in Python</td><td><code>DeepDiff</code></td></tr>
+    <tr><td>Modifiche da far applicare a un programma</td><td>JSON Patch</td></tr>
+  </tbody>
+</table>
+<p>Se uno dei file non può essere analizzato, il confronto non può iniziare. <a href="@/guides/fix-json-errors/">Come correggere gli errori JSON più comuni</a> spiega le cause tipiche.</p>

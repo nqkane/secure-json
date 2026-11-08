@@ -5,7 +5,8 @@
   "license": "SEE LICENSE IN LICENSE",
   "description": "Secure JSON (https://securejson.com). Proprietary, all rights reserved.",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "dev": "node dev.mjs"
   },
   "devDependencies": {
     "esbuild": "0.24.0"
