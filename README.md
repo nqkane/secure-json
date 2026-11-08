@@ -24,8 +24,9 @@ Minify share the saved input, so switching between them keeps your JSON.
 Every page lives in its own folder as `index.html`, which gives clean URLs on any static host. Links
 and asset paths are relative (`../style.css`), so the site works at the root of any domain.
 
-Run it locally with a static server, from this folder: `npx serve .` (opening the files directly with
-`file://` mostly works, but folder links show a directory listing instead of the page).
+Run it locally by opening `index.html` in a browser, or with a static server from this folder
+(`npx serve .`). Links point to folders (`json-minifier/`) so the live site has clean URLs; when a page
+is opened from disk (`file://`), `app.js` rewrites them to `json-minifier/index.html` so they still work.
 
 ### Adding a guide
 
