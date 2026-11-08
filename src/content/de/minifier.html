@@ -14,7 +14,7 @@ appName: Secure JSON Minifizierer
   <li><strong>Beim Speichern von JSON.</strong> Datenbankspalten, Cache-Einträge und Logzeilen brauchen weniger Platz.</li>
   <li><strong>Beim Einbetten von JSON.</strong> Eine einzelne Zeile lässt sich leichter in eine Umgebungsvariable, ein Kommandozeilenargument oder ein HTML-Attribut einsetzen.</li>
 </ul>
-<p>Behalte die lesbare Version für alles, was Menschen von Hand bearbeiten, etwa Konfigurationsdateien in einem Repository. Minifiziertes JSON kannst du jederzeit wieder <a href="@/">formatieren</a>.</p>
+<p>Behalte die lesbare Version für alles, was Menschen von Hand bearbeiten, etwa Konfigurationsdateien in einem Repository. Minifiziertes JSON kannst du jederzeit wieder <a href="@/json-beautifier/">formatieren</a>.</p>
 
 <h2>Minifizieren oder gzip?</h2>
 <p>Wenn dein Webserver Antworten bereits mit gzip oder Brotli komprimiert, spart das Minifizieren weniger als erwartet, weil die Kompression wiederholten Leerraum schon gut verarbeitet. Beides zusammen ergibt trotzdem das kleinste Ergebnis. Wo nicht komprimiert wird, etwa bei Daten in einer Datenbank oder im localStorage, macht das Minifizieren einen größeren Unterschied.</p>
@@ -29,7 +29,7 @@ appName: Secure JSON Minifizierer
 </details>
 <details>
   <summary>Werden meine Daten an einen Server gesendet?</summary>
-  <p>Nein. Das Minifizieren passiert in deinem Browser per JavaScript, und nichts, was du einfügst, wird hochgeladen, protokolliert oder gesammelt. Dein JSON bleibt nur in diesem Tab, es sei denn, du schaltest <em>JSON nach dem Schließen des Tabs behalten</em> ein. <a href="@/about/#privacy">Wie Secure JSON deine Daten schützt</a>.</p>
+  <p>Nein. Das Minifizieren passiert in deinem Browser per JavaScript, und nichts, was du einfügst, wird hochgeladen, protokolliert oder gesammelt. Dein JSON bleibt nur in diesem Tab, es sei denn, du schaltest <em>JSON nach dem Schließen des Tabs behalten</em> ein. Wenn du die Option einschaltest, wird dein JSON im lokalen Speicher deines Browsers (Local Storage) gespeichert, nur auf diesem Gerät. Es verlässt deinen Browser trotzdem nie, und du kannst es jederzeit mit <em>Leeren</em> oder durch Ausschalten der Option entfernen. <a href="@/about/#privacy">Wie Secure JSON deine Daten schützt</a>.</p>
 </details>
 <details>
   <summary>Was, wenn mein JSON einen Fehler hat?</summary>

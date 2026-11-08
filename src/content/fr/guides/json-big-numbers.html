@@ -22,7 +22,7 @@ JSON.parse('9007199254740993')   // 9007199254740992  (décalé de un)</code></p
 <ul>
   <li><strong>Identifiants 64 bits.</strong> Les bases de données utilisent des entiers 64 bits (<code>BIGINT</code>) pour les identifiants, et des schémas comme les identifiants « snowflake » de Twitter et Discord produisent des nombres bien au-delà de 2<sup>53</sup>. C’est pour cela que l’API de Twitter a ajouté un champ <code>id_str</code> à côté de <code>id</code>, et que Discord envoie les identifiants sous forme de chaînes.</li>
   <li><strong>Allers-retours.</strong> Un backend en Java, Go ou Python envoie un nombre exact, un frontend JavaScript l’arrondit, puis renvoie la mauvaise valeur.</li>
-  <li><strong>Outils.</strong> Tout outil qui analyse du JSON avec JavaScript peut modifier les nombres en les réenregistrant. Vérifiez que votre formateur recopie les nombres sous forme de texte. Le <a href="@/">formateur</a> et le <a href="@/json-minifier/">minificateur</a> de ce site le font ; le tri des clés et le comparateur, non.</li>
+  <li><strong>Outils.</strong> Tout outil qui analyse du JSON avec JavaScript peut modifier les nombres en les réenregistrant. Vérifiez que votre formateur recopie les nombres sous forme de texte. Le <a href="@/json-beautifier/">formateur</a> et le <a href="@/json-minifier/">minificateur</a> de ce site le font ; le tri des clés et le comparateur, non.</li>
 </ul>
 
 <h2>Solution 1 : envoyer les grands nombres sous forme de chaînes</h2>

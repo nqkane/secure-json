@@ -85,4 +85,4 @@ with open("config.yaml") as f:
 with open("data.json") as f:
     print(yaml.safe_dump(json.load(f), sort_keys=False))  # de JSON a YAML</code></pre>
 <p>En la línea de comandos, <a href="https://github.com/mikefarah/yq">yq</a> hace lo mismo: <code>yq -o=json . config.yaml</code> y <code>yq -p=json -o=yaml . data.json</code>.</p>
-<p>Después de convertir a JSON, pega el resultado en el <a href="@/">formateador de JSON</a> para revisarlo, y atento a valores como <code>false</code> donde esperabas <code>"NO"</code>.</p>
+<p>Después de convertir a JSON, pega el resultado en el <a href="@/json-beautifier/">formateador de JSON</a> para revisarlo, y atento a valores como <code>false</code> donde esperabas <code>"NO"</code>.</p>

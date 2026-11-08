@@ -22,7 +22,7 @@ JSON.parse('9007199254740993')   // 9007199254740992  (falla por uno)</code></pr
 <ul>
   <li><strong>Identificadores de 64 bits.</strong> Las bases de datos usan enteros de 64 bits (<code>BIGINT</code>) para los identificadores, y esquemas como los identificadores «snowflake» de Twitter y Discord producen números muy por encima de 2<sup>53</sup>. Por eso la API de Twitter añadió un campo <code>id_str</code> junto a <code>id</code>, y por eso Discord envía los identificadores como cadenas.</li>
   <li><strong>Viajes de ida y vuelta.</strong> Un backend en Java, Go o Python envía un número exacto, un frontend en JavaScript lo redondea y luego devuelve el valor incorrecto.</li>
-  <li><strong>Herramientas.</strong> Cualquier herramienta que analice JSON con JavaScript puede cambiar los números al volver a guardarlos. Comprueba que tu formateador copia los números como texto. El <a href="@/">formateador</a> y el <a href="@/json-minifier/">minificador</a> de este sitio lo hacen; la ordenación de claves y el comparador no.</li>
+  <li><strong>Herramientas.</strong> Cualquier herramienta que analice JSON con JavaScript puede cambiar los números al volver a guardarlos. Comprueba que tu formateador copia los números como texto. El <a href="@/json-beautifier/">formateador</a> y el <a href="@/json-minifier/">minificador</a> de este sitio lo hacen; la ordenación de claves y el comparador no.</li>
 </ul>
 
 <h2>Solución 1: envía los números grandes como cadenas</h2>

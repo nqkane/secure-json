@@ -6,7 +6,7 @@ h1: 如何修复常见的 JSON 错误
 headline: 如何修复常见的 JSON 错误
 -->
 <p>JSON 解析器非常严格，而它们的错误信息又很简短。“Unexpected token”告诉你的是解析在<em>哪里</em>停下，而不是<em>为什么</em>。本指南解释了你在 JavaScript 和 Python 中最常看到的错误信息、它们通常的原因以及修复方法。</p>
-<p class="callout">找到问题最快的方法是把 JSON 粘贴到 <a href="@/">JSON 格式化和校验工具</a>中。它会标出确切的位置，用通俗的语言解释错误，并一键自动修复常见问题。</p>
+<p class="callout">找到问题最快的方法是把 JSON 粘贴到 <a href="@/json-beautifier/">JSON 格式化和校验工具</a>中。它会标出确切的位置，用通俗的语言解释错误，并一键自动修复常见问题。</p>
 
 <h2>首先，看清位置</h2>
 <p>大多数错误信息都包含位置。Chrome 和 Node.js 中的 JavaScript 会显示 <code>at position 42</code>，表示从开头数第几个字符，从 0 开始计数。Firefox 和 Python 会给出行号和列号，例如 <code>line 3 column 15</code>。错误就在那个位置或稍前一点：当解析器抱怨某个 <code>}</code> 时，真正的问题往往是它前面的逗号。</p>
@@ -94,4 +94,4 @@ with open("events.jsonl") as f:
     <tr><td>Unexpected UTF-8 BOM</td><td>开头有不可见的字节顺序标记</td></tr>
   </tbody>
 </table>
-<p>还是解决不了？把 JSON 粘贴到<a href="@/">校验工具</a>中查看确切位置，或者阅读<a href="@/guides/pretty-print-json/">如何美化输出 JSON</a>，让你在自己的工具中更容易发现问题。</p>
+<p>还是解决不了？把 JSON 粘贴到<a href="@/json-beautifier/">校验工具</a>中查看确切位置，或者阅读<a href="@/guides/pretty-print-json/">如何美化输出 JSON</a>，让你在自己的工具中更容易发现问题。</p>

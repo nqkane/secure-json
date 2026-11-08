@@ -1,0 +1,67 @@
+<!--
+title: Trình sửa Secure JSON: tìm, đổi và thêm trường trong JSON lớn
+description: Sửa JSON bằng lệnh một dòng: đổi giá trị trong mọi mục, thêm hoặc đổi tên trường, xóa khóa và tìm giá trị theo đường dẫn. Chạy trong trình duyệt, nên dữ liệu của bạn không bao giờ bị tải lên.
+h1: Trình sửa JSON an toàn. Đổi, thêm, đổi tên hoặc xóa trường trong toàn bộ tài liệu chỉ với một dòng, không gửi dữ liệu đi đâu cả.
+appName: Trình sửa Secure JSON
+-->
+<h2>Cách dùng trình sửa JSON</h2>
+<p>Dán JSON vào ô, mở tệp hoặc kéo thả tệp vào. Sau đó nhập lệnh vào ô <em>Lệnh</em>. Trong khi bạn gõ, trình sửa cho biết lệnh sẽ thay đổi bao nhiêu giá trị và liệt kê vị trí của chúng. Nhấn Enter hoặc <em>Áp dụng</em> để thực hiện. <em>Hoàn tác</em> trên thanh trạng thái, hoặc Ctrl+Z trong ô, sẽ hoàn lại thay đổi.</p>
+<p>Lệnh chỉ có đường dẫn, như <code>items[*].name</code>, sẽ tìm giá trị mà không thay đổi gì. Nhấp vào một kết quả để đến vị trí đó, hoặc nhấn Enter để đi lần lượt qua từng kết quả. Đây là cách nhanh nhất để di chuyển trong một tệp lớn.</p>
+
+<h2>Các lệnh</h2>
+<table>
+  <thead><tr><th>Lệnh</th><th>Tác dụng</th></tr></thead>
+  <tbody>
+    <tr><td><code>items[*].name = "Black"</code></td><td>Đặt <code>name</code> cho mọi mục trong danh sách <code>items</code>. Mục nào chưa có <code>name</code> sẽ được thêm.</td></tr>
+    <tr><td><code>items[0].qty = 5</code></td><td>Chỉ đổi mục đầu tiên. <code>[-1]</code> là mục cuối cùng.</td></tr>
+    <tr><td><code>shipping.gift = true</code></td><td>Thêm trường mới, hoặc đổi nó nếu đã có.</td></tr>
+    <tr><td><code>items[] = {"sku": "CB-001"}</code></td><td>Thêm một mục vào cuối danh sách.</td></tr>
+    <tr><td><code>delete items[*].price</code></td><td>Xóa trường khỏi mọi mục.</td></tr>
+    <tr><td><code>rename items[*].qty to quantity</code></td><td>Đổi tên trường, giữ nguyên giá trị và vị trí của nó.</td></tr>
+    <tr><td><code>items[*].sku</code></td><td>Tìm giá trị mà không thay đổi.</td></tr>
+  </tbody>
+</table>
+
+<h2>Cách viết đường dẫn</h2>
+<ul>
+  <li><strong><code>.name</code></strong> đi vào một trường. Tên có dấu cách hoặc dấu chấm thì đặt trong ngoặc vuông: <code>["first name"]</code>.</li>
+  <li><strong><code>[2]</code></strong> chọn một mục trong danh sách, đếm từ 0.</li>
+  <li><strong><code>[*]</code></strong> hoặc <code>.*</code> chọn mọi mục trong danh sách, hoặc mọi trường của một đối tượng.</li>
+  <li><strong><code>..email</code></strong> tìm trong toàn bộ tài liệu, ở mọi cấp.</li>
+  <li><strong><code>[?qty &gt; 1]</code></strong> chỉ giữ những mục thỏa điều kiện.</li>
+</ul>
+<p>Đường dẫn có thể bắt đầu bằng <code>$</code> như trong JSONPath (<code>$.items[*].name</code>), nhưng không bắt buộc.</p>
+
+<h2>Điều kiện</h2>
+<p>Điều kiện chọn mục theo nội dung của nó. Cách viết là <code>[?trường toán_tử giá_trị]</code>, và nó kiểm tra từng mục của danh sách:</p>
+<pre><code>items[?sku == "MS-220"].qty = 3
+items[?price &gt;= 50].discount = 10
+items[?name ~ "mouse"].color = "Black"
+delete items[?qty == 0]
+users[?address.country == "PT"].region = "EU"
+orders[?coupon]</code></pre>
+<p>Các toán tử là <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code> và <code>~</code>, nghĩa là "chứa", không phân biệt chữ hoa chữ thường. Chỉ ghi tên trường, như <code>[?coupon]</code>, sẽ khớp các mục có trường đó. Với danh sách các giá trị đơn giản, dùng <code>@</code> để chỉ chính giá trị: <code>tags[?@ == "vip"]</code>. Văn bản được so sánh theo thứ tự chữ cái, nên ngày viết như <code>"2026-03-14"</code> vẫn so sánh đúng.</p>
+
+<h2>Giá trị</h2>
+<p>Sau <code>=</code>, hãy viết bất kỳ giá trị JSON nào: <code>"text"</code>, <code>42</code>, <code>true</code>, <code>null</code>, một đối tượng hoặc một danh sách. Trình sửa khá dễ tính: <code>{size: 'M'}</code> được hiểu là <code>{"size": "M"}</code>, và một từ không phải JSON, như <code>= Black</code>, được đặt thành văn bản <code>"Black"</code>. Bản xem trước luôn hiển thị chính xác giá trị sẽ được ghi.</p>
+
+<h2>Định dạng của bạn được giữ nguyên</h2>
+<p>Chỉ những phần bạn thay đổi mới được ghi lại. Mọi thứ khác, kể cả thụt lề, thứ tự khóa và số, đều được sao chép nguyên từng ký tự. ID dài không bao giờ bị làm tròn, điều có thể xảy ra khi sửa JSON bằng <code>JSON.parse()</code> của JavaScript. Nếu định dạng vốn đã lộn xộn, nút <em>Định dạng</em> sẽ sắp xếp gọn toàn bộ tài liệu.</p>
+
+<h2>Câu hỏi thường gặp</h2>
+<details>
+  <summary>Dữ liệu của tôi có bị gửi lên máy chủ không?</summary>
+  <p>Không. Trình sửa chạy trong trình duyệt của bạn bằng JavaScript, và những gì bạn dán vào không bao giờ bị tải lên, ghi log hay thu thập. JSON của bạn chỉ được giữ trong tab này, trừ khi bạn bật <em>Giữ JSON của tôi sau khi đóng tab</em>. Khi bật, JSON được lưu trong bộ nhớ cục bộ (local storage) của trình duyệt, chỉ trên thiết bị này. Nó vẫn không bao giờ rời khỏi trình duyệt của bạn, và bạn có thể xóa nó bất cứ lúc nào bằng nút <em>Xóa</em> hoặc tắt tùy chọn. <a href="@/about/#privacy">Cách Secure JSON bảo vệ dữ liệu của bạn</a>.</p>
+</details>
+<details>
+  <summary>Tôi có thể sửa tệp lớn đến đâu?</summary>
+  <p>Tệp vài megabyte vẫn chạy tốt, vì chỉ những phần bạn thay đổi mới được ghi lại. Giới hạn là bộ nhớ của trình duyệt.</p>
+</details>
+<details>
+  <summary>Đây là JSONPath hay jq?</summary>
+  <p>Đường dẫn gần giống JSONPath, nên <code>$.items[*].name</code> và <code>$..email</code> hoạt động đúng như bạn nghĩ. Lệnh đơn giản hơn jq: mỗi dòng một thay đổi, không cần lập trình. Với script và pipeline, xem <a href="@/guides/pretty-print-json/">Cách định dạng và rút gọn JSON</a> để biết cách dùng jq cơ bản.</p>
+</details>
+<details>
+  <summary>Nếu JSON của tôi bị lỗi thì sao?</summary>
+  <p>Trình sửa đánh dấu chỗ lỗi và giải thích cách sửa. Với các lỗi thường gặp, như dấu phẩy thừa ở cuối, dấu nháy đơn hay chú thích, nó có nút <em>Tự động sửa</em>. Lệnh sẽ dùng được ngay khi JSON hợp lệ.</p>
+</details>

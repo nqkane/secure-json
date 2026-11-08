@@ -85,4 +85,4 @@ with open("config.yaml") as f:
 with open("data.json") as f:
     print(yaml.safe_dump(json.load(f), sort_keys=False))  # JSON から YAML へ</code></pre>
 <p>コマンドラインでは、<a href="https://github.com/mikefarah/yq">yq</a> で同じことができます：<code>yq -o=json . config.yaml</code> と <code>yq -p=json -o=yaml . data.json</code>。</p>
-<p>JSON に変換したら、結果を <a href="@/">JSON 整形ツール</a> に貼り付けて確認しましょう。<code>"NO"</code> を期待していた場所に <code>false</code> のような値がないか注意してください。</p>
+<p>JSON に変換したら、結果を <a href="@/json-beautifier/">JSON 整形ツール</a> に貼り付けて確認しましょう。<code>"NO"</code> を期待していた場所に <code>false</code> のような値がないか注意してください。</p>

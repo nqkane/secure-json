@@ -6,7 +6,7 @@ h1: Cómo corregir los errores de JSON más comunes
 headline: Cómo corregir los errores de JSON más comunes
 -->
 <p>Los analizadores de JSON son estrictos y sus mensajes de error son escuetos. «Unexpected token» te dice <em>dónde</em> se detuvo el análisis, no <em>por qué</em>. Esta guía explica los mensajes que verás con más frecuencia en JavaScript y Python, qué suele causarlos y cómo corregirlos.</p>
-<p class="callout">La forma más rápida de encontrar el problema es pegar el JSON en el <a href="@/">formateador y validador de JSON</a>. Marca el punto exacto, explica el error con palabras sencillas y corrige los más comunes automáticamente con un clic.</p>
+<p class="callout">La forma más rápida de encontrar el problema es pegar el JSON en el <a href="@/json-beautifier/">formateador y validador de JSON</a>. Marca el punto exacto, explica el error con palabras sencillas y corrige los más comunes automáticamente con un clic.</p>
 
 <h2>Primero, lee la posición</h2>
 <p>La mayoría de los mensajes incluyen una posición. JavaScript en Chrome y Node.js dice <code>at position 42</code>, que cuenta caracteres desde el principio, empezando por 0. Firefox y Python dan una línea y una columna, por ejemplo <code>line 3 column 15</code>. El error está en ese punto o justo antes: cuando un analizador se queja de una <code>}</code>, el problema real suele ser la coma que tiene delante.</p>
@@ -94,4 +94,4 @@ with open("events.jsonl") as f:
     <tr><td>Unexpected UTF-8 BOM</td><td>Marca de orden de bytes invisible al principio</td></tr>
   </tbody>
 </table>
-<p>¿Sigues atascado? Pega el JSON en el <a href="@/">validador</a> para ver el punto exacto, o lee <a href="@/guides/pretty-print-json/">cómo formatear JSON</a> para que los problemas sean más fáciles de ver en tus propias herramientas.</p>
+<p>¿Sigues atascado? Pega el JSON en el <a href="@/json-beautifier/">validador</a> para ver el punto exacto, o lee <a href="@/guides/pretty-print-json/">cómo formatear JSON</a> para que los problemas sean más fáciles de ver en tus propias herramientas.</p>

@@ -85,4 +85,4 @@ with open("config.yaml") as f:
 with open("data.json") as f:
     print(yaml.safe_dump(json.load(f), sort_keys=False))  # JSON에서 YAML로</code></pre>
 <p>명령줄에서는 <a href="https://github.com/mikefarah/yq">yq</a>로 같은 일을 할 수 있습니다: <code>yq -o=json . config.yaml</code>와 <code>yq -p=json -o=yaml . data.json</code>.</p>
-<p>JSON으로 변환한 뒤에는 결과를 <a href="@/">JSON 포맷터</a>에 붙여넣어 확인하세요. <code>"NO"</code>를 기대했던 곳에 <code>false</code> 같은 값이 있지 않은지 주의하세요.</p>
+<p>JSON으로 변환한 뒤에는 결과를 <a href="@/json-beautifier/">JSON 포맷터</a>에 붙여넣어 확인하세요. <code>"NO"</code>를 기대했던 곳에 <code>false</code> 같은 값이 있지 않은지 주의하세요.</p>

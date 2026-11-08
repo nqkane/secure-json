@@ -14,7 +14,7 @@ appName: Secure JSON – Minificateur
   <li><strong>Pour stocker du JSON.</strong> Les colonnes de base de données, les entrées de cache et les lignes de journal prennent moins de place.</li>
   <li><strong>Pour intégrer du JSON.</strong> Une seule ligne est plus facile à placer dans une variable d’environnement, un argument de ligne de commande ou un attribut HTML.</li>
 </ul>
-<p>Gardez la version lisible pour tout ce que des humains modifient à la main, comme les fichiers de configuration d’un dépôt. Vous pouvez toujours <a href="@/">reformater</a> du JSON minifié.</p>
+<p>Gardez la version lisible pour tout ce que des humains modifient à la main, comme les fichiers de configuration d’un dépôt. Vous pouvez toujours <a href="@/json-beautifier/">reformater</a> du JSON minifié.</p>
 
 <h2>Minifier ou gzip ?</h2>
 <p>Si votre serveur web compresse déjà les réponses avec gzip ou Brotli, la minification fait gagner moins que prévu, car la compression gère déjà bien les espaces répétées. Les deux combinés donnent tout de même le plus petit résultat. Là où il n’y a pas de compression, comme pour des données stockées dans une base de données ou dans localStorage, la minification fait une plus grande différence.</p>
@@ -29,7 +29,7 @@ appName: Secure JSON – Minificateur
 </details>
 <details>
   <summary>Mes données sont-elles envoyées à un serveur ?</summary>
-  <p>Non. La minification se fait dans votre navigateur en JavaScript, et rien de ce que vous collez n’est envoyé, journalisé ni collecté. Votre JSON n’est conservé que dans cet onglet, sauf si vous activez <em>Conserver mon JSON après la fermeture de l’onglet</em>. <a href="@/about/#privacy">Comment Secure JSON protège vos données</a>.</p>
+  <p>Non. La minification se fait dans votre navigateur en JavaScript, et rien de ce que vous collez n’est envoyé, journalisé ni collecté. Votre JSON n’est conservé que dans cet onglet, sauf si vous activez <em>Conserver mon JSON après la fermeture de l’onglet</em>. Dans ce cas, il est enregistré dans le stockage local (local storage) de votre navigateur, uniquement sur cet appareil. Il ne quitte pas votre navigateur pour autant, et vous pouvez le supprimer à tout moment avec <em>Effacer</em> ou en désactivant l’option. <a href="@/about/#privacy">Comment Secure JSON protège vos données</a>.</p>
 </details>
 <details>
   <summary>Et si mon JSON contient une erreur ?</summary>
