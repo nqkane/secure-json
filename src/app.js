@@ -67,6 +67,19 @@
   // is it also saved to localStorage, on their own device. It is never sent anywhere.
   const DRAFT_KEYS = ['sj-input', 'sj-left', 'sj-right'];
   const keepDrafts = () => store.get('sj-remember') === '1';
+  // Browsers bring sessionStorage back when a closed tab is reopened or a session is restored, so
+  // "erased when the tab closes" needs help: unless keeping is on, a draft is only reused when this page
+  // was opened from a link on the site in the last few seconds, or reloaded.
+  try {
+    const nav = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type;
+    const carried = Date.now() - (+sessionStorage.getItem('sj-carry') || 0) < 10000;
+    sessionStorage.removeItem('sj-carry');
+    if (!keepDrafts() && !carried && nav !== 'reload') DRAFT_KEYS.forEach((k) => sessionStorage.removeItem(k));
+  } catch (e) { /* storage unavailable */ }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (a && a.origin === location.origin) try { sessionStorage.setItem('sj-carry', String(Date.now())); } catch (err) { /* storage unavailable */ }
+  }, true);
   const drafts = {
     get(k) {
       try { return (keepDrafts() ? localStorage.getItem(k) : null) || sessionStorage.getItem(k); } catch (e) { return null; }
