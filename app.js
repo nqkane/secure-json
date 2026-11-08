@@ -1,4 +1,4 @@
-/* JSON Workbench — all processing happens locally in the browser.
+/* Secure JSON — all processing happens locally in the browser.
  * Each tool page sets <body data-tool="beautify|minify|compare">; this script wires up that tool. */
 (() => {
   'use strict';
@@ -8,6 +8,29 @@
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable or full */ } },
+  };
+  // The JSON people paste ("drafts") is kept in sessionStorage: this tab only, erased when it closes,
+  // so switching between tools keeps it. Only when the visitor ticks "Keep my JSON after closing the tab"
+  // is it also saved to localStorage, on their own device. It is never sent anywhere.
+  const DRAFT_KEYS = ['sj-input', 'sj-left', 'sj-right'];
+  const keepDrafts = () => store.get('sj-remember') === '1';
+  const drafts = {
+    get(k) {
+      try { return (keepDrafts() ? localStorage.getItem(k) : null) || sessionStorage.getItem(k); } catch (e) { return null; }
+    },
+    set(k, v) {
+      try { sessionStorage.setItem(k, v); if (keepDrafts()) localStorage.setItem(k, v); } catch (e) { /* storage unavailable or full */ }
+    },
+    setKeep(on) {
+      store.set('sj-remember', on ? '1' : '');
+      try {
+        DRAFT_KEYS.forEach((k) => {
+          if (!on) { localStorage.removeItem(k); return; }
+          const v = sessionStorage.getItem(k);
+          if (v !== null) localStorage.setItem(k, v);
+        });
+      } catch (e) { /* storage unavailable */ }
+    },
   };
   const esc = (s) => s.replace(/[&<>"]/g, (c) => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;'));
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -731,7 +754,7 @@
       lastError = null; placeErrLine();
       hideIssue();
       if (fixNote && fixNote.after !== text) fixNote = null; // edited since the fix: Undo no longer applies
-      store.set('jw-input', text.length < 1e6 ? text : '');
+      drafts.set('sj-input', text.length < 1e6 ? text : '');
 
       if (!text.trim()) {
         clearOutput();
@@ -810,8 +833,8 @@
     input.addEventListener('scroll', () => { inGutter.scrollTop = input.scrollTop; placeErrLine(); });
     output.addEventListener('scroll', () => { outGutter.scrollTop = output.scrollTop; });
     enableTabKey(input, unit);
-    if (indentSel) indentSel.addEventListener('change', () => { store.set('jw-indent', indentSel.value); runFormat(); });
-    if (sortKeys) sortKeys.addEventListener('change', () => { store.set('jw-sort', sortKeys.checked ? '1' : ''); runFormat(); });
+    if (indentSel) indentSel.addEventListener('change', () => { store.set('sj-indent', indentSel.value); runFormat(); });
+    if (sortKeys) sortKeys.addEventListener('change', () => { store.set('sj-sort', sortKeys.checked ? '1' : ''); runFormat(); });
 
     copyBtn.addEventListener('click', async () => { toast((await copyText(lastOutput)) ? 'Copied' : 'Copy failed. Select the text and copy it manually'); });
     downloadBtn.addEventListener('click', () => {
@@ -830,10 +853,10 @@
     attachDrop(input, runFormat);
 
     // Beautify and Minify share the saved input, so switching tools keeps your JSON.
-    const savedIndent = store.get('jw-indent');
+    const savedIndent = store.get('sj-indent');
     if (indentSel && savedIndent) indentSel.value = savedIndent;
-    if (sortKeys) sortKeys.checked = store.get('jw-sort') === '1';
-    input.value = store.get('jw-input') || '';
+    if (sortKeys) sortKeys.checked = store.get('sj-sort') === '1';
+    input.value = drafts.get('sj-input') || '';
     runFormat();
   }
 
@@ -960,8 +983,8 @@
 
     function runCompare() {
       const lt = left.value, rt = right.value;
-      store.set('jw-left', lt.length < 5e5 ? lt : '');
-      store.set('jw-right', rt.length < 5e5 ? rt : '');
+      drafts.set('sj-left', lt.length < 5e5 ? lt : '');
+      drafts.set('sj-right', rt.length < 5e5 ? rt : '');
       $('leftMeta').textContent = lt ? fmtBytes(byteLength(lt)) : '';
       $('rightMeta').textContent = rt ? fmtBytes(byteLength(rt)) : '';
       const sum = $('diffSummary'), diffEl = $('diff'), list = $('changeList');
@@ -1041,8 +1064,8 @@
       runCompare();
     });
 
-    left.value = store.get('jw-left') || '';
-    right.value = store.get('jw-right') || '';
+    left.value = drafts.get('sj-left') || '';
+    right.value = drafts.get('sj-right') || '';
     runCompare();
   }
 
@@ -1063,7 +1086,15 @@
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = dark ? 'light' : 'dark';
-    store.set('jw-theme', root.dataset.theme);
+    store.set('sj-theme', root.dataset.theme);
+  });
+
+  document.querySelectorAll('input.remember').forEach((cb) => {
+    cb.checked = keepDrafts();
+    cb.addEventListener('change', () => {
+      drafts.setKeep(cb.checked);
+      toast(cb.checked ? 'Your JSON will be kept on this device' : 'Your JSON will be erased when you close this tab');
+    });
   });
 
   const tool = document.body.dataset.tool;
@@ -1071,5 +1102,5 @@
   else if (tool === 'compare') initCompare();
 
   // Expose the pure functions for testing.
-  window.JSONWorkbench = { validate, minify, beautify, sortDeep, parseJSON, repair, classify, fixSummary };
+  window.SecureJSON = { validate, minify, beautify, sortDeep, parseJSON, repair, classify, fixSummary };
 })();
