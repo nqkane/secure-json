@@ -4,6 +4,7 @@ export default {
     skip: 'Aller à l’outil',
     homeAria: 'Accueil Secure JSON',
     siteAria: 'Site',
+    home: 'Accueil',
     guides: 'Guides',
     about: 'À propos',
     themeAria: 'Changer le thème de couleur',

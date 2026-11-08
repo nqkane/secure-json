@@ -4,6 +4,7 @@ export default {
     skip: 'Перейти к инструменту',
     homeAria: 'Secure JSON: главная',
     siteAria: 'Сайт',
+    home: 'Главная',
     guides: 'Руководства',
     about: 'О сайте',
     themeAria: 'Переключить цветовую тему',

@@ -4,6 +4,7 @@ export default {
     skip: '도구로 건너뛰기',
     homeAria: 'Secure JSON 홈',
     siteAria: '사이트',
+    home: '홈',
     guides: '가이드',
     about: '소개',
     themeAria: '색상 테마 전환',

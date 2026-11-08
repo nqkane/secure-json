@@ -4,6 +4,7 @@ export default {
     skip: 'Chuyển đến công cụ',
     homeAria: 'Trang chủ Secure JSON',
     siteAria: 'Trang web',
+    home: 'Trang chủ',
     guides: 'Hướng dẫn',
     about: 'Giới thiệu',
     themeAria: 'Đổi giao diện màu',
