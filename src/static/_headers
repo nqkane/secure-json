@@ -1,7 +1,7 @@
 # HTTP response headers for Cloudflare Pages and Netlify (GitHub Pages ignores this file).
 # - frame-ancestors / X-Frame-Options: no other site may embed these pages in an iframe
 #   (stops "wrapper" clones that show the real site inside their own page, and clickjacking).
-# - The rest are standard hardening headers. Nothing here blocks Google AdSense.
+# - The rest are standard hardening headers.
 /*
   Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
   X-Frame-Options: DENY

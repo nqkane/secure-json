@@ -23,11 +23,11 @@ const FORBIDDEN = [
   [/\bimportScripts\b/, 'importScripts'], [/\bimport\s*\(/, 'dynamic import()'], [/\bnew\s+(Image|Worker|SharedWorker)\s*\(/, 'new Image/Worker'],
   [/\.(src|action|ping)\s*=/, 'setting .src/.action/.ping'], [/\bserviceWorker\b/, 'service worker'],
 ];
-// Third-party scripts a page may load. Only Google AdSense (commented out until approval).
-const ALLOWED_SCRIPT_HOSTS = ['pagead2.googlesyndication.com'];
+// Third-party scripts a page may load. None for now (the site is ad-free).
+const ALLOWED_SCRIPT_HOSTS = [];
 const checkJs = (code, where) => FORBIDDEN.forEach(([re, name]) => { if (re.test(code)) problems.push(`${where}: uses ${name}`); });
 function checkHtml(page, where) {
-  // Comments are ignored, so the commented-out AdSense snippet doesn't count until it is enabled.
+  // Comments are ignored (commented-out code doesn't run).
   // Code examples in <pre> blocks are text, not code that runs.
   const html = page.replace(/<!--[\s\S]*?-->/g, '').replace(/<pre[\s\S]*?<\/pre>/g, '');
   if (/<form\b/i.test(html)) problems.push(`${where}: has a <form>`);
