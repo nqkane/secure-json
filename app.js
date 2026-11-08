@@ -1134,6 +1134,16 @@
     });
   });
 
+  // Info tooltips: hover and keyboard focus are handled in CSS; a click or tap toggles it (for touch screens),
+  // and a click elsewhere or Esc closes it.
+  document.querySelectorAll('.info-tip').forEach((btn) => {
+    const box = btn.parentElement;
+    const set = (open) => { box.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); set(!box.classList.contains('open')); });
+    btn.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); btn.blur(); } });
+    document.addEventListener('click', (e) => { if (!box.contains(e.target)) set(false); });
+  });
+
   const tool = document.body.dataset.tool;
   if (tool === 'beautify' || tool === 'minify') initFormat(tool);
   else if (tool === 'compare') initCompare();
