@@ -14,7 +14,7 @@ appName: Secure JSON – Minificatore
   <li><strong>Quando memorizzi JSON.</strong> Colonne di database, voci di cache e righe di log occupano meno spazio.</li>
   <li><strong>Quando incorpori JSON.</strong> Una sola riga è più facile da inserire in una variabile d’ambiente, in un argomento da riga di comando o in un attributo HTML.</li>
 </ul>
-<p>Mantieni la versione leggibile per tutto ciò che le persone modificano a mano, come i file di configurazione in un repository. Puoi sempre <a href="@/">formattare</a> di nuovo un JSON minificato.</p>
+<p>Mantieni la versione leggibile per tutto ciò che le persone modificano a mano, come i file di configurazione in un repository. Puoi sempre <a href="@/json-beautifier/">formattare</a> di nuovo un JSON minificato.</p>
 
 <h2>Minificare o usare gzip?</h2>
 <p>Se il tuo server web comprime già le risposte con gzip o Brotli, la minificazione fa risparmiare meno di quanto potresti aspettarti, perché la compressione gestisce già bene gli spazi ripetuti. Usarle entrambe dà comunque il risultato più piccolo. Dove non c’è compressione, come per i dati salvati in un database o in localStorage, la minificazione fa una differenza maggiore.</p>
@@ -29,7 +29,7 @@ appName: Secure JSON – Minificatore
 </details>
 <details>
   <summary>I miei dati vengono inviati a un server?</summary>
-  <p>No. La minificazione avviene nel tuo browser con JavaScript, e nulla di ciò che incolli viene caricato, registrato o raccolto. Il tuo JSON resta solo in questa scheda, a meno che tu non attivi <em>Conserva il mio JSON dopo la chiusura della scheda</em>. <a href="@/about/#privacy">Come Secure JSON protegge i tuoi dati</a>.</p>
+  <p>No. La minificazione avviene nel tuo browser con JavaScript, e nulla di ciò che incolli viene caricato, registrato o raccolto. Il tuo JSON resta solo in questa scheda, a meno che tu non attivi <em>Conserva il mio JSON dopo la chiusura della scheda</em>. In quel caso viene salvato nel local storage del browser, solo su questo dispositivo. Non lascia comunque mai il tuo browser, e puoi eliminarlo in qualsiasi momento con <em>Cancella</em> o disattivando l’opzione. <a href="@/about/#privacy">Come Secure JSON protegge i tuoi dati</a>.</p>
 </details>
 <details>
   <summary>E se il mio JSON contiene un errore?</summary>

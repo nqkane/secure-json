@@ -85,4 +85,4 @@ with open("config.yaml") as f:
 with open("data.json") as f:
     print(yaml.safe_dump(json.load(f), sort_keys=False))  # JSON sang YAML</code></pre>
 <p>Trên dòng lệnh, <a href="https://github.com/mikefarah/yq">yq</a> làm điều tương tự: <code>yq -o=json . config.yaml</code> và <code>yq -p=json -o=yaml . data.json</code>.</p>
-<p>Sau khi chuyển sang JSON, hãy dán kết quả vào <a href="@/">công cụ định dạng JSON</a> để kiểm tra, và chú ý những giá trị như <code>false</code> ở chỗ bạn mong đợi <code>"NO"</code>.</p>
+<p>Sau khi chuyển sang JSON, hãy dán kết quả vào <a href="@/json-beautifier/">công cụ định dạng JSON</a> để kiểm tra, và chú ý những giá trị như <code>false</code> ở chỗ bạn mong đợi <code>"NO"</code>.</p>

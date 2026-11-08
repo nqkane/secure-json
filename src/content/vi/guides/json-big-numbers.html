@@ -22,7 +22,7 @@ JSON.parse('9007199254740993')   // 9007199254740992  (lệch 1)</code></pre>
 <ul>
   <li><strong>ID 64 bit.</strong> Cơ sở dữ liệu dùng số nguyên 64 bit (<code>BIGINT</code>) cho ID, và các cơ chế như ID "snowflake" của Twitter và Discord tạo ra những số vượt xa 2<sup>53</sup>. Đó là lý do API của Twitter thêm trường <code>id_str</code> bên cạnh <code>id</code>, và vì sao Discord gửi ID dưới dạng chuỗi.</li>
   <li><strong>Gửi đi rồi gửi lại.</strong> Backend Java, Go hoặc Python gửi một số chính xác, frontend JavaScript làm tròn nó, rồi gửi lại giá trị sai.</li>
-  <li><strong>Công cụ.</strong> Bất kỳ công cụ nào phân tích JSON bằng JavaScript đều có thể làm thay đổi số khi lưu lại. Hãy kiểm tra xem công cụ định dạng của bạn có sao chép số dưới dạng văn bản không. <a href="@/">Công cụ định dạng</a> và <a href="@/json-minifier/">công cụ rút gọn</a> của trang này làm vậy; còn tính năng sắp xếp khóa và công cụ so sánh thì không.</li>
+  <li><strong>Công cụ.</strong> Bất kỳ công cụ nào phân tích JSON bằng JavaScript đều có thể làm thay đổi số khi lưu lại. Hãy kiểm tra xem công cụ định dạng của bạn có sao chép số dưới dạng văn bản không. <a href="@/json-beautifier/">Công cụ định dạng</a> và <a href="@/json-minifier/">công cụ rút gọn</a> của trang này làm vậy; còn tính năng sắp xếp khóa và công cụ so sánh thì không.</li>
 </ul>
 
 <h2>Cách sửa 1: gửi số lớn dưới dạng chuỗi</h2>

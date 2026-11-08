@@ -6,7 +6,7 @@ h1: Corriger les erreurs JSON courantes
 headline: Corriger les erreurs JSON courantes
 -->
 <p>Les analyseurs JSON sont stricts et leurs messages d’erreur sont laconiques. « Unexpected token » vous dit <em>où</em> l’analyse s’est arrêtée, pas <em>pourquoi</em>. Ce guide explique les messages que vous verrez le plus souvent en JavaScript et en Python, ce qui les provoque généralement et comment les corriger.</p>
-<p class="callout">Le moyen le plus rapide de trouver le problème est de coller le JSON dans le <a href="@/">formateur et validateur JSON</a>. Il signale l’endroit exact, explique l’erreur en termes simples et corrige les plus courantes automatiquement en un clic.</p>
+<p class="callout">Le moyen le plus rapide de trouver le problème est de coller le JSON dans le <a href="@/json-beautifier/">formateur et validateur JSON</a>. Il signale l’endroit exact, explique l’erreur en termes simples et corrige les plus courantes automatiquement en un clic.</p>
 
 <h2>Lisez d’abord la position</h2>
 <p>La plupart des messages indiquent une position. JavaScript dans Chrome et Node.js affiche <code>at position 42</code>, qui compte les caractères depuis le début, à partir de 0. Firefox et Python donnent une ligne et une colonne, par exemple <code>line 3 column 15</code>. L’erreur se trouve à cet endroit ou juste avant : quand un analyseur se plaint d’une <code>}</code>, le vrai problème est souvent la virgule qui la précède.</p>
@@ -94,4 +94,4 @@ with open("events.jsonl") as f:
     <tr><td>Unexpected UTF-8 BOM</td><td>Marque d’ordre des octets invisible au début</td></tr>
   </tbody>
 </table>
-<p>Toujours bloqué ? Collez le JSON dans le <a href="@/">validateur</a> pour voir l’endroit exact, ou lisez <a href="@/guides/pretty-print-json/">comment formater du JSON</a> pour repérer plus facilement les problèmes dans vos propres outils.</p>
+<p>Toujours bloqué ? Collez le JSON dans le <a href="@/json-beautifier/">validateur</a> pour voir l’endroit exact, ou lisez <a href="@/guides/pretty-print-json/">comment formater du JSON</a> pour repérer plus facilement les problèmes dans vos propres outils.</p>

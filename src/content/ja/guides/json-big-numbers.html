@@ -22,7 +22,7 @@ JSON.parse('9007199254740993')   // 9007199254740992  （1 ずれる）</code></
 <ul>
   <li><strong>64 ビットの ID。</strong>データベースは ID に 64 ビット整数（<code>BIGINT</code>）を使い、Twitter や Discord の「snowflake」ID のような方式は 2<sup>53</sup> をはるかに超える数値を生成します。Twitter の API が <code>id</code> と並んで <code>id_str</code> フィールドを追加したのも、Discord が ID を文字列で送るのもこのためです。</li>
   <li><strong>往復するデータ。</strong>Java、Go、Python のバックエンドが正確な数値を送り、JavaScript のフロントエンドがそれを丸めて、間違った値を送り返します。</li>
-  <li><strong>ツール。</strong>JavaScript で JSON を解析するツールは、保存し直すときに数値を変えてしまうことがあります。整形ツールが数値をテキストのままコピーするか確認しましょう。このサイトの <a href="@/">整形ツール</a> と <a href="@/json-minifier/">圧縮ツール</a> はそうしていますが、キーの並べ替えと比較ツールは違います。</li>
+  <li><strong>ツール。</strong>JavaScript で JSON を解析するツールは、保存し直すときに数値を変えてしまうことがあります。整形ツールが数値をテキストのままコピーするか確認しましょう。このサイトの <a href="@/json-beautifier/">整形ツール</a> と <a href="@/json-minifier/">圧縮ツール</a> はそうしていますが、キーの並べ替えと比較ツールは違います。</li>
 </ul>
 
 <h2>解決策 1：大きな数値は文字列で送る</h2>

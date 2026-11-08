@@ -1,0 +1,67 @@
+<!--
+title: Éditeur Secure JSON : trouver, modifier et ajouter des champs dans un gros JSON
+description: Modifiez du JSON avec des commandes d’une ligne : changez une valeur dans chaque élément, ajoutez ou renommez des champs, supprimez des clés et trouvez des valeurs par chemin. Tout se passe dans votre navigateur, vos données ne sont jamais envoyées.
+h1: L’éditeur JSON sécurisé. Modifiez, ajoutez, renommez ou supprimez des champs dans tout un document en une ligne, sans rien envoyer nulle part.
+appName: Éditeur Secure JSON
+-->
+<h2>Comment utiliser l’éditeur JSON</h2>
+<p>Collez votre JSON dans la zone, ouvrez un fichier ou déposez-le dessus. Tapez ensuite une commande dans le champ <em>Commande</em>. Pendant la saisie, l’éditeur indique combien de valeurs la commande va modifier et où elles se trouvent. Appuyez sur Entrée ou sur <em>Appliquer</em> pour effectuer la modification. <em>Annuler</em> dans la barre d’état, ou Ctrl+Z dans la zone, revient en arrière.</p>
+<p>Une commande composée uniquement d’un chemin, comme <code>items[*].name</code>, trouve des valeurs sans rien modifier. Cliquez sur un résultat pour y aller, ou appuyez sur Entrée pour passer d’une correspondance à la suivante. C’est le moyen le plus rapide de se déplacer dans un gros fichier.</p>
+
+<h2>Commandes</h2>
+<table>
+  <thead><tr><th>Commande</th><th>Ce qu’elle fait</th></tr></thead>
+  <tbody>
+    <tr><td><code>items[*].name = "Black"</code></td><td>Définit <code>name</code> dans chaque élément de la liste <code>items</code>. Les éléments sans <code>name</code> en reçoivent un.</td></tr>
+    <tr><td><code>items[0].qty = 5</code></td><td>Ne modifie que le premier élément. <code>[-1]</code> est le dernier.</td></tr>
+    <tr><td><code>shipping.gift = true</code></td><td>Ajoute un nouveau champ, ou le modifie s’il existe déjà.</td></tr>
+    <tr><td><code>items[] = {"sku": "CB-001"}</code></td><td>Ajoute un élément à la fin d’une liste.</td></tr>
+    <tr><td><code>delete items[*].price</code></td><td>Supprime le champ de chaque élément.</td></tr>
+    <tr><td><code>rename items[*].qty to quantity</code></td><td>Renomme le champ en gardant sa valeur et sa position.</td></tr>
+    <tr><td><code>items[*].sku</code></td><td>Trouve des valeurs sans les modifier.</td></tr>
+  </tbody>
+</table>
+
+<h2>Écrire des chemins</h2>
+<ul>
+  <li><strong><code>.name</code></strong> entre dans un champ. Mettez les noms contenant des espaces ou des points entre crochets : <code>["first name"]</code>.</li>
+  <li><strong><code>[2]</code></strong> choisit un élément d’une liste, en comptant à partir de 0.</li>
+  <li><strong><code>[*]</code></strong> ou <code>.*</code> choisit chaque élément d’une liste, ou chaque champ d’un objet.</li>
+  <li><strong><code>..email</code></strong> cherche dans tout le document, à n’importe quel niveau.</li>
+  <li><strong><code>[?qty &gt; 1]</code></strong> ne garde que les éléments pour lesquels une condition est vraie.</li>
+</ul>
+<p>Un chemin peut commencer par <code>$</code>, comme en JSONPath (<code>$.items[*].name</code>), mais ce n’est pas obligatoire.</p>
+
+<h2>Conditions</h2>
+<p>Une condition choisit des éléments selon leur contenu. Elle s’écrit <code>[?champ opérateur valeur]</code> et teste chaque élément d’une liste :</p>
+<pre><code>items[?sku == "MS-220"].qty = 3
+items[?price &gt;= 50].discount = 10
+items[?name ~ "mouse"].color = "Black"
+delete items[?qty == 0]
+users[?address.country == "PT"].region = "EU"
+orders[?coupon]</code></pre>
+<p>Les opérateurs sont <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code> et <code>~</code>, qui signifie « contient », sans tenir compte des majuscules et minuscules. Un champ seul, comme <code>[?coupon]</code>, correspond aux éléments qui ont ce champ. Pour une liste de valeurs simples, utilisez <code>@</code> pour la valeur elle-même : <code>tags[?@ == "vip"]</code>. Le texte est comparé dans l’ordre alphabétique, donc les dates écrites comme <code>"2026-03-14"</code> se comparent correctement.</p>
+
+<h2>Valeurs</h2>
+<p>Après <code>=</code>, écrivez n’importe quelle valeur JSON : <code>"text"</code>, <code>42</code>, <code>true</code>, <code>null</code>, un objet ou une liste. L’éditeur est tolérant : <code>{size: 'M'}</code> est lu comme <code>{"size": "M"}</code>, et un mot qui n’est pas du JSON, comme <code>= Black</code>, est enregistré comme le texte <code>"Black"</code>. L’aperçu montre toujours la valeur exacte qui sera écrite.</p>
+
+<h2>Votre mise en forme reste intacte</h2>
+<p>Seules les parties que vous modifiez sont réécrites. Tout le reste, y compris l’indentation, l’ordre des clés et les nombres, est recopié caractère par caractère. Les longs identifiants ne sont jamais arrondis, ce qui peut arriver quand on modifie du JSON avec <code>JSON.parse()</code> en JavaScript. Si la mise en forme est déjà désordonnée, le bouton <em>Formater</em> remet tout le document en ordre.</p>
+
+<h2>Questions</h2>
+<details>
+  <summary>Mes données sont-elles envoyées à un serveur ?</summary>
+  <p>Non. L’éditeur fonctionne dans votre navigateur en JavaScript, et rien de ce que vous collez n’est envoyé, journalisé ni collecté. Votre JSON n’est conservé que dans cet onglet, sauf si vous activez <em>Conserver mon JSON après la fermeture de l’onglet</em>. Dans ce cas, il est enregistré dans le stockage local (local storage) de votre navigateur, uniquement sur cet appareil. Il ne quitte pas votre navigateur pour autant, et vous pouvez le supprimer à tout moment avec <em>Effacer</em> ou en désactivant l’option. <a href="@/about/#privacy">Comment Secure JSON protège vos données</a>.</p>
+</details>
+<details>
+  <summary>Quelle taille de fichier puis-je modifier ?</summary>
+  <p>Les fichiers de plusieurs mégaoctets fonctionnent bien, car seules les parties modifiées sont réécrites. La limite est la mémoire de votre navigateur.</p>
+</details>
+<details>
+  <summary>Est-ce du JSONPath ou du jq ?</summary>
+  <p>Les chemins sont proches de JSONPath : <code>$.items[*].name</code> et <code>$..email</code> fonctionnent comme prévu. Les commandes sont plus simples que jq : une modification par ligne, sans programmation. Pour les scripts et les pipelines, voyez les bases de jq dans <a href="@/guides/pretty-print-json/">Formater et minifier du JSON</a>.</p>
+</details>
+<details>
+  <summary>Et si mon JSON contient une erreur ?</summary>
+  <p>L’éditeur signale le problème et explique comment le corriger. Pour les erreurs courantes, comme les virgules finales, les guillemets simples ou les commentaires, il propose un bouton <em>Corriger automatiquement</em>. Les commandes fonctionnent dès que le JSON est valide.</p>
+</details>

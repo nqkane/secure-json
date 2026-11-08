@@ -6,7 +6,7 @@ h1: 흔한 JSON 오류 해결 방법
 headline: 흔한 JSON 오류 해결 방법
 -->
 <p>JSON 파서는 엄격하고, 오류 메시지는 짧고 불친절합니다. "Unexpected token"은 파싱이 <em>어디서</em> 멈췄는지는 알려 주지만 <em>왜</em> 멈췄는지는 알려 주지 않습니다. 이 가이드에서는 JavaScript와 Python에서 가장 자주 보게 되는 메시지와 그 주된 원인, 해결 방법을 설명합니다.</p>
-<p class="callout">문제를 찾는 가장 빠른 방법은 JSON을 <a href="@/">JSON 포맷터 및 검사기</a>에 붙여넣는 것입니다. 정확한 위치를 표시하고, 오류를 쉬운 말로 설명하며, 흔한 오류는 클릭 한 번으로 자동 수정합니다.</p>
+<p class="callout">문제를 찾는 가장 빠른 방법은 JSON을 <a href="@/json-beautifier/">JSON 포맷터 및 검사기</a>에 붙여넣는 것입니다. 정확한 위치를 표시하고, 오류를 쉬운 말로 설명하며, 흔한 오류는 클릭 한 번으로 자동 수정합니다.</p>
 
 <h2>먼저 위치를 읽으세요</h2>
 <p>대부분의 메시지에는 위치가 들어 있습니다. Chrome과 Node.js의 JavaScript는 <code>at position 42</code>라고 표시하는데, 이는 맨 앞에서부터 0부터 센 문자 수입니다. Firefox와 Python은 <code>line 3 column 15</code>처럼 줄과 열을 알려 줍니다. 오류는 그 위치나 바로 앞에 있습니다. 파서가 <code>}</code>에 대해 불평한다면, 실제 문제는 그 앞의 쉼표인 경우가 많습니다.</p>
@@ -94,4 +94,4 @@ with open("events.jsonl") as f:
     <tr><td>Unexpected UTF-8 BOM</td><td>맨 앞의 보이지 않는 바이트 순서 표시</td></tr>
   </tbody>
 </table>
-<p>아직 해결되지 않았나요? JSON을 <a href="@/">검사기</a>에 붙여넣어 정확한 위치를 확인하거나, <a href="@/guides/pretty-print-json/">JSON을 보기 좋게 출력하는 방법</a>을 읽고 평소 쓰는 도구에서 문제를 더 쉽게 찾아보세요.</p>
+<p>아직 해결되지 않았나요? JSON을 <a href="@/json-beautifier/">검사기</a>에 붙여넣어 정확한 위치를 확인하거나, <a href="@/guides/pretty-print-json/">JSON을 보기 좋게 출력하는 방법</a>을 읽고 평소 쓰는 도구에서 문제를 더 쉽게 찾아보세요.</p>

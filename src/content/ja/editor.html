@@ -1,0 +1,67 @@
+<!--
+title: Secure JSON エディター：大きな JSON のフィールドを検索・変更・追加
+description: 1 行のコマンドで JSON を編集。すべての項目の値を変更し、フィールドを追加・名前変更・削除し、パスで値を検索できます。ブラウザー内で動作するため、データがアップロードされることはありません。
+h1: 安全な JSON エディター。ドキュメント全体のフィールドを 1 行で変更・追加・名前変更・削除。データはどこにも送信されません。
+appName: Secure JSON エディター
+-->
+<h2>JSON エディターの使い方</h2>
+<p>JSON をボックスに貼り付けるか、ファイルを開くかドロップします。次に<em>コマンド</em>欄にコマンドを入力します。入力中に、そのコマンドで変更される値の数と場所が表示されます。Enter を押すか<em>適用</em>をクリックすると変更されます。ステータスバーの<em>元に戻す</em>、またはボックス内での Ctrl+Z で取り消せます。</p>
+<p><code>items[*].name</code> のようにパスだけのコマンドは、何も変更せずに値を検索します。結果をクリックするとその場所へ移動し、Enter を押すと次の一致へ順に移動します。大きなファイルの中を移動するいちばん速い方法です。</p>
+
+<h2>コマンド</h2>
+<table>
+  <thead><tr><th>コマンド</th><th>動作</th></tr></thead>
+  <tbody>
+    <tr><td><code>items[*].name = "Black"</code></td><td><code>items</code> リストのすべての項目の <code>name</code> を設定します。<code>name</code> がない項目には追加されます。</td></tr>
+    <tr><td><code>items[0].qty = 5</code></td><td>最初の項目だけを変更します。<code>[-1]</code> は最後の項目です。</td></tr>
+    <tr><td><code>shipping.gift = true</code></td><td>新しいフィールドを追加します。すでにある場合は変更します。</td></tr>
+    <tr><td><code>items[] = {"sku": "CB-001"}</code></td><td>リストの末尾に項目を追加します。</td></tr>
+    <tr><td><code>delete items[*].price</code></td><td>すべての項目からフィールドを削除します。</td></tr>
+    <tr><td><code>rename items[*].qty to quantity</code></td><td>値と位置を保ったまま、フィールド名を変更します。</td></tr>
+    <tr><td><code>items[*].sku</code></td><td>変更せずに値を検索します。</td></tr>
+  </tbody>
+</table>
+
+<h2>パスの書き方</h2>
+<ul>
+  <li><strong><code>.name</code></strong> はフィールドの中に入ります。空白やドットを含む名前は角かっこで囲みます：<code>["first name"]</code>。</li>
+  <li><strong><code>[2]</code></strong> はリストの項目を 1 つ選びます。0 から数えます。</li>
+  <li><strong><code>[*]</code></strong> または <code>.*</code> はリストのすべての項目、またはオブジェクトのすべてのフィールドを選びます。</li>
+  <li><strong><code>..email</code></strong> はドキュメント全体を、どの階層でも検索します。</li>
+  <li><strong><code>[?qty &gt; 1]</code></strong> は条件に合う項目だけを残します。</li>
+</ul>
+<p>パスは JSONPath のように <code>$</code> で始めることもできます（<code>$.items[*].name</code>）が、必須ではありません。</p>
+
+<h2>条件</h2>
+<p>条件は、中身によって項目を選びます。<code>[?フィールド 演算子 値]</code> と書き、リストの各項目を調べます：</p>
+<pre><code>items[?sku == "MS-220"].qty = 3
+items[?price &gt;= 50].discount = 10
+items[?name ~ "mouse"].color = "Black"
+delete items[?qty == 0]
+users[?address.country == "PT"].region = "EU"
+orders[?coupon]</code></pre>
+<p>演算子は <code>==</code>、<code>!=</code>、<code>&gt;</code>、<code>&gt;=</code>、<code>&lt;</code>、<code>&lt;=</code>、<code>~</code> です。<code>~</code> は大文字と小文字を区別せずに「含む」を意味します。<code>[?coupon]</code> のようにフィールド名だけを書くと、そのフィールドを持つ項目に一致します。単純な値のリストでは、値そのものを <code>@</code> で表します：<code>tags[?@ == "vip"]</code>。テキストは辞書順で比較されるため、<code>"2026-03-14"</code> のように書いた日付は正しく比較できます。</p>
+
+<h2>値</h2>
+<p><code>=</code> の後には、任意の JSON 値を書きます：<code>"text"</code>、<code>42</code>、<code>true</code>、<code>null</code>、オブジェクト、リスト。エディターは寛容です。<code>{size: 'M'}</code> は <code>{"size": "M"}</code> として読み取られ、<code>= Black</code> のように JSON ではない単語はテキスト <code>"Black"</code> として設定されます。プレビューには、書き込まれる正確な値が常に表示されます。</p>
+
+<h2>書式はそのまま保たれます</h2>
+<p>書き直されるのは変更した部分だけです。インデント、キーの順序、数値など、それ以外はすべて 1 文字ずつそのままコピーされます。長い ID が丸められることもありません。JavaScript の <code>JSON.parse()</code> で JSON を編集すると、これが起こることがあります。もともとの書式が乱れている場合は、<em>整形</em>ボタンでドキュメント全体を整えられます。</p>
+
+<h2>よくある質問</h2>
+<details>
+  <summary>データはサーバーに送信されますか？</summary>
+  <p>いいえ。エディターはブラウザー内の JavaScript で動作し、貼り付けた内容がアップロード・記録・収集されることはありません。<em>タブを閉じても JSON を残す</em> をオンにしない限り、JSON はこのタブの中にだけ保持されます。オンにすると、JSON はブラウザーのローカルストレージ（local storage）に、この端末上だけで保存されます。その場合もブラウザーの外に出ることはなく、<em>クリア</em> を押すかこのオプションをオフにすれば、いつでも削除できます。<a href="@/about/#privacy">Secure JSON がデータを守る仕組み</a>。</p>
+</details>
+<details>
+  <summary>どのくらい大きなファイルを編集できますか？</summary>
+  <p>変更した部分だけが書き直されるので、数 MB のファイルでも快適に動作します。上限はブラウザーのメモリーです。</p>
+</details>
+<details>
+  <summary>これは JSONPath ですか、それとも jq ですか？</summary>
+  <p>パスは JSONPath に近いので、<code>$.items[*].name</code> や <code>$..email</code> は期待どおりに動きます。コマンドは jq より簡単で、1 行に 1 つの変更、プログラミングは不要です。スクリプトやパイプラインで使う場合は、<a href="@/guides/pretty-print-json/">JSON を整形・圧縮する方法</a>で jq の基本を紹介しています。</p>
+</details>
+<details>
+  <summary>JSON にエラーがある場合は？</summary>
+  <p>エディターが問題箇所に印を付け、直し方を説明します。末尾のカンマ、シングルクォート、コメントなどのよくある間違いには、<em>自動で修正</em>ボタンが表示されます。JSON が正しくなれば、すぐにコマンドを使えます。</p>
+</details>

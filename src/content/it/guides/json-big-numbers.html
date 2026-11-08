@@ -22,7 +22,7 @@ JSON.parse('9007199254740993')   // 9007199254740992  (sbagliato di uno)</code><
 <ul>
   <li><strong>ID a 64 bit.</strong> I database usano interi a 64 bit (<code>BIGINT</code>) per gli ID, e schemi come gli ID «snowflake» di Twitter e Discord producono numeri ben oltre 2<sup>53</sup>. Per questo l’API di Twitter ha aggiunto un campo <code>id_str</code> accanto a <code>id</code>, e per questo Discord invia gli ID come stringhe.</li>
   <li><strong>Andata e ritorno.</strong> Un backend in Java, Go o Python invia un numero esatto, un frontend JavaScript lo arrotonda e poi rimanda indietro il valore sbagliato.</li>
-  <li><strong>Strumenti.</strong> Qualsiasi strumento che analizza JSON con JavaScript può modificare i numeri quando li salva di nuovo. Verifica che il tuo formattatore copi i numeri come testo. Il <a href="@/">formattatore</a> e il <a href="@/json-minifier/">minificatore</a> di questo sito lo fanno; l’ordinamento delle chiavi e il confronto no.</li>
+  <li><strong>Strumenti.</strong> Qualsiasi strumento che analizza JSON con JavaScript può modificare i numeri quando li salva di nuovo. Verifica che il tuo formattatore copi i numeri come testo. Il <a href="@/json-beautifier/">formattatore</a> e il <a href="@/json-minifier/">minificatore</a> di questo sito lo fanno; l’ordinamento delle chiavi e il confronto no.</li>
 </ul>
 
 <h2>Soluzione 1: inviare i numeri grandi come stringhe</h2>

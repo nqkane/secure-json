@@ -22,7 +22,7 @@ JSON.parse('9007199254740993')   // 9007199254740992  (差了 1)</code></pre>
 <ul>
   <li><strong>64 位 ID。</strong>数据库使用 64 位整数（<code>BIGINT</code>）作为 ID，Twitter 和 Discord 的“雪花”ID 等方案生成的数字远大于 2<sup>53</sup>。这就是为什么 Twitter API 在 <code>id</code> 旁边增加了一个 <code>id_str</code> 字段，也是 Discord 以字符串形式发送 ID 的原因。</li>
   <li><strong>往返传输。</strong>Java、Go 或 Python 后端发送了一个精确的数字，JavaScript 前端把它舍入，然后又把错误的值发回去。</li>
-  <li><strong>工具。</strong>任何用 JavaScript 解析 JSON 的工具，在重新保存时都可能改变数字。请确认你的格式化工具是把数字当作文本复制的。本网站的<a href="@/">格式化工具</a>和<a href="@/json-minifier/">压缩工具</a>是这样做的；键名排序和对比功能则不是。</li>
+  <li><strong>工具。</strong>任何用 JavaScript 解析 JSON 的工具，在重新保存时都可能改变数字。请确认你的格式化工具是把数字当作文本复制的。本网站的<a href="@/json-beautifier/">格式化工具</a>和<a href="@/json-minifier/">压缩工具</a>是这样做的；键名排序和对比功能则不是。</li>
 </ul>
 
 <h2>方法 1：以字符串形式发送大数字</h2>

@@ -6,7 +6,7 @@ h1: Häufige JSON-Fehler beheben
 headline: Häufige JSON-Fehler beheben
 -->
 <p>JSON-Parser sind streng, und ihre Fehlermeldungen sind knapp. „Unexpected token“ sagt dir, <em>wo</em> das Parsen abgebrochen ist, aber nicht <em>warum</em>. Diese Anleitung erklärt die Meldungen, die du in JavaScript und Python am häufigsten siehst, was sie meist verursacht und wie du sie behebst.</p>
-<p class="callout">Am schnellsten findest du das Problem, wenn du das JSON in den <a href="@/">JSON-Formatierer und -Validator</a> einfügst. Er markiert die genaue Stelle, erklärt den Fehler in verständlichen Worten und behebt die häufigsten mit einem Klick automatisch.</p>
+<p class="callout">Am schnellsten findest du das Problem, wenn du das JSON in den <a href="@/json-beautifier/">JSON-Formatierer und -Validator</a> einfügst. Er markiert die genaue Stelle, erklärt den Fehler in verständlichen Worten und behebt die häufigsten mit einem Klick automatisch.</p>
 
 <h2>Lies zuerst die Position</h2>
 <p>Die meisten Meldungen enthalten eine Position. JavaScript in Chrome und Node.js meldet <code>at position 42</code>, gezählt in Zeichen ab dem Anfang, beginnend bei 0. Firefox und Python geben Zeile und Spalte an, zum Beispiel <code>line 3 column 15</code>. Der Fehler liegt an dieser Stelle oder kurz davor: Wenn sich ein Parser über eine <code>}</code> beschwert, ist das eigentliche Problem oft das Komma davor.</p>
@@ -94,4 +94,4 @@ with open("events.jsonl") as f:
     <tr><td>Unexpected UTF-8 BOM</td><td>Unsichtbare Byte-Order-Mark am Anfang</td></tr>
   </tbody>
 </table>
-<p>Immer noch nicht gelöst? Füge das JSON in den <a href="@/">Validator</a> ein, um die genaue Stelle zu sehen, oder lies <a href="@/guides/pretty-print-json/">JSON formatieren</a>, damit Probleme in deinen eigenen Tools leichter zu erkennen sind.</p>
+<p>Immer noch nicht gelöst? Füge das JSON in den <a href="@/json-beautifier/">Validator</a> ein, um die genaue Stelle zu sehen, oder lies <a href="@/guides/pretty-print-json/">JSON formatieren</a>, damit Probleme in deinen eigenen Tools leichter zu erkennen sind.</p>

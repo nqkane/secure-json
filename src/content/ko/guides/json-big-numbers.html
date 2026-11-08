@@ -22,7 +22,7 @@ JSON.parse('9007199254740993')   // 9007199254740992  (1만큼 틀림)</code></p
 <ul>
   <li><strong>64비트 ID.</strong> 데이터베이스는 ID에 64비트 정수(<code>BIGINT</code>)를 쓰며, Twitter와 Discord의 "snowflake" ID 같은 방식은 2<sup>53</sup>을 훨씬 넘는 숫자를 만듭니다. Twitter API가 <code>id</code> 옆에 <code>id_str</code> 필드를 추가한 것도, Discord가 ID를 문자열로 보내는 것도 이 때문입니다.</li>
   <li><strong>왕복 전송.</strong> Java, Go, Python 백엔드가 정확한 숫자를 보내면, JavaScript 프런트엔드가 이를 반올림한 뒤 틀린 값을 다시 보냅니다.</li>
-  <li><strong>도구.</strong> JavaScript로 JSON을 파싱하는 도구는 다시 저장할 때 숫자를 바꿀 수 있습니다. 사용하는 포맷터가 숫자를 텍스트 그대로 복사하는지 확인하세요. 이 사이트의 <a href="@/">포맷터</a>와 <a href="@/json-minifier/">압축기</a>는 그렇게 하지만, 키 정렬과 비교 도구는 그렇지 않습니다.</li>
+  <li><strong>도구.</strong> JavaScript로 JSON을 파싱하는 도구는 다시 저장할 때 숫자를 바꿀 수 있습니다. 사용하는 포맷터가 숫자를 텍스트 그대로 복사하는지 확인하세요. 이 사이트의 <a href="@/json-beautifier/">포맷터</a>와 <a href="@/json-minifier/">압축기</a>는 그렇게 하지만, 키 정렬과 비교 도구는 그렇지 않습니다.</li>
 </ul>
 
 <h2>해결책 1: 큰 숫자는 문자열로 보내기</h2>

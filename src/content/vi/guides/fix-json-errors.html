@@ -6,7 +6,7 @@ h1: Cách sửa các lỗi JSON thường gặp
 headline: Cách sửa các lỗi JSON thường gặp
 -->
 <p>Trình phân tích JSON rất nghiêm ngặt, còn thông báo lỗi thì cộc lốc. "Unexpected token" cho bạn biết việc phân tích dừng lại <em>ở đâu</em>, chứ không cho biết <em>vì sao</em>. Hướng dẫn này giải thích những thông báo bạn hay gặp nhất trong JavaScript và Python, nguyên nhân thường gặp và cách sửa.</p>
-<p class="callout">Cách nhanh nhất để tìm ra vấn đề là dán JSON vào <a href="@/">công cụ định dạng và kiểm tra JSON</a>. Nó đánh dấu đúng vị trí, giải thích lỗi bằng ngôn ngữ dễ hiểu và tự động sửa các lỗi phổ biến chỉ bằng một cú nhấp.</p>
+<p class="callout">Cách nhanh nhất để tìm ra vấn đề là dán JSON vào <a href="@/json-beautifier/">công cụ định dạng và kiểm tra JSON</a>. Nó đánh dấu đúng vị trí, giải thích lỗi bằng ngôn ngữ dễ hiểu và tự động sửa các lỗi phổ biến chỉ bằng một cú nhấp.</p>
 
 <h2>Trước hết, hãy đọc vị trí</h2>
 <p>Hầu hết thông báo đều có vị trí. JavaScript trong Chrome và Node.js ghi <code>at position 42</code>, tức là đếm số ký tự từ đầu, bắt đầu từ 0. Firefox và Python cho biết dòng và cột, ví dụ <code>line 3 column 15</code>. Lỗi nằm ở vị trí đó hoặc ngay trước nó: khi trình phân tích phàn nàn về một dấu <code>}</code>, vấn đề thực sự thường là dấu phẩy đứng trước.</p>
@@ -94,4 +94,4 @@ with open("events.jsonl") as f:
     <tr><td>Unexpected UTF-8 BOM</td><td>Dấu thứ tự byte vô hình ở đầu tệp</td></tr>
   </tbody>
 </table>
-<p>Vẫn chưa sửa được? Hãy dán JSON vào <a href="@/">công cụ kiểm tra</a> để thấy đúng vị trí, hoặc đọc <a href="@/guides/pretty-print-json/">cách định dạng JSON</a> để dễ phát hiện vấn đề hơn trong các công cụ của bạn.</p>
+<p>Vẫn chưa sửa được? Hãy dán JSON vào <a href="@/json-beautifier/">công cụ kiểm tra</a> để thấy đúng vị trí, hoặc đọc <a href="@/guides/pretty-print-json/">cách định dạng JSON</a> để dễ phát hiện vấn đề hơn trong các công cụ của bạn.</p>

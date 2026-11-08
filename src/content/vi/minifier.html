@@ -14,7 +14,7 @@ appName: Secure JSON – Rút gọn JSON
   <li><strong>Lưu trữ JSON.</strong> Cột cơ sở dữ liệu, mục cache và dòng log chiếm ít dung lượng hơn.</li>
   <li><strong>Nhúng JSON.</strong> Một dòng duy nhất dễ đặt vào biến môi trường, đối số dòng lệnh hoặc thuộc tính HTML hơn.</li>
 </ul>
-<p>Hãy giữ bản dễ đọc cho những thứ con người chỉnh sửa bằng tay, như tệp cấu hình trong kho mã. Bạn luôn có thể <a href="@/">định dạng</a> lại JSON đã rút gọn.</p>
+<p>Hãy giữ bản dễ đọc cho những thứ con người chỉnh sửa bằng tay, như tệp cấu hình trong kho mã. Bạn luôn có thể <a href="@/json-beautifier/">định dạng</a> lại JSON đã rút gọn.</p>
 
 <h2>Rút gọn hay gzip?</h2>
 <p>Nếu máy chủ web của bạn đã nén phản hồi bằng gzip hoặc Brotli, rút gọn sẽ tiết kiệm ít hơn bạn nghĩ, vì việc nén đã xử lý tốt khoảng trắng lặp lại. Dùng cả hai vẫn cho kết quả nhỏ nhất. Ở những nơi không có nén, như dữ liệu lưu trong cơ sở dữ liệu hay localStorage, rút gọn tạo ra khác biệt lớn hơn.</p>
@@ -29,7 +29,7 @@ appName: Secure JSON – Rút gọn JSON
 </details>
 <details>
   <summary>Dữ liệu của tôi có được gửi đến máy chủ không?</summary>
-  <p>Không. Việc rút gọn diễn ra trong trình duyệt của bạn bằng JavaScript, và những gì bạn dán vào không bao giờ bị tải lên, ghi log hay thu thập. JSON của bạn chỉ được giữ trong tab này, trừ khi bạn bật <em>Giữ JSON của tôi sau khi đóng tab</em>. <a href="@/about/#privacy">Cách Secure JSON bảo vệ dữ liệu của bạn</a>.</p>
+  <p>Không. Việc rút gọn diễn ra trong trình duyệt của bạn bằng JavaScript, và những gì bạn dán vào không bao giờ bị tải lên, ghi log hay thu thập. JSON của bạn chỉ được giữ trong tab này, trừ khi bạn bật <em>Giữ JSON của tôi sau khi đóng tab</em>. Khi bật, JSON được lưu trong bộ nhớ cục bộ (local storage) của trình duyệt, chỉ trên thiết bị này. Nó vẫn không bao giờ rời khỏi trình duyệt của bạn, và bạn có thể xóa nó bất cứ lúc nào bằng nút <em>Xóa</em> hoặc tắt tùy chọn. <a href="@/about/#privacy">Cách Secure JSON bảo vệ dữ liệu của bạn</a>.</p>
 </details>
 <details>
   <summary>Nếu JSON của tôi có lỗi thì sao?</summary>
