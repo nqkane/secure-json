@@ -31,16 +31,6 @@
   --ok: #5FD08E; --bad: #FF7A66;
   color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #12161B; --surface: #1A2027; --ink: #E4E8EC; --muted: #9AA5B1; --faint: #3D4752; --line: #2B333D;
-    --cobalt: #7B95FF; --cobalt-ink: #0D1424; --focus: #9DB0FF;
-    --k: #C9A3FF; --s: #6FD3AE; --n: #F2A46B; --b: #8FA8FF; --z: #8C96A1; --p: #7F8A96;
-    --add-bg: #173322; --add-fg: #7FDCA0; --del-bg: #3A1E1E; --del-fg: #FF9C90; --chg-bg: #3A3016; --chg-fg: #F5CF6B;
-    --ok: #5FD08E; --bad: #FF7A66;
-    color-scheme: dark;
-  }
-}
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -217,9 +207,6 @@ code, pre, textarea { font-family: var(--mono); }
 .tag.add { background: var(--add-bg); color: var(--add-fg); }
 .tag.del { background: var(--del-bg); color: var(--del-fg); }
 .tag.chg { background: var(--chg-bg); color: var(--chg-fg); }
-
-/* Ads */
-.ad-slot { margin: 2.5rem auto; text-align: center; }
 
 /* Article / content pages */
 .prose { margin-top: 4.5rem; margin-bottom: 3rem; }

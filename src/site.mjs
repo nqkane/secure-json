@@ -53,21 +53,6 @@ const LOCK = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"
 const MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>';
 const GLOBE = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
-const ADSENSE_HEAD = `<!-- GOOGLE ADSENSE: after you are approved, uncomment the next line and replace ca-pub-XXXXXXXXXXXXXXXX with your publisher ID.
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
--->`;
-const AD_SLOT_1 = `<!-- AD SLOT 1 (below the tool). Uncomment after approval and set data-ad-slot from your AdSense dashboard.
-<div class="ad-slot wrap">
-  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-</div>
--->`;
-const AD_SLOT_2 = `<!-- AD SLOT 2 (after the article). Uncomment after approval.
-<div class="ad-slot wrap">
-  <ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="2222222222"></ins>
-  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-</div>
--->`;
 
 const KEEP = (h) => `<span class="keep"><label class="check"><input type="checkbox" class="remember"> ${h.keep}</label><button type="button" class="info-tip" aria-label="${esc(h.keepAria)}" aria-describedby="keepTip" aria-expanded="false">!</button><span class="tip" id="keepTip" role="tooltip">${h.keepTip}</span></span>`;
 
@@ -202,8 +187,6 @@ ${h.trust.map((x) => `    <li>${x}</li>`).join('\n')}
 ${page.tool === 'compare' ? compareTool(h, app) : formatTool(h, app, page.tool)}
 </main>
 
-${AD_SLOT_1}
-
 <article class="prose wrap">
 ${body.trim()}
 </article>`;
@@ -244,7 +227,7 @@ ${alternates}
 <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${root}style.css">
 <script>${redirect}try{var t=localStorage.getItem('sj-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
-${page.tool ? '\n' + ADSENSE_HEAD + '\n' : ''}${ld ? `<script type="application/ld+json">\n${JSON.stringify(ld)}\n</script>\n` : ''}</head>
+${ld ? `<script type="application/ld+json">\n${JSON.stringify(ld)}\n</script>\n` : ''}</head>
 <body${page.tool ? ` data-tool="${page.tool}"` : ''} data-guide="${to('guides/fix-json-errors/')}">
 ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 <header class="site-head wrap">
@@ -260,7 +243,6 @@ ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 </header>
 
 ${main}
-${page.tool || page.article ? '\n' + AD_SLOT_2 + '\n' : ''}
 <footer class="site-foot wrap">
   <p>${h.copyright}</p>
   <nav aria-label="${esc(h.footerAria)}"><a href="${to('')}">${h.fFormatter}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('json-compare/')}">${h.fCompare}</a><a href="${to('guides/')}">${h.guides}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>

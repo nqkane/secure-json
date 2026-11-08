@@ -15,7 +15,7 @@ network, and keep the About page (`/about/#privacy`) and privacy policy in sync 
 **Rule: never send user data to any server, including our own.** `npm run build` enforces it: the
 build stops if `app.js` or an inline script uses `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`,
 `EventSource`, WebRTC, workers, dynamic `import()`, or sets `.src`/`.action`/`.ping`, if a page has a
-`<form>`, or if a page loads a script from any domain other than securejson.com and Google AdSense.
+`<form>`, or if a page loads a script from any domain other than securejson.com.
 If the build stops, remove the feature; never loosen the check.
 
 ### Languages
@@ -60,7 +60,7 @@ The build writes this site into `dist/` (every language has the same pages under
 /json-compare/      JSON compare (diff)
 /guides/            list of articles, one folder per article under it
 /about/             about + contact
-/privacy/           privacy policy with the disclosures AdSense requires
+/privacy/           privacy policy
 sitemap.xml         generated: every page in every language, with alternates
 ```
 
@@ -163,22 +163,7 @@ framing guard still applies there.
 1. Add the site to Google Search Console and submit `https://securejson.com/sitemap.xml`.
 2. Wait until pages show as indexed (usually days to a couple of weeks).
 
-## 4. Apply for AdSense
-
-1. Sign up at adsense.google.com (you must be 18+) and add your domain.
-2. Google gives you a verification snippet. The commented `adsbygoogle.js` line is already in `ADSENSE_HEAD` in `src/site.mjs` (it goes into every page's `<head>`): uncomment it and put in your `ca-pub-...` ID.
-3. Put your publisher ID in `src/static/ads.txt` (replace `pub-XXXXXXXXXXXXXXXX`, keep the rest of the line).
-4. Redeploy, then click "Request review" in AdSense. Review usually takes from a few days to a few weeks.
-
-**Tip:** single-tool sites are often rejected for "low value content". Before applying, add a few genuinely useful articles, for example "How to fix 'Unexpected token' in JSON", "JSON vs YAML", "How to pretty-print JSON in Python, JavaScript and the command line". The five guides under `/guides/` cover these, in every language.
-
-## 5. After approval
-
-- **Auto ads**: simplest option. Keep the head script and turn on Auto ads in the AdSense dashboard; Google decides where ads go.
-- **Manual ad units**: create units in AdSense (Ads → By ad unit), then uncomment `AD_SLOT_1` and `AD_SLOT_2` in `src/site.mjs` and paste your `data-ad-client` and `data-ad-slot` values.
-- **Consent (EEA, UK, Switzerland)**: Google requires a Google-certified consent tool for visitors from these regions. The easiest one is free and built in: AdSense → Privacy & messaging → European regulations message. Publish it for your site.
-- Keep ads away from the Copy, Download and mode buttons. Ads placed where people click by accident break AdSense policy and can get your account closed. Never click your own ads.
-
 ## Realistic expectations
 
-Revenue depends almost entirely on traffic. Developer tools earn relatively well per visitor, but many established JSON formatters compete for the same searches. Growth usually comes from search traffic to helpful articles, so keep publishing content that answers real questions.
+Growth usually comes from search traffic to helpful articles, so keep publishing content that answers
+real questions. Many established JSON formatters compete for the same searches.
