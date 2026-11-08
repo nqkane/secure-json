@@ -1,0 +1,88 @@
+<!--
+title: JSON 与 YAML：区别、陷阱以及各自的适用场景 | Secure JSON
+description: JSON 与 YAML 的实用对比：语法、注释、数据类型、“挪威问题”、安全性，以及 API 和配置文件应该选择哪种格式。
+crumb: JSON 与 YAML
+h1: JSON 与 YAML：区别以及各自的适用场景
+headline: JSON 与 YAML：区别以及各自的适用场景
+-->
+<p>JSON 和 YAML 描述的是同样类型的数据：对象（在 YAML 中叫映射）、列表、字符串、数字、布尔值和 null。区别在于它们是为谁而写的。JSON 严格而简单，非常适合程序之间互相通信。YAML 读起来更轻松，而且允许注释，因此很受需要手动编辑的配置文件欢迎。</p>
+
+<h2>两种格式表示同样的数据</h2>
+<pre><code>{
+  "service": "checkout",
+  "replicas": 3,
+  "debug": false,
+  "ports": [8080, 8443],
+  "database": {
+    "host": "db.internal",
+    "pool": 10
+  }
+}</code></pre>
+<pre><code># checkout 服务设置
+service: checkout
+replicas: 3
+debug: false
+ports:
+  - 8080
+  - 8443
+database:
+  host: db.internal
+  pool: 10   # 负载高时调大这个值</code></pre>
+<p>YAML 去掉了大括号、方括号、逗号和大多数引号，用缩进来表示结构。它还允许注释，而 JSON 不允许。</p>
+
+<h2>主要区别</h2>
+<table>
+  <thead><tr><th></th><th>JSON</th><th>YAML</th></tr></thead>
+  <tbody>
+    <tr><td>结构</td><td>大括号和方括号</td><td>缩进（只能用空格，不能用制表符）</td></tr>
+    <tr><td>注释</td><td>不允许</td><td><code># 注释</code></td></tr>
+    <tr><td>字符串</td><td>总是使用双引号</td><td>引号通常可以省略</td></tr>
+    <tr><td>多行文本</td><td><code>\n</code> 转义</td><td>块样式 <code>|</code> 和 <code>&gt;</code></td></tr>
+    <tr><td>复用</td><td>无</td><td>锚点 <code>&amp;</code> 和别名 <code>*</code></td></tr>
+    <tr><td>一个文件中的多个文档</td><td>不支持（请使用 JSON Lines）</td><td>支持，用 <code>---</code> 分隔</td></tr>
+    <tr><td>规范长度</td><td>几页（<a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>）</td><td>很长，并且有多个版本</td></tr>
+    <tr><td>解析</td><td>所有语言和浏览器都内置支持</td><td>需要库，速度更慢</td></tr>
+  </tbody>
+</table>
+
+<h2>YAML（几乎）是 JSON 的超集</h2>
+<p>从 YAML 1.2 开始，几乎所有 JSON 文档都是有效的 YAML。你可以把 JSON 粘贴到 YAML 文件中，YAML 解析器能够读取它。用程序生成配置时这很方便：写出 JSON，期望 YAML 的工具照样能接受。反过来则不成立：大多数 YAML 都不是有效的 JSON。</p>
+
+<h2>YAML 的陷阱</h2>
+<p>因为 YAML 会根据没有引号的值猜测类型，所以有时会猜错。最著名的例子是<strong>挪威问题</strong>：</p>
+<pre><code>countries:
+  - GB
+  - NO     # 被读取为布尔值 false，而不是字符串 "NO"
+version: 1.10   # 被读取为数字 1.1
+mode: 0755      # 可能被读取为八进制数</code></pre>
+<p>这些规则来自 YAML 1.1，在这个版本中 <code>yes</code>、<code>no</code>、<code>on</code> 和 <code>off</code> 都是布尔值。YAML 1.2 修正了这一点，但很多流行的解析器（包括 Python 的 PyYAML）仍然遵循 YAML 1.1。安全的习惯是<strong>给任何可能被误认为其他类型的字符串加上引号</strong>：<code>"NO"</code>、<code>"1.10"</code>、<code>"0755"</code>。</p>
+<p>其他常见问题：</p>
+<ul>
+  <li><strong>缩进错误。</strong>多一个或少一个空格就会改变结构，而且不会报错。缩进完全不允许使用制表符。</li>
+  <li><strong>安全性。</strong>有些 YAML 加载器可以根据文件中的标签创建任意对象。在 Python 中，对你无法控制的输入，请始终使用 <code>yaml.safe_load()</code>，而不要直接使用 <code>yaml.load()</code>。</li>
+  <li><strong>同一件事有很多种写法。</strong>字符串可以是普通形式、单引号、双引号或块样式，这使得正确生成 YAML 比 JSON 更难。</li>
+</ul>
+
+<h2>JSON 的陷阱</h2>
+<ul>
+  <li><strong>没有注释。</strong>你无法在设置旁边写说明。有些工具接受 JSONC（带注释的 JSON），例如 VS Code 设置和 <code>tsconfig.json</code>，但标准解析器会拒绝它。</li>
+  <li><strong>不允许末尾逗号</strong>，而且每个键都需要双引号。手动编辑的 JSON 经常因为这些原因出错。请看<a href="@/guides/fix-json-errors/">如何修复常见的 JSON 错误</a>。</li>
+  <li><strong>对人来说太杂乱。</strong>大型的嵌套文件充满了标点符号，难以浏览，也难以在 diff 中审查。</li>
+</ul>
+
+<h2>应该用哪一个？</h2>
+<p><strong>使用 JSON</strong> 处理程序生成和读取的数据：API 请求和响应、服务之间的消息、数据文件、浏览器存储，以及任何对性能敏感的场景。每种语言解析它的方式都一样，不会有意外。</p>
+<p><strong>使用 YAML</strong> 处理由人编写和审查的配置：CI 流水线（GitHub Actions、GitLab CI）、Kubernetes 清单、Docker Compose 文件和 Ansible playbook。在这些场景中，注释和可读性更重要，而且这些工具已经替你选择了 YAML。</p>
+<p><strong>考虑 TOML</strong> 用于较简单的应用配置。它允许注释，类型明确，不会像 YAML 那样猜测，<code>pyproject.toml</code> 和 Rust 的 <code>Cargo.toml</code> 都在使用它。</p>
+
+<h2>两者之间的转换</h2>
+<p>Python 借助 PyYAML（<code>pip install pyyaml</code>）只需几行代码就能完成转换：</p>
+<pre><code>import json, yaml
+
+with open("config.yaml") as f:
+    print(json.dumps(yaml.safe_load(f), indent=2))   # YAML 转 JSON
+
+with open("data.json") as f:
+    print(yaml.safe_dump(json.load(f), sort_keys=False))  # JSON 转 YAML</code></pre>
+<p>在命令行中，<a href="https://github.com/mikefarah/yq">yq</a> 也能做到：<code>yq -o=json . config.yaml</code> 和 <code>yq -p=json -o=yaml . data.json</code>。</p>
+<p>转换为 JSON 后，把结果粘贴到 <a href="@/">JSON 格式化工具</a>中检查一下，并留意本应是 <code>"NO"</code> 却变成了 <code>false</code> 这样的值。</p>

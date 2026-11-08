@@ -1,0 +1,41 @@
+<!--
+title: Secure JSON – Rút gọn JSON: Nén JSON riêng tư ngay trong trình duyệt
+description: Rút gọn và kiểm tra JSON mà không gửi đi đâu cả. Loại bỏ khoảng trắng không cần thiết và xem bạn đã tiết kiệm bao nhiêu byte. Dữ liệu không bao giờ bị tải lên, ghi log hay thu thập.
+h1: Công cụ rút gọn JSON an toàn. Loại bỏ mọi khoảng trắng JSON không cần và kiểm tra lỗi, mà không gửi đi đâu cả.
+appName: Secure JSON – Rút gọn JSON
+-->
+<h2>Rút gọn JSON là gì</h2>
+<p>Rút gọn (minify) là loại bỏ khoảng trắng giữa các giá trị: dấu cách, tab và xuống dòng chỉ tồn tại để JSON dễ đọc với con người. Khoảng trắng bên trong chuỗi được giữ lại, vì đó là một phần dữ liệu của bạn. Kết quả khi phân tích cho ra đúng dữ liệu như bản gốc, chỉ là nhỏ hơn.</p>
+<p>Nhỏ hơn bao nhiêu tùy thuộc vào cách định dạng. Một tệp thụt lề 4 dấu cách và lồng nhau sâu thường giảm 30 đến 50%. Một tệp vốn đã gọn thì hầu như không thay đổi. Thanh trạng thái hiển thị kích thước trước và sau, để bạn thấy được mức tiết kiệm.</p>
+
+<h2>Khi nào nên rút gọn JSON</h2>
+<ul>
+  <li><strong>Gửi JSON qua mạng.</strong> Phản hồi API, webhook và tin nhắn trong hàng đợi sẽ nhỏ hơn và gửi nhanh hơn.</li>
+  <li><strong>Lưu trữ JSON.</strong> Cột cơ sở dữ liệu, mục cache và dòng log chiếm ít dung lượng hơn.</li>
+  <li><strong>Nhúng JSON.</strong> Một dòng duy nhất dễ đặt vào biến môi trường, đối số dòng lệnh hoặc thuộc tính HTML hơn.</li>
+</ul>
+<p>Hãy giữ bản dễ đọc cho những thứ con người chỉnh sửa bằng tay, như tệp cấu hình trong kho mã. Bạn luôn có thể <a href="@/">định dạng</a> lại JSON đã rút gọn.</p>
+
+<h2>Rút gọn hay gzip?</h2>
+<p>Nếu máy chủ web của bạn đã nén phản hồi bằng gzip hoặc Brotli, rút gọn sẽ tiết kiệm ít hơn bạn nghĩ, vì việc nén đã xử lý tốt khoảng trắng lặp lại. Dùng cả hai vẫn cho kết quả nhỏ nhất. Ở những nơi không có nén, như dữ liệu lưu trong cơ sở dữ liệu hay localStorage, rút gọn tạo ra khác biệt lớn hơn.</p>
+
+<h2>Rút gọn JSON bằng mã</h2>
+<p>Trong JavaScript, <code>JSON.stringify(JSON.parse(text))</code> cho ra dạng gọn nhất. Trong Python, dùng <code>json.dumps(data, separators=(",", ":"))</code>, vì mặc định nó thêm một dấu cách sau mỗi dấu phẩy và dấu hai chấm. Trên dòng lệnh, <code>jq -c . file.json</code> làm điều tương tự. Xem thêm ví dụ trong <a href="@/guides/pretty-print-json/">Cách định dạng và rút gọn JSON</a>.</p>
+
+<h2>Câu hỏi thường gặp</h2>
+<details>
+  <summary>Rút gọn có làm thay đổi dữ liệu của tôi không?</summary>
+  <p>Không. Chỉ khoảng trắng bên ngoài chuỗi bị loại bỏ. Các số được sao chép nguyên văn từng ký tự, nên ID dài không bị làm tròn.</p>
+</details>
+<details>
+  <summary>Dữ liệu của tôi có được gửi đến máy chủ không?</summary>
+  <p>Không. Việc rút gọn diễn ra trong trình duyệt của bạn bằng JavaScript, và những gì bạn dán vào không bao giờ bị tải lên, ghi log hay thu thập. JSON của bạn chỉ được giữ trong tab này, trừ khi bạn bật <em>Giữ JSON của tôi sau khi đóng tab</em>. <a href="@/about/#privacy">Cách Secure JSON bảo vệ dữ liệu của bạn</a>.</p>
+</details>
+<details>
+  <summary>Nếu JSON của tôi có lỗi thì sao?</summary>
+  <p>Công cụ đánh dấu vấn đề, giải thích cách sửa, và với những lỗi thường gặp như dấu phẩy thừa ở cuối, dấu nháy đơn hay chú thích, nó cung cấp nút <em>Tự động sửa</em>. Kết quả sẽ hiện ngay khi JSON hợp lệ.</p>
+</details>
+<details>
+  <summary>"Sắp xếp khóa" ở đây làm gì?</summary>
+  <p>Nó xếp khóa của mọi đối tượng theo thứ tự bảng chữ cái trước khi rút gọn. Nhờ vậy, hai tài liệu có cùng dữ liệu sẽ cho ra kết quả giống hệt nhau, rất hữu ích cho việc cache và kiểm tra xem dữ liệu có thay đổi không.</p>
+</details>

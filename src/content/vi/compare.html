@@ -1,0 +1,38 @@
+<!--
+title: Secure JSON – So sánh JSON: So sánh hai tệp JSON riêng tư ngay trong trình duyệt
+description: So sánh hai tài liệu JSON mà không gửi đi đâu cả. Xem những gì được thêm, bị xóa và thay đổi, bỏ qua thứ tự khóa và định dạng. Dữ liệu không bao giờ bị tải lên, ghi log hay thu thập.
+h1: Công cụ so sánh JSON an toàn. Xem những gì được thêm, bị xóa và thay đổi giữa hai tài liệu, mà không gửi tài liệu nào đi đâu cả.
+appName: Secure JSON – So sánh JSON
+-->
+<h2>Cách so sánh hai tài liệu JSON</h2>
+<p>Dán JSON gốc vào bên trái và phiên bản đã thay đổi vào bên phải, hoặc thả một tệp vào mỗi ô. Phần khác nhau sẽ hiện bên dưới ngay khi bạn gõ: giá trị được thêm màu xanh lá, giá trị bị xóa màu đỏ, và giá trị thay đổi màu vàng. Bật <em>Chỉ hiện phần khác nhau</em> để ẩn những đoạn dài không đổi, và nhấp vào bất kỳ đường dẫn nào trong danh sách thay đổi để chuyển đến đó.</p>
+
+<h2>Vì sao so sánh dữ liệu tốt hơn so sánh văn bản</h2>
+<p>So sánh văn bản thông thường, như <code>git diff</code>, so sánh theo dòng. Với JSON, cách này tạo ra nhiều nhiễu: nếu một công cụ viết lại tệp với cách thụt lề khác, hoặc đổi thứ tự các khóa, thì mọi dòng đều trông như đã thay đổi dù dữ liệu vẫn y nguyên.</p>
+<p>Công cụ này phân tích cả hai tài liệu trước rồi mới so sánh các giá trị. Khóa được ghép theo tên, nên <code>{"a":1,"b":2}</code> và <code>{"b":2,"a":1}</code> là bằng nhau. Số được so sánh theo giá trị, nên <code>1.0</code> và <code>1</code> cũng bằng nhau. Những gì còn lại chỉ là các thay đổi thực sự quan trọng.</p>
+
+<h2>Cách báo cáo thay đổi</h2>
+<ul>
+  <li><strong>Thêm</strong>: một khóa hoặc phần tử mảng chỉ có trong tài liệu đã thay đổi.</li>
+  <li><strong>Xóa</strong>: nó chỉ có trong bản gốc.</li>
+  <li><strong>Thay đổi</strong>: nó có ở cả hai nhưng giá trị khác nhau, kể cả khi đổi kiểu, như từ <code>"8080"</code> thành <code>8080</code>.</li>
+</ul>
+<p>Mỗi thay đổi được liệt kê kèm đường dẫn, như <code>$.database.pool</code> hoặc <code>$.items[2].price</code>, trong đó <code>$</code> là gốc của tài liệu. Đây là cùng kiểu đường dẫn mà các công cụ JSONPath sử dụng.</p>
+
+<h2>Mảng được so sánh theo thứ tự</h2>
+<p>Trong JSON, thứ tự các phần tử mảng là một phần của dữ liệu, nên phần tử 0 được so với phần tử 0, phần tử 1 với phần tử 1, và cứ thế. Nếu một phần tử được chèn vào đầu mảng, mọi phần tử phía sau sẽ hiện là đã thay đổi. Khi thứ tự không quan trọng với dữ liệu của bạn, hãy sắp xếp cả hai mảng theo cùng một cách trước khi so sánh.</p>
+<p>Bạn muốn so sánh JSON trong script hoặc tác vụ CI? Xem <a href="@/guides/compare-json-files/">Cách so sánh tệp JSON trên dòng lệnh, trong Python và JavaScript</a>.</p>
+
+<h2>Câu hỏi thường gặp</h2>
+<details>
+  <summary>Dữ liệu của tôi có được gửi đến máy chủ không?</summary>
+  <p>Không. Cả hai tài liệu được phân tích và so sánh trong trình duyệt của bạn, và không có gì bị tải lên, ghi log hay thu thập. Nhờ vậy, bạn có thể yên tâm so sánh cấu hình môi trường production, phản hồi API chứa dữ liệu khách hàng, hoặc các tệp chứa thông tin bí mật. <a href="@/about/#privacy">Cách Secure JSON bảo vệ dữ liệu của bạn</a>.</p>
+</details>
+<details>
+  <summary>Nó có so sánh chính xác các số lớn không?</summary>
+  <p>Công cụ so sánh đọc số dưới dạng số JavaScript, nên các số nguyên lớn hơn 9.007.199.254.740.991 có thể mất độ chính xác, và hai ID rất dài chỉ khác nhau ở vài chữ số cuối có thể trông như bằng nhau. <a href="@/guides/json-big-numbers/">Vì sao lại như vậy</a>.</p>
+</details>
+<details>
+  <summary>Nếu một bên có lỗi thì sao?</summary>
+  <p>Công cụ cho bạn biết bên nào, cùng dòng và cột có vấn đề. Hãy sửa lỗi, hoặc dán vào <a href="@/">công cụ định dạng JSON</a> để xem kỹ hơn.</p>
+</details>

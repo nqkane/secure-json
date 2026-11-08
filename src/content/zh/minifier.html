@@ -1,0 +1,41 @@
+<!--
+title: Secure JSON 压缩工具：在浏览器中私密地压缩 JSON
+description: 压缩并校验 JSON，无需把它发送到任何地方。删除不需要的空白，看看节省了多少字节。你的数据从不被上传、记录或收集。
+h1: 安全的 JSON 压缩工具。删除 JSON 不需要的所有空白并检查错误，无需把它发送到任何地方。
+appName: Secure JSON 压缩工具
+-->
+<h2>压缩 JSON 会做什么</h2>
+<p>压缩会删除值之间的空白：那些只是为了让人更容易阅读 JSON 而存在的空格、制表符和换行。字符串中的空白会保留，因为它们是数据的一部分。压缩结果解析后得到的数据与原文完全相同，只是体积更小。</p>
+<p>能小多少取决于原来的格式。使用 4 个空格缩进且嵌套很深的文件通常能缩小 30% 到 50%。本来就很紧凑的文件几乎没有变化。状态栏会显示压缩前后的大小，让你看到节省了多少。</p>
+
+<h2>什么时候需要压缩 JSON</h2>
+<ul>
+  <li><strong>通过网络发送 JSON。</strong>API 响应、Webhook 和消息队列中的消息会更小，发送更快。</li>
+  <li><strong>存储 JSON。</strong>数据库字段、缓存条目和日志行占用的空间更少。</li>
+  <li><strong>嵌入 JSON。</strong>单行文本更容易放进环境变量、命令行参数或 HTML 属性中。</li>
+</ul>
+<p>对于需要人工编辑的内容，例如仓库中的配置文件，请保留可读的版本。压缩后的 JSON 随时可以重新<a href="@/">格式化</a>。</p>
+
+<h2>压缩还是 gzip？</h2>
+<p>如果你的 Web 服务器已经用 gzip 或 Brotli 压缩响应，压缩 JSON 节省的空间会比你预想的少，因为压缩算法已经能很好地处理重复的空白。两者一起使用仍然能得到最小的结果。在没有压缩的地方，例如保存在数据库或 localStorage 中的数据，压缩 JSON 的效果会更明显。</p>
+
+<h2>在代码中压缩 JSON</h2>
+<p>在 JavaScript 中，<code>JSON.stringify(JSON.parse(text))</code> 会得到最紧凑的形式。在 Python 中，请使用 <code>json.dumps(data, separators=(",", ":"))</code>，因为默认会在每个逗号和冒号后加一个空格。在命令行中，<code>jq -c . file.json</code> 也能做到。更多示例请看<a href="@/guides/pretty-print-json/">如何美化输出和压缩 JSON</a>。</p>
+
+<h2>常见问题</h2>
+<details>
+  <summary>压缩会改变我的数据吗？</summary>
+  <p>不会。只会删除字符串以外的空白。数字会逐字符原样复制，所以很长的 ID 不会被四舍五入。</p>
+</details>
+<details>
+  <summary>我的数据会被发送到服务器吗？</summary>
+  <p>不会。压缩由 JavaScript 在你的浏览器中完成，你粘贴的任何内容都不会被上传、记录或收集。除非你打开<em>关闭标签页后保留我的 JSON</em>，否则你的 JSON 只保留在当前标签页中。<a href="@/about/#privacy">Secure JSON 如何保护你的数据</a>。</p>
+</details>
+<details>
+  <summary>如果我的 JSON 有错误怎么办？</summary>
+  <p>工具会标出问题，解释如何修复；对于末尾逗号、单引号或注释这类常见错误，还会提供<em>自动修复</em>按钮。JSON 一旦有效，结果就会立即显示。</p>
+</details>
+<details>
+  <summary>这里的“键名排序”有什么作用？</summary>
+  <p>它会在压缩之前把每个对象的键按字母顺序排列。这样，数据相同的两个文档会得到完全相同的输出，便于缓存，也便于检查数据是否发生了变化。</p>
+</details>

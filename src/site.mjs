@@ -1,0 +1,273 @@
+// Page templates. build.mjs renders every page in every language with these.
+// Text comes from src/i18n/<lang>.mjs (shared interface text) and src/content/<lang>/<page>.html
+// (the prose of each page, with its title and description in a comment at the top).
+
+export const SITE = 'https://securejson.com/';
+export const UPDATED = '2026-11-08';
+
+// Languages in the order of the language menu. English is the default and lives at the site root.
+export const LANGS = [
+  { code: 'en', dir: '', hreflang: 'en', og: 'en_US', name: 'English' },
+  { code: 'zh', dir: 'zh/', hreflang: 'zh-Hans', og: 'zh_CN', name: '简体中文' },
+  { code: 'ru', dir: 'ru/', hreflang: 'ru', og: 'ru_RU', name: 'Русский' },
+  { code: 'es', dir: 'es/', hreflang: 'es', og: 'es_ES', name: 'Español' },
+  { code: 'ja', dir: 'ja/', hreflang: 'ja', og: 'ja_JP', name: '日本語' },
+  { code: 'ko', dir: 'ko/', hreflang: 'ko', og: 'ko_KR', name: '한국어' },
+  { code: 'vi', dir: 'vi/', hreflang: 'vi', og: 'vi_VN', name: 'Tiếng Việt' },
+  { code: 'de', dir: 'de/', hreflang: 'de', og: 'de_DE', name: 'Deutsch' },
+  { code: 'fr', dir: 'fr/', hreflang: 'fr', og: 'fr_FR', name: 'Français' },
+  { code: 'it', dir: 'it/', hreflang: 'it', og: 'it_IT', name: 'Italiano' },
+];
+
+const GUIDE_SLUGS = ['fix-json-errors', 'pretty-print-json', 'compare-json-files', 'json-vs-yaml', 'json-big-numbers'];
+export const PAGES = [
+  { id: 'home', path: '', tool: 'beautify' },
+  { id: 'minifier', path: 'json-minifier/', tool: 'minify' },
+  { id: 'compare', path: 'json-compare/', tool: 'compare' },
+  { id: 'guides', path: 'guides/' },
+  ...GUIDE_SLUGS.map((s) => ({ id: 'guides/' + s, path: 'guides/' + s + '/', article: true })),
+  { id: 'about', path: 'about/' },
+  { id: 'privacy', path: 'privacy/' },
+];
+
+export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Relative link from one page (site path such as "de/guides/") to another ("de/json-minifier/").
+export const rel = (from, to) => '../'.repeat(from.split('/').filter(Boolean).length) + to || './';
+
+// Content file: "<!--\nkey: value\n...\n-->\nbody". Links written as href="@/path/" point to that page
+// in the same language.
+export function parseContent(src) {
+  const m = /^<!--\n([\s\S]*?)\n-->\n/.exec(src);
+  if (!m) throw new Error('missing the <!-- title/description --> block at the top');
+  const meta = {};
+  for (const line of m[1].split('\n')) {
+    const k = line.indexOf(':');
+    if (k > 0) meta[line.slice(0, k).trim()] = line.slice(k + 1).trim();
+  }
+  return { meta, body: src.slice(m[0].length) };
+}
+
+const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232346D6'/%3E%3Cpath d='M16 5.5 8 8.6v6.3c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V8.6L16 5.5Z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='m12.3 15.6 2.6 2.6 4.8-5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+const SHIELD = '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 2.5 4.5 5.3v5.9c0 4.7 3.2 8.9 7.5 10.3 4.3-1.4 7.5-5.6 7.5-10.3V5.3L12 2.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.6 12 2.4 2.4 4.4-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>';
+const GLOBE = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+const ADSENSE_HEAD = `<!-- GOOGLE ADSENSE: after you are approved, uncomment the next line and replace ca-pub-XXXXXXXXXXXXXXXX with your publisher ID.
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->`;
+const AD_SLOT_1 = `<!-- AD SLOT 1 (below the tool). Uncomment after approval and set data-ad-slot from your AdSense dashboard.
+<div class="ad-slot wrap">
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+-->`;
+const AD_SLOT_2 = `<!-- AD SLOT 2 (after the article). Uncomment after approval.
+<div class="ad-slot wrap">
+  <ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="2222222222"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+-->`;
+
+const KEEP = (h) => `<span class="keep"><label class="check"><input type="checkbox" class="remember"> ${h.keep}</label><button type="button" class="info-tip" aria-label="${esc(h.keepAria)}" aria-describedby="keepTip" aria-expanded="false">!</button><span class="tip" id="keepTip" role="tooltip">${h.keepTip}</span></span>`;
+
+function formatTool(h, app, mode) {
+  const indent = mode === 'beautify' ? `
+        <label class="field">${h.indent}
+          <select id="indent">
+            <option value="2">${h.spaces2}</option>
+            <option value="4">${h.spaces4}</option>
+            <option value="tab">${h.tab}</option>
+          </select>
+        </label>` : '';
+  return `
+  <section class="view" aria-label="${esc(mode === 'beautify' ? h.formatAria : h.minifyAria)}">
+    <div class="toolbar">
+      <div class="group">${indent}
+        <label class="check"><input type="checkbox" id="sortKeys"> ${h.sortKeys}</label>
+        ${KEEP(h)}
+      </div>
+      <div class="group">
+        <button type="button" class="btn ghost" id="sampleBtn">${h.sample}</button>${mode === 'beautify' ? `
+        <button type="button" class="btn ghost" id="brokenBtn">${h.broken}</button>` : ''}
+        <label class="btn ghost file-btn">${h.openFile}<input type="file" id="fileInput" accept=".json,application/json,text/plain"></label>
+        <button type="button" class="btn ghost" id="clearBtn">${h.clear}</button>
+      </div>
+    </div>
+
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-head"><span>${h.input}</span><span class="meta" id="inMeta"></span></div>
+        <div class="editor">
+          <div class="gutter" id="inGutter" aria-hidden="true">1</div>
+          <div class="err-line" id="errLine" hidden></div>
+          <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="${esc(h.inputAria)}" placeholder="${esc(h.placeholder)}"></textarea>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <span>${mode === 'beautify' ? h.beautified : h.minified}</span>
+          <span class="pane-actions">
+            <button type="button" class="btn small" id="copyBtn" disabled>${h.copy}</button>
+            <button type="button" class="btn small ghost" id="downloadBtn" disabled>${h.download}</button>
+          </span>
+        </div>
+        <div class="editor out">
+          <div class="gutter" id="outGutter" aria-hidden="true"></div>
+          <pre id="output" tabindex="0" aria-label="${esc(h.resultAria)}" aria-live="polite"></pre>
+        </div>
+      </div>
+    </div>
+    <div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">${app.start}</span></div>
+  </section>`;
+}
+
+function compareTool(h, app) {
+  return `
+  <section class="view" aria-label="${esc(h.compareAria)}">
+    <div class="toolbar">
+      <div class="group">
+        <label class="check"><input type="checkbox" id="onlyDiffs"> ${h.onlyDiffs}</label>
+        ${KEEP(h)}
+      </div>
+      <div class="group">
+        <button type="button" class="btn ghost" id="cmpSampleBtn">${h.sample}</button>
+        <button type="button" class="btn ghost" id="swapBtn">${h.swap}</button>
+        <button type="button" class="btn ghost" id="cmpClearBtn">${h.clear}</button>
+      </div>
+    </div>
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-head"><span>${app.original}</span><span class="meta" id="leftMeta"></span></div>
+        <div class="editor short"><textarea id="left" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="${esc(h.originalAria)}" placeholder="${esc(h.leftPlaceholder)}"></textarea></div>
+      </div>
+      <div class="pane">
+        <div class="pane-head"><span>${app.changed}</span><span class="meta" id="rightMeta"></span></div>
+        <div class="editor short"><textarea id="right" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="${esc(h.changedAria)}" placeholder="${esc(h.rightPlaceholder)}"></textarea></div>
+      </div>
+    </div>
+    <div class="diff-summary" id="diffSummary" role="status"></div>
+    <div class="diff" id="diff"></div>
+    <ol class="change-list" id="changeList"></ol>
+  </section>`;
+}
+
+// One page in one language. `strings` is the language file, `content` the parsed content file.
+export function renderPage({ lang, page, strings, content }) {
+  const h = strings.html, app = strings.app, { meta } = content;
+  const here = lang.dir + page.path;                    // this page's path on the site
+  const to = (p) => rel(here, lang.dir + p);            // link to another page in the same language
+  const root = rel(here, '') === './' ? '' : rel(here, ''); // site root, for style.css
+  const url = SITE + here;
+  const title = meta.title;
+  const body = content.body.replace(/href="@\/([^"]*)"/g, (m, p) => 'href="' + (to(p.replace(/#.*/, '')) + (p.includes('#') ? p.slice(p.indexOf('#')) : '')) + '"');
+
+  const alternates = LANGS.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${SITE + l.dir + page.path}">`)
+    .concat(`<link rel="alternate" hreflang="x-default" href="${SITE + page.path}">`).join('\n');
+
+  // English pages send visitors who chose another language to that language's version of the page.
+  const others = LANGS.filter((l) => l.code !== 'en').map((l) => l.code).join('|');
+  const redirect = lang.code === 'en'
+    ? `try{var l=localStorage.getItem('sj-lang');if(l&&/^(${others})$/.test(l))location.replace('${root}'+l+'/${page.path}'+(location.protocol==='file:'?'index.html':'')+location.search+location.hash)}catch(e){}`
+    : '';
+
+  const ld = page.tool
+    ? { '@context': 'https://schema.org', '@type': 'WebApplication', name: meta.appName, url, inLanguage: lang.hreflang, applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: meta.description }
+    : page.article
+      ? { '@context': 'https://schema.org', '@type': 'Article', headline: meta.headline || meta.h1, inLanguage: lang.hreflang, datePublished: UPDATED, dateModified: UPDATED, author: { '@type': 'Organization', name: 'Secure JSON' }, mainEntityOfPage: url }
+      : null;
+
+  const langMenu = `<details class="lang-menu">
+      <summary aria-label="${esc(h.language + ': ' + lang.name)}" title="${esc(h.language)}">${GLOBE}<span>${lang.code.toUpperCase()}</span></summary>
+      <ul class="lang-list">
+${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hreflang="${l.hreflang}" lang="${l.hreflang}" data-lang="${l.code}"${l.code === lang.code ? ' aria-current="true"' : ''}>${l.name}</a></li>`).join('\n')}
+      </ul>
+    </details>`;
+
+  const modes = [['', h.beautify, 'home'], ['json-minifier/', h.minify, 'minifier'], ['json-compare/', h.compare, 'compare']]
+    .map(([p, label, id]) => `<a href="${to(p)}"${id === page.id ? ' aria-current="page"' : ''}>${label}</a>`).join('\n    ');
+
+  let main;
+  if (page.tool) {
+    main = `<main id="tool" class="wrap">
+  <p class="eyebrow">${LOCK}${h.eyebrow}</p>
+  <nav class="modes" aria-label="${esc(h.toolsAria)}">
+    ${modes}
+  </nav>
+  <h1 class="lede">${meta.h1}</h1>
+  <ul class="trust" aria-label="${esc(h.trustAria)}">
+${h.trust.map((x) => `    <li>${x}</li>`).join('\n')}
+    <li class="trust-link"><a href="${to('about/')}#privacy">${h.howItWorks}</a></li>
+  </ul>
+${page.tool === 'compare' ? compareTool(h, app) : formatTool(h, app, page.tool)}
+</main>
+
+${AD_SLOT_1}
+
+<article class="prose wrap">
+${body.trim()}
+</article>`;
+  } else if (page.article) {
+    const date = new Intl.DateTimeFormat(lang.hreflang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(UPDATED + 'T12:00:00Z'));
+    main = `<main class="prose wrap" style="margin-top:1rem">
+  <p class="crumbs"><a href="${to('guides/')}">${h.guides}</a> / ${meta.crumb}</p>
+  <h1>${meta.h1}</h1>
+  <p class="byline">${h.updated.replace('{date}', date)}</p>
+
+${body.trim()}
+</main>`;
+  } else {
+    main = `<main class="prose wrap" style="margin-top:1rem">
+${body.trim()}
+</main>`;
+  }
+
+  return `<!DOCTYPE html>
+<html lang="${lang.hreflang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(meta.description)}">
+<link rel="canonical" href="${url}">
+${alternates}
+<meta property="og:title" content="${esc(page.article ? meta.h1 : title)}">
+<meta property="og:description" content="${esc(meta.description)}">
+<meta property="og:type" content="${page.article ? 'article' : 'website'}">
+<meta property="og:url" content="${url}">
+<meta property="og:site_name" content="Secure JSON">
+<meta property="og:locale" content="${lang.og}">
+<meta name="theme-color" content="#F2F4F1">
+<link rel="icon" href="${ICON}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${root}style.css">
+<script>${redirect}try{var t=localStorage.getItem('sj-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+${page.tool ? '\n' + ADSENSE_HEAD + '\n' : ''}${ld ? `<script type="application/ld+json">\n${JSON.stringify(ld)}\n</script>\n` : ''}</head>
+<body${page.tool ? ` data-tool="${page.tool}"` : ''} data-guide="${to('guides/fix-json-errors/')}">
+${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
+<header class="site-head wrap">
+  <a class="brand" href="${to('')}" aria-label="${esc(h.homeAria)}"><span class="brand-mark" aria-hidden="true">${SHIELD}</span>Secure JSON</a>
+  <nav class="site-nav" aria-label="${esc(h.siteAria)}">
+    <a href="${to('guides/')}">${h.guides}</a>
+    <a href="${to('about/')}">${h.about}</a>
+    ${langMenu}
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="${esc(h.themeAria)}">
+      ${MOON}
+    </button>
+  </nav>
+</header>
+
+${main}
+${page.tool || page.article ? '\n' + AD_SLOT_2 + '\n' : ''}
+<footer class="site-foot wrap">
+  <p>${h.copyright}</p>
+  <nav aria-label="${esc(h.footerAria)}"><a href="${to('')}">${h.fFormatter}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('json-compare/')}">${h.fCompare}</a><a href="${to('guides/')}">${h.guides}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
+</footer>
+
+<script src="${rel(here, lang.dir) === './' ? '' : rel(here, lang.dir)}app.js"></script>
+</body>
+</html>
+`;
+}

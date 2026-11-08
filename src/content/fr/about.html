@@ -1,0 +1,31 @@
+<!--
+title: À propos de Secure JSON
+description: Secure JSON est un ensemble gratuit d’outils JSON qui fonctionnent entièrement dans votre navigateur. Votre JSON n’est jamais envoyé, journalisé ni collecté. Voici comment cela fonctionne et comment le vérifier.
+-->
+<h1>À propos de Secure JSON</h1>
+<p>Secure JSON est un ensemble d’outils JSON gratuits construit autour d’une promesse : <strong>le JSON que vous collez ne quitte jamais votre navigateur.</strong> Il rend le JSON lisible (<a href="@/">formater</a>), le rend compact (<a href="@/json-minifier/">minifier</a>), vous montre exactement où il est cassé et le corrige (valider), et montre ce qui a changé entre deux versions (<a href="@/json-compare/">comparer</a>).</p>
+<p>Le JSON, c’est là que vivent les données sensibles : réponses d’API avec des informations clients, fichiers de configuration avec des clés et des mots de passe, jetons, journaux. Beaucoup d’outils JSON en ligne envoient ce que vous collez à leur serveur pour le traiter, et certains le conservent. Secure JSON a été conçu pour que vous n’ayez jamais à vous poser la question.</p>
+
+<h2 id="privacy">La confidentialité dès la conception</h2>
+<ul>
+  <li><strong>Tout s’exécute dans votre navigateur.</strong> Le formatage, la validation, la correction et la comparaison sont réalisés par JavaScript sur votre propre appareil. Le site est un ensemble de fichiers statiques. Il n’existe aucun code côté serveur qui pourrait recevoir, traiter ou journaliser votre JSON.</li>
+  <li><strong>Rien de ce que vous collez n’est envoyé nulle part.</strong> Aucune requête ne transporte votre JSON : ni vers nous, ni vers un service d’analyse ou de journalisation.</li>
+  <li><strong>Rien n’est enregistré sans votre accord.</strong> Votre JSON n’est conservé que dans l’onglet en cours, pour que vous puissiez passer d’un outil à l’autre, et il est effacé quand vous fermez l’onglet. Si vous activez <em>Conserver mon JSON après la fermeture de l’onglet</em>, il est enregistré uniquement sur votre appareil, et <em>Effacer</em> le supprime.</li>
+  <li><strong>Fonctionne hors ligne.</strong> Une fois une page chargée, vous pouvez vous déconnecter d’internet et continuer à travailler.</li>
+</ul>
+<h3>Vérifiez par vous-même</h3>
+<p>Vous n’avez pas à nous croire sur parole. Ouvrez les outils de développement de votre navigateur (<kbd>F12</kbd>), allez dans l’onglet <em>Réseau</em>, puis collez, formatez et comparez du JSON : aucune requête ne le contient. Ou chargez la page, coupez votre Wi-Fi et constatez que chaque outil fonctionne toujours.</p>
+<p>Le site est gratuit parce qu’il affiche des publicités. Les publicités utilisent des cookies comme décrit dans la <a href="@/privacy/">politique de confidentialité</a>, mais cela concerne votre visite, pas vos données : Secure JSON ne transmet jamais le JSON que vous collez à une régie publicitaire ni à qui que ce soit.</p>
+
+<h2>Ce qui le distingue</h2>
+<ul>
+  <li><strong>Des messages d’erreur clairs.</strong> Au lieu de « Unexpected token », vous obtenez la ligne, la colonne et une explication simple, comme « Virgule finale avant ]. Supprimez la dernière virgule. »</li>
+  <li><strong>Une réparation en un clic.</strong> Les virgules finales, les apostrophes, les commentaires, les valeurs Python et d’autres erreurs courantes peuvent être corrigés automatiquement, avec la liste exacte des modifications et un bouton Annuler.</li>
+  <li><strong>Des nombres exacts.</strong> Le formatage et la minification recopient les nombres caractère par caractère, donc les longs identifiants ne sont pas arrondis.</li>
+  <li><strong>Une vraie comparaison des données.</strong> Le comparateur associe les clés par leur nom, donc des clés réordonnées ou une indentation différente n’apparaissent pas comme des modifications.</li>
+  <li><strong>Fonctionne hors ligne.</strong> Une fois la page chargée, vous pouvez vous déconnecter et continuer à travailler.</li>
+</ul>
+<p>Les <a href="@/guides/">guides</a> traitent des problèmes les plus fréquents avec JSON, des erreurs d’analyse aux grands nombres qui perdent en précision.</p>
+
+<h2 id="contact">Contact</h2>
+<p>Vous avez trouvé un bug ou vous avez une idée de fonctionnalité ? Écrivez à <a href="mailto:contact@securejson.com">contact@securejson.com</a>. Je lis chaque message.</p>

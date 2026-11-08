@@ -1,0 +1,41 @@
+<!--
+title: Minificatore Secure JSON: comprimi JSON in privato nel tuo browser
+description: Minifica e valida JSON senza inviarlo da nessuna parte. Rimuovi gli spazi superflui e scopri quanti byte hai risparmiato. I tuoi dati non vengono mai caricati, registrati o raccolti.
+h1: Il minificatore JSON sicuro. Rimuovi ogni spazio di cui JSON non ha bisogno e controlla gli errori, senza inviare nulla da nessuna parte.
+appName: Secure JSON – Minificatore
+-->
+<h2>Cosa fa la minificazione del JSON</h2>
+<p>La minificazione rimuove gli spazi tra i valori: spazi, tabulazioni e a capo che servono solo a rendere il JSON leggibile per le persone. Gli spazi all’interno delle stringhe vengono mantenuti, perché fanno parte dei tuoi dati. Una volta analizzato, il risultato produce esattamente gli stessi dati dell’originale: è solo più piccolo.</p>
+<p>Quanto più piccolo dipende dalla formattazione. Un file con rientro di 4 spazi e molto annidato si riduce spesso del 30–50%. Un file già compatto cambia appena. La barra di stato mostra la dimensione prima e dopo, così vedi il risparmio.</p>
+
+<h2>Quando minificare il JSON</h2>
+<ul>
+  <li><strong>Quando invii JSON in rete.</strong> Risposte delle API, webhook e messaggi in coda diventano più piccoli e più veloci da trasmettere.</li>
+  <li><strong>Quando memorizzi JSON.</strong> Colonne di database, voci di cache e righe di log occupano meno spazio.</li>
+  <li><strong>Quando incorpori JSON.</strong> Una sola riga è più facile da inserire in una variabile d’ambiente, in un argomento da riga di comando o in un attributo HTML.</li>
+</ul>
+<p>Mantieni la versione leggibile per tutto ciò che le persone modificano a mano, come i file di configurazione in un repository. Puoi sempre <a href="@/">formattare</a> di nuovo un JSON minificato.</p>
+
+<h2>Minificare o usare gzip?</h2>
+<p>Se il tuo server web comprime già le risposte con gzip o Brotli, la minificazione fa risparmiare meno di quanto potresti aspettarti, perché la compressione gestisce già bene gli spazi ripetuti. Usarle entrambe dà comunque il risultato più piccolo. Dove non c’è compressione, come per i dati salvati in un database o in localStorage, la minificazione fa una differenza maggiore.</p>
+
+<h2>Minificare JSON dal codice</h2>
+<p>In JavaScript, <code>JSON.stringify(JSON.parse(text))</code> produce la forma più compatta. In Python usa <code>json.dumps(data, separators=(",", ":"))</code>, perché l’impostazione predefinita aggiunge uno spazio dopo ogni virgola e ogni due punti. Da riga di comando, <code>jq -c . file.json</code> fa la stessa cosa. Altri esempi sono in <a href="@/guides/pretty-print-json/">Come formattare e minificare JSON</a>.</p>
+
+<h2>Domande</h2>
+<details>
+  <summary>La minificazione modifica i miei dati?</summary>
+  <p>No. Vengono rimossi solo gli spazi al di fuori delle stringhe. I numeri vengono copiati carattere per carattere, quindi gli ID lunghi non vengono arrotondati.</p>
+</details>
+<details>
+  <summary>I miei dati vengono inviati a un server?</summary>
+  <p>No. La minificazione avviene nel tuo browser con JavaScript, e nulla di ciò che incolli viene caricato, registrato o raccolto. Il tuo JSON resta solo in questa scheda, a meno che tu non attivi <em>Conserva il mio JSON dopo la chiusura della scheda</em>. <a href="@/about/#privacy">Come Secure JSON protegge i tuoi dati</a>.</p>
+</details>
+<details>
+  <summary>E se il mio JSON contiene un errore?</summary>
+  <p>Lo strumento segnala il problema, spiega come correggerlo e, per gli errori comuni come virgole finali, apici singoli o commenti, offre un pulsante <em>Correggi automaticamente</em>. Il risultato compare non appena il JSON è valido.</p>
+</details>
+<details>
+  <summary>Cosa fa qui “Ordina chiavi”?</summary>
+  <p>Mette in ordine alfabetico le chiavi di ogni oggetto prima della minificazione. Due documenti con gli stessi dati producono così esattamente lo stesso output, il che è utile per la cache e per verificare se i dati sono cambiati.</p>
+</details>

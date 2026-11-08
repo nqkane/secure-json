@@ -1,0 +1,72 @@
+<!--
+title: JSON で大きな数値が変わってしまう理由と、正確に保つ方法 | Secure JSON
+description: JSON.parse で 12345678901234567890 が 12345678901234567000 になる理由、Number.MAX_SAFE_INTEGER の意味、そして ID や金額を正確に保つ 4 つの方法。
+crumb: 大きな数値
+h1: JSON で大きな数値が変わってしまう理由と、正確に保つ方法
+headline: JSON で大きな数値が変わってしまう理由と、正確に保つ方法
+-->
+<p>ブラウザーのコンソールで次を試してみてください：</p>
+<pre><code>JSON.parse('{"id": 12345678901234567890}').id
+// 12345678901234567000</code></pre>
+<p>末尾の数桁が変わっているのに、エラーは出ません。その数値が注文やユーザーの ID だったら、コードは別のレコードを指してしまいます。このガイドでは、その理由と防ぎ方を説明します。</p>
+
+<h2>なぜ起こるのか</h2>
+<p>JSON の形式そのものには数値の大きさの制限はありません。制限は、それを読むプログラムにあります。JavaScript はすべての数値を 64 ビット浮動小数点数（IEEE 754 の「double」）として保持し、桁を表すのに使えるのは 53 ビットです。2<sup>53</sup> − 1 までの整数なら正確に保持できます：</p>
+<pre><code>Number.MAX_SAFE_INTEGER   // 9007199254740991
+
+JSON.parse('9007199254740993')   // 9007199254740992  （1 ずれる）</code></pre>
+<p>それを超えると、表現できる数値どうしの間隔が 1 より大きくなるため、パーサーは保持できる最も近い数値に丸めます。JSON の標準（<a href="https://www.rfc-editor.org/rfc/rfc8259#section-6">RFC 8259 の第 6 節</a>）はまさにこの点を警告しており、どこでも動くデータにしたいならこの範囲内に収めるよう勧めています。</p>
+<p>同じ丸めは小数にも影響し、<code>0.1 + 0.2</code> が <code>0.30000000000000004</code> になるのはそのためです。価格などの金額にとっても、ID と同じくらい重要な問題です。</p>
+
+<h2>実際に問題になる場面</h2>
+<ul>
+  <li><strong>64 ビットの ID。</strong>データベースは ID に 64 ビット整数（<code>BIGINT</code>）を使い、Twitter や Discord の「snowflake」ID のような方式は 2<sup>53</sup> をはるかに超える数値を生成します。Twitter の API が <code>id</code> と並んで <code>id_str</code> フィールドを追加したのも、Discord が ID を文字列で送るのもこのためです。</li>
+  <li><strong>往復するデータ。</strong>Java、Go、Python のバックエンドが正確な数値を送り、JavaScript のフロントエンドがそれを丸めて、間違った値を送り返します。</li>
+  <li><strong>ツール。</strong>JavaScript で JSON を解析するツールは、保存し直すときに数値を変えてしまうことがあります。整形ツールが数値をテキストのままコピーするか確認しましょう。このサイトの <a href="@/">整形ツール</a> と <a href="@/json-minifier/">圧縮ツール</a> はそうしていますが、キーの並べ替えと比較ツールは違います。</li>
+</ul>
+
+<h2>解決策 1：大きな数値は文字列で送る</h2>
+<p>最も確実な解決策は、JSON を生成する側にあります：ID を文字列として送ることです。</p>
+<pre><code>{"id": "12345678901234567890", "amount": "19.99"}</code></pre>
+<p>文字列ならどの言語のどのパーサーでも変わりません。そもそも ID はラベルであり、誰も算術演算には使いません。多くのフレームワークにはそのためのオプションがあります。Go では構造体タグに <code>string</code> オプションを追加します：<code>ID int64 `json:"id,string"`</code>。Node.js 用の PostgreSQL ドライバー <code>pg</code> は、この理由から <code>BIGINT</code> 列をデフォルトで文字列として返します。</p>
+<p>金額は、最小単位の整数（<code>1999</code> セントなど）か 10 進数の文字列（<code>"19.99"</code>）で送り、計算には decimal 型を使いましょう。</p>
+
+<h2>解決策 2：reviver で元のテキストを読む</h2>
+<p>最近の JavaScript では、reviver 関数が各値の元のテキストを参照できるので、大きな整数を丸められる前に <code>BigInt</code> に変換できます：</p>
+<pre><code>const data = JSON.parse(text, (key, value, context) =>
+  typeof value === 'number' &amp;&amp; !Number.isSafeInteger(value) &amp;&amp;
+  context &amp;&amp; /^-?\d+$/.test(context.source)
+    ? BigInt(context.source)
+    : value
+);
+
+data.id   // 12345678901234567890n</code></pre>
+<p>この機能（<code>context</code> 引数と <code>JSON.rawJSON</code>）は、最新の Chrome、Edge、Firefox、Node.js で使えます。Safari や古いブラウザーで頼る前に、対応状況の表を確認してください。<code>context &amp;&amp;</code> のチェックがあるので、未対応の環境でもコードは安全で、従来どおりの動作になるだけです。</p>
+<p><code>JSON.stringify()</code> は <code>BigInt</code> の値を <code>TypeError: Do not know how to serialize a BigInt</code> で拒否します。生の数値として書き戻しましょう：</p>
+<pre><code>JSON.stringify(data, (key, value) =>
+  typeof value === 'bigint' ? JSON.rawJSON(value.toString()) : value
+);
+// {"id":12345678901234567890}</code></pre>
+
+<h2>解決策 3：ロスレスな JSON ライブラリを使う</h2>
+<p>古い環境向けには、数値を丸めずに解析するライブラリがあります：</p>
+<ul>
+  <li><a href="https://www.npmjs.com/package/lossless-json"><code>lossless-json</code></a> は、変換方法を決めるまで各数値を元のテキストのまま保持します。</li>
+  <li><a href="https://www.npmjs.com/package/json-bigint"><code>json-bigint</code></a> は <code>JSON.parse</code> と <code>JSON.stringify</code> をそのまま置き換え、大きな数値の型を使います。</li>
+</ul>
+<pre><code>import { parse, stringify } from 'lossless-json';
+
+const data = parse('{"id": 12345678901234567890}');
+stringify(data);   // '{"id":12345678901234567890}'  （変化なし）</code></pre>
+
+<h2>解決策 4：ほかの言語はたいてい最初から問題ない</h2>
+<p>Python の <code>int</code> には大きさの制限がないので、<code>json.loads()</code> は大きな整数を正確に保ちます。小数はやはり float として読まれるので、正確に保ちたいなら <code>Decimal</code> を使いましょう：</p>
+<pre><code>import json
+from decimal import Decimal
+
+data = json.loads('{"amount": 0.1}', parse_float=Decimal)
+data["amount"]   # Decimal('0.1')</code></pre>
+<p>Go の <code>encoding/json</code> は、<code>interface{}</code> にデコードすると数値が <code>float64</code> になるため丸めてしまいます。<code>decoder.UseNumber()</code> を呼ぶか、<code>int64</code> フィールドを持つ構造体にデコードしてください。Jackson などの Java のライブラリは、<code>BigInteger</code> と <code>BigDecimal</code> を使うように設定できます。</p>
+
+<h2>データを確認する方法</h2>
+<p>15 桁を超える整数を探しましょう。15 桁以下の整数はすべて安全で、16 桁になると安全なものとそうでないものがあります。JavaScript では <code>Number.isSafeInteger(n)</code> で数値が正確かどうかを確認できます。長い ID を含む 2 つの JSON ドキュメントを比較する場合は、テキストとして比較するか、ロスレスなツールを使ってください。JavaScript ベースの比較では、異なる 2 つの ID が等しいと判断されることがあります。<a href="@/guides/compare-json-files/">JSON ファイルを比較する方法</a> をご覧ください。</p>

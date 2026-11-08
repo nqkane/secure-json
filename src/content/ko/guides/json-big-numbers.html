@@ -1,0 +1,72 @@
+<!--
+title: JSON에서 큰 숫자가 바뀌는 이유와 정확하게 유지하는 방법 | Secure JSON
+description: JSON.parse가 12345678901234567890을 12345678901234567000으로 바꾸는 이유, Number.MAX_SAFE_INTEGER의 의미, 그리고 ID와 금액을 정확하게 유지하는 네 가지 방법.
+crumb: 큰 숫자
+h1: JSON에서 큰 숫자가 바뀌는 이유와 정확하게 유지하는 방법
+headline: JSON에서 큰 숫자가 바뀌는 이유와 정확하게 유지하는 방법
+-->
+<p>브라우저 콘솔에서 다음을 실행해 보세요:</p>
+<pre><code>JSON.parse('{"id": 12345678901234567890}').id
+// 12345678901234567000</code></pre>
+<p>마지막 몇 자리가 바뀌었는데 오류는 나지 않았습니다. 그 숫자가 주문이나 사용자 ID였다면, 이제 코드는 엉뚱한 레코드를 가리킵니다. 이 가이드에서는 그 이유와 피하는 방법을 설명합니다.</p>
+
+<h2>왜 이런 일이 생길까요</h2>
+<p>JSON 형식 자체에는 숫자 크기 제한이 없습니다. 제한은 그것을 읽는 프로그램에서 옵니다. JavaScript는 모든 숫자를 64비트 부동소수점 값(IEEE 754 "double")으로 저장하며, 자릿수를 위한 비트는 53개입니다. 2<sup>53</sup> − 1까지의 정수는 정확하게 저장할 수 있습니다:</p>
+<pre><code>Number.MAX_SAFE_INTEGER   // 9007199254740991
+
+JSON.parse('9007199254740993')   // 9007199254740992  (1만큼 틀림)</code></pre>
+<p>그보다 크면 표현할 수 있는 숫자 사이의 간격이 1보다 커지므로, 파서는 저장할 수 있는 가장 가까운 숫자로 반올림합니다. JSON 표준(<a href="https://www.rfc-editor.org/rfc/rfc8259#section-6">RFC 8259 6절</a>)은 바로 이 점을 경고하며, 어디서나 작동하는 데이터를 원한다면 이 범위 안에 머물라고 권합니다.</p>
+<p>같은 반올림이 소수에도 영향을 주며, <code>0.1 + 0.2</code>가 <code>0.30000000000000004</code>가 되는 것도 그 때문입니다. 가격 같은 금액에서도 ID만큼이나 중요한 문제입니다.</p>
+
+<h2>실제로 문제가 되는 곳</h2>
+<ul>
+  <li><strong>64비트 ID.</strong> 데이터베이스는 ID에 64비트 정수(<code>BIGINT</code>)를 쓰며, Twitter와 Discord의 "snowflake" ID 같은 방식은 2<sup>53</sup>을 훨씬 넘는 숫자를 만듭니다. Twitter API가 <code>id</code> 옆에 <code>id_str</code> 필드를 추가한 것도, Discord가 ID를 문자열로 보내는 것도 이 때문입니다.</li>
+  <li><strong>왕복 전송.</strong> Java, Go, Python 백엔드가 정확한 숫자를 보내면, JavaScript 프런트엔드가 이를 반올림한 뒤 틀린 값을 다시 보냅니다.</li>
+  <li><strong>도구.</strong> JavaScript로 JSON을 파싱하는 도구는 다시 저장할 때 숫자를 바꿀 수 있습니다. 사용하는 포맷터가 숫자를 텍스트 그대로 복사하는지 확인하세요. 이 사이트의 <a href="@/">포맷터</a>와 <a href="@/json-minifier/">압축기</a>는 그렇게 하지만, 키 정렬과 비교 도구는 그렇지 않습니다.</li>
+</ul>
+
+<h2>해결책 1: 큰 숫자는 문자열로 보내기</h2>
+<p>가장 확실한 해결책은 JSON을 만드는 쪽에 있습니다: ID를 문자열로 보내는 것입니다.</p>
+<pre><code>{"id": "12345678901234567890", "amount": "19.99"}</code></pre>
+<p>문자열은 어떤 언어의 어떤 파서에서도 그대로 유지됩니다. 어차피 ID는 레이블이고, 아무도 산술 연산에 쓰지 않습니다. 많은 프레임워크에 이를 위한 옵션이 있습니다. Go에서는 구조체 태그에 <code>string</code> 옵션을 추가하세요: <code>ID int64 `json:"id,string"`</code>. Node.js용 PostgreSQL 드라이버 <code>pg</code>는 이런 이유로 <code>BIGINT</code> 열을 기본적으로 문자열로 반환합니다.</p>
+<p>금액은 센트 단위의 정수(<code>1999</code>)나 10진수 문자열(<code>"19.99"</code>)로 보내고, 계산할 때는 decimal 타입을 쓰세요.</p>
+
+<h2>해결책 2: reviver로 원본 텍스트 읽기</h2>
+<p>최신 JavaScript에서는 reviver 함수가 각 값의 원본 텍스트를 볼 수 있으므로, 큰 정수가 반올림되기 전에 <code>BigInt</code>로 바꿀 수 있습니다:</p>
+<pre><code>const data = JSON.parse(text, (key, value, context) =>
+  typeof value === 'number' &amp;&amp; !Number.isSafeInteger(value) &amp;&amp;
+  context &amp;&amp; /^-?\d+$/.test(context.source)
+    ? BigInt(context.source)
+    : value
+);
+
+data.id   // 12345678901234567890n</code></pre>
+<p>이 기능(<code>context</code> 인수와 <code>JSON.rawJSON</code>)은 최신 Chrome, Edge, Firefox, Node.js에서 쓸 수 있습니다. Safari나 오래된 브라우저에서 의존하기 전에 호환성 표를 확인하세요. <code>context &amp;&amp;</code> 검사 덕분에 지원하지 않는 곳에서도 코드는 안전하며, 기존 동작을 그대로 얻을 뿐입니다.</p>
+<p><code>JSON.stringify()</code>는 <code>BigInt</code> 값을 <code>TypeError: Do not know how to serialize a BigInt</code>로 거부합니다. 원시 숫자로 다시 써 주세요:</p>
+<pre><code>JSON.stringify(data, (key, value) =>
+  typeof value === 'bigint' ? JSON.rawJSON(value.toString()) : value
+);
+// {"id":12345678901234567890}</code></pre>
+
+<h2>해결책 3: 무손실 JSON 라이브러리 사용</h2>
+<p>오래된 환경에서는 숫자를 반올림하지 않고 파싱하는 라이브러리가 있습니다:</p>
+<ul>
+  <li><a href="https://www.npmjs.com/package/lossless-json"><code>lossless-json</code></a>은 변환 방법을 정할 때까지 각 숫자를 원본 텍스트로 보관합니다.</li>
+  <li><a href="https://www.npmjs.com/package/json-bigint"><code>json-bigint</code></a>는 <code>JSON.parse</code>와 <code>JSON.stringify</code>를 그대로 대체하며 큰 숫자 타입을 씁니다.</li>
+</ul>
+<pre><code>import { parse, stringify } from 'lossless-json';
+
+const data = parse('{"id": 12345678901234567890}');
+stringify(data);   // '{"id":12345678901234567890}'  (변화 없음)</code></pre>
+
+<h2>해결책 4: 다른 언어는 대개 기본적으로 괜찮습니다</h2>
+<p>Python의 <code>int</code>에는 크기 제한이 없으므로 <code>json.loads()</code>는 큰 정수를 정확하게 유지합니다. 소수는 여전히 float로 읽히므로, 정확하게 유지하려면 <code>Decimal</code>을 쓰세요:</p>
+<pre><code>import json
+from decimal import Decimal
+
+data = json.loads('{"amount": 0.1}', parse_float=Decimal)
+data["amount"]   # Decimal('0.1')</code></pre>
+<p>Go의 <code>encoding/json</code>은 <code>interface{}</code>로 디코딩할 때 숫자가 <code>float64</code>가 되므로 반올림합니다. <code>decoder.UseNumber()</code>를 호출하거나 <code>int64</code> 필드를 가진 구조체로 디코딩하세요. Jackson 같은 Java 라이브러리는 <code>BigInteger</code>와 <code>BigDecimal</code>을 쓰도록 설정할 수 있습니다.</p>
+
+<h2>데이터 확인 방법</h2>
+<p>15자리보다 긴 정수를 찾아보세요. 15자리 이하의 정수는 모두 안전하고, 16자리부터는 안전한 것도 있고 아닌 것도 있습니다. JavaScript에서는 <code>Number.isSafeInteger(n)</code>로 숫자가 정확한지 알 수 있습니다. 긴 ID가 있는 두 JSON 문서를 비교한다면 텍스트로 비교하거나 무손실 도구를 쓰세요. JavaScript 기반 비교에서는 서로 다른 두 ID가 같다고 판단될 수 있습니다. <a href="@/guides/compare-json-files/">JSON 파일을 비교하는 방법</a>을 참고하세요.</p>

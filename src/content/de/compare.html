@@ -1,0 +1,38 @@
+<!--
+title: Secure JSON Vergleich: Zwei JSON-Dateien privat im Browser vergleichen
+description: Zwei JSON-Dokumente vergleichen, ohne sie irgendwohin zu senden. Sieh, was hinzugefügt, entfernt und geändert wurde, unabhängig von Schlüsselreihenfolge und Formatierung. Deine Daten werden nie hochgeladen, protokolliert oder gesammelt.
+h1: Der sichere JSON-Vergleich. Sieh, was zwischen zwei Dokumenten hinzugefügt, entfernt und geändert wurde, ohne eines davon irgendwohin zu senden.
+appName: Secure JSON Vergleich
+-->
+<h2>So vergleichst du zwei JSON-Dokumente</h2>
+<p>Füge links das ursprüngliche JSON und rechts die geänderte Fassung ein oder ziehe je eine Datei auf die Felder. Die Unterschiede erscheinen während der Eingabe darunter: hinzugefügte Werte in Grün, entfernte in Rot und geänderte in Gelb. Schalte <em>Nur Unterschiede anzeigen</em> ein, um lange unveränderte Abschnitte auszublenden, und klicke auf einen Pfad in der Liste der Änderungen, um dorthin zu springen.</p>
+
+<h2>Warum ein Datenvergleich besser ist als ein Textvergleich</h2>
+<p>Ein normaler Textvergleich wie <code>git diff</code> vergleicht Zeilen. Bei JSON erzeugt das Rauschen: Hat ein Tool die Datei mit anderer Einrückung neu geschrieben oder die Schlüssel umsortiert, sieht jede Zeile geändert aus, obwohl die Daten gleich sind.</p>
+<p>Dieses Tool parst zuerst beide Dokumente und vergleicht dann die Werte. Schlüssel werden über ihren Namen zugeordnet, daher sind <code>{"a":1,"b":2}</code> und <code>{"b":2,"a":1}</code> gleich. Zahlen werden nach ihrem Wert verglichen, also sind auch <code>1.0</code> und <code>1</code> gleich. Übrig bleiben nur die Änderungen, die zählen.</p>
+
+<h2>Wie Änderungen angezeigt werden</h2>
+<ul>
+  <li><strong>Hinzugefügt</strong>: Ein Schlüssel oder Array-Element existiert nur im geänderten Dokument.</li>
+  <li><strong>Entfernt</strong>: Es existiert nur im Original.</li>
+  <li><strong>Geändert</strong>: Es existiert in beiden, aber der Wert unterscheidet sich, auch bei einem Typwechsel wie von <code>"8080"</code> zu <code>8080</code>.</li>
+</ul>
+<p>Jede Änderung wird mit ihrem Pfad aufgeführt, etwa <code>$.database.pool</code> oder <code>$.items[2].price</code>, wobei <code>$</code> die oberste Ebene des Dokuments ist. Es sind dieselben Pfade, die JSONPath-Tools verwenden.</p>
+
+<h2>Arrays werden der Reihe nach verglichen</h2>
+<p>In JSON gehört die Reihenfolge der Array-Elemente zu den Daten, also wird Element 0 mit Element 0 verglichen, Element 1 mit Element 1 und so weiter. Wurde am Anfang eines Arrays ein Element eingefügt, erscheinen alle folgenden Elemente als geändert. Wenn die Reihenfolge für deine Daten keine Rolle spielt, sortiere beide Arrays vor dem Vergleich auf dieselbe Weise.</p>
+<p>Willst du JSON stattdessen in einem Skript oder einem CI-Job vergleichen? Siehe <a href="@/guides/compare-json-files/">JSON-Dateien auf der Kommandozeile, in Python und in JavaScript vergleichen</a>.</p>
+
+<h2>Fragen</h2>
+<details>
+  <summary>Werden meine Daten an einen Server gesendet?</summary>
+  <p>Nein. Beide Dokumente werden in deinem Browser geparst und verglichen, und nichts wird hochgeladen, protokolliert oder gesammelt. Deshalb kannst du bedenkenlos Produktionskonfigurationen, API-Antworten mit Kundendaten oder Dateien mit Geheimnissen vergleichen. <a href="@/about/#privacy">Wie Secure JSON deine Daten schützt</a>.</p>
+</details>
+<details>
+  <summary>Werden große Zahlen exakt verglichen?</summary>
+  <p>Der Vergleich liest Zahlen als JavaScript-Zahlen, daher können Ganzzahlen über 9.007.199.254.740.991 an Genauigkeit verlieren, und zwei sehr lange IDs, die sich nur in den letzten Ziffern unterscheiden, können gleich aussehen. <a href="@/guides/json-big-numbers/">Warum das passiert</a>.</p>
+</details>
+<details>
+  <summary>Was, wenn eine Seite einen Fehler hat?</summary>
+  <p>Das Tool sagt dir, welche Seite betroffen ist, und nennt Zeile und Spalte des Problems. Behebe es oder füge es zur genaueren Prüfung in den <a href="@/">JSON-Formatierer</a> ein.</p>
+</details>

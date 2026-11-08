@@ -1,0 +1,38 @@
+<!--
+title: Confronto Secure JSON: confronta due file JSON in privato nel tuo browser
+description: Confronta due documenti JSON senza inviarli da nessuna parte. Scopri cosa è stato aggiunto, rimosso e modificato, ignorando l’ordine delle chiavi e la formattazione. I tuoi dati non vengono mai caricati, registrati o raccolti.
+h1: Lo strumento di confronto JSON sicuro. Scopri cosa è stato aggiunto, rimosso e modificato tra due documenti, senza inviare nessuno dei due da nessuna parte.
+appName: Secure JSON – Confronto
+-->
+<h2>Come confrontare due documenti JSON</h2>
+<p>Incolla il JSON originale a sinistra e la versione modificata a destra, oppure trascina un file su ciascun riquadro. Le differenze compaiono sotto mentre scrivi: i valori aggiunti in verde, quelli rimossi in rosso e quelli modificati in giallo. Attiva <em>Mostra solo le differenze</em> per nascondere i lunghi tratti invariati, e fai clic su un percorso nell’elenco delle modifiche per raggiungerlo.</p>
+
+<h2>Perché un confronto dei dati è meglio di un confronto del testo</h2>
+<p>Un normale confronto di testo, come <code>git diff</code>, confronta le righe. Con il JSON questo genera rumore: se uno strumento ha riscritto il file con un rientro diverso, o ha cambiato l’ordine delle chiavi, ogni riga sembra modificata anche se i dati sono gli stessi.</p>
+<p>Questo strumento prima analizza entrambi i documenti e poi confronta i valori. Le chiavi vengono abbinate per nome, quindi <code>{"a":1,"b":2}</code> e <code>{"b":2,"a":1}</code> sono uguali. I numeri vengono confrontati per valore, quindi anche <code>1.0</code> e <code>1</code> sono uguali. Restano solo le modifiche che contano.</p>
+
+<h2>Come vengono segnalate le modifiche</h2>
+<ul>
+  <li><strong>Aggiunto</strong>: una chiave o un elemento di array esiste solo nel documento modificato.</li>
+  <li><strong>Rimosso</strong>: esiste solo nell’originale.</li>
+  <li><strong>Modificato</strong>: esiste in entrambi ma il valore è diverso, compreso un cambio di tipo, come da <code>"8080"</code> a <code>8080</code>.</li>
+</ul>
+<p>Ogni modifica è elencata con il suo percorso, come <code>$.database.pool</code> o <code>$.items[2].price</code>, dove <code>$</code> indica la radice del documento. Sono gli stessi percorsi usati dagli strumenti JSONPath.</p>
+
+<h2>Gli array vengono confrontati in ordine</h2>
+<p>In JSON l’ordine degli elementi di un array fa parte dei dati, quindi l’elemento 0 viene confrontato con l’elemento 0, l’elemento 1 con l’elemento 1 e così via. Se un elemento è stato inserito all’inizio di un array, tutti gli elementi successivi risulteranno modificati. Quando l’ordine non conta per i tuoi dati, ordina entrambi gli array allo stesso modo prima del confronto.</p>
+<p>Vuoi invece confrontare JSON in uno script o in un job di CI? Leggi <a href="@/guides/compare-json-files/">Come confrontare file JSON da riga di comando, in Python e in JavaScript</a>.</p>
+
+<h2>Domande</h2>
+<details>
+  <summary>I miei dati vengono inviati a un server?</summary>
+  <p>No. Entrambi i documenti vengono analizzati e confrontati nel tuo browser, e nulla viene caricato, registrato o raccolto. Per questo puoi confrontare in sicurezza configurazioni di produzione, risposte delle API con dati dei clienti o file che contengono segreti. <a href="@/about/#privacy">Come Secure JSON protegge i tuoi dati</a>.</p>
+</details>
+<details>
+  <summary>I numeri grandi vengono confrontati con esattezza?</summary>
+  <p>Il confronto legge i numeri come numeri JavaScript, quindi gli interi superiori a 9.007.199.254.740.991 possono perdere precisione, e due ID molto lunghi che differiscono solo nelle ultime cifre possono sembrare uguali. <a href="@/guides/json-big-numbers/">Perché succede</a>.</p>
+</details>
+<details>
+  <summary>E se uno dei due lati contiene un errore?</summary>
+  <p>Lo strumento ti dice quale lato, insieme alla riga e alla colonna del problema. Correggilo, oppure incollalo nel <a href="@/">formattatore JSON</a> per esaminarlo meglio.</p>
+</details>

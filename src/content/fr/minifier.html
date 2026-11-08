@@ -1,0 +1,41 @@
+<!--
+title: Minificateur Secure JSON : compressez du JSON en privé dans votre navigateur
+description: Minifiez et validez du JSON sans l’envoyer nulle part. Supprimez les espaces inutiles et voyez combien d’octets vous avez économisés. Vos données ne sont jamais envoyées, journalisées ni collectées.
+h1: Le minificateur JSON sécurisé. Retirez chaque espace dont JSON n’a pas besoin et vérifiez les erreurs, sans rien envoyer nulle part.
+appName: Secure JSON – Minificateur
+-->
+<h2>Ce que fait la minification du JSON</h2>
+<p>La minification supprime les espaces entre les valeurs : espaces, tabulations et sauts de ligne qui ne servent qu’à rendre le JSON lisible par des humains. Les espaces à l’intérieur des chaînes sont conservées, car elles font partie de vos données. Une fois analysé, le résultat donne exactement les mêmes données que l’original ; il est simplement plus petit.</p>
+<p>Le gain dépend de la mise en forme. Un fichier indenté avec 4 espaces et profondément imbriqué réduit souvent de 30 à 50 %. Un fichier déjà compact change à peine. La barre d’état affiche la taille avant et après, pour que vous voyiez l’économie réalisée.</p>
+
+<h2>Quand minifier du JSON</h2>
+<ul>
+  <li><strong>Pour envoyer du JSON sur un réseau.</strong> Les réponses d’API, les webhooks et les messages d’une file d’attente sont plus petits et plus rapides à transmettre.</li>
+  <li><strong>Pour stocker du JSON.</strong> Les colonnes de base de données, les entrées de cache et les lignes de journal prennent moins de place.</li>
+  <li><strong>Pour intégrer du JSON.</strong> Une seule ligne est plus facile à placer dans une variable d’environnement, un argument de ligne de commande ou un attribut HTML.</li>
+</ul>
+<p>Gardez la version lisible pour tout ce que des humains modifient à la main, comme les fichiers de configuration d’un dépôt. Vous pouvez toujours <a href="@/">reformater</a> du JSON minifié.</p>
+
+<h2>Minifier ou gzip ?</h2>
+<p>Si votre serveur web compresse déjà les réponses avec gzip ou Brotli, la minification fait gagner moins que prévu, car la compression gère déjà bien les espaces répétées. Les deux combinés donnent tout de même le plus petit résultat. Là où il n’y a pas de compression, comme pour des données stockées dans une base de données ou dans localStorage, la minification fait une plus grande différence.</p>
+
+<h2>Minifier du JSON depuis du code</h2>
+<p>En JavaScript, <code>JSON.stringify(JSON.parse(text))</code> donne la forme la plus compacte. En Python, utilisez <code>json.dumps(data, separators=(",", ":"))</code>, car par défaut une espace est ajoutée après chaque virgule et chaque deux-points. En ligne de commande, <code>jq -c . file.json</code> fait la même chose. D’autres exemples se trouvent dans <a href="@/guides/pretty-print-json/">Formater et minifier du JSON</a>.</p>
+
+<h2>Questions</h2>
+<details>
+  <summary>La minification modifie-t-elle mes données ?</summary>
+  <p>Non. Seules les espaces situées hors des chaînes sont supprimées. Les nombres sont recopiés caractère par caractère, donc les longs identifiants ne sont pas arrondis.</p>
+</details>
+<details>
+  <summary>Mes données sont-elles envoyées à un serveur ?</summary>
+  <p>Non. La minification se fait dans votre navigateur en JavaScript, et rien de ce que vous collez n’est envoyé, journalisé ni collecté. Votre JSON n’est conservé que dans cet onglet, sauf si vous activez <em>Conserver mon JSON après la fermeture de l’onglet</em>. <a href="@/about/#privacy">Comment Secure JSON protège vos données</a>.</p>
+</details>
+<details>
+  <summary>Et si mon JSON contient une erreur ?</summary>
+  <p>L’outil signale le problème, explique comment le corriger et, pour les erreurs courantes comme les virgules finales, les apostrophes ou les commentaires, propose un bouton <em>Corriger automatiquement</em>. Le résultat s’affiche dès que le JSON est valide.</p>
+</details>
+<details>
+  <summary>Que fait « Trier les clés » ici ?</summary>
+  <p>Il classe les clés de chaque objet par ordre alphabétique avant la minification. Deux documents contenant les mêmes données produisent alors exactement le même résultat, ce qui est utile pour la mise en cache et pour vérifier si des données ont changé.</p>
+</details>

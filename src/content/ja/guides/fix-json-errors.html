@@ -1,0 +1,97 @@
+<!--
+title: よくある JSON エラーの直し方（「Unexpected token」など）| Secure JSON
+description: JavaScript と Python で出る Unexpected token、Unexpected end of JSON input、Expecting value などの JSON 解析エラーの意味と、それぞれの直し方。
+crumb: JSON エラー
+h1: よくある JSON エラーの直し方
+headline: よくある JSON エラーの直し方
+-->
+<p>JSON パーサーは厳格で、エラーメッセージはそっけないものです。「Unexpected token」は解析が<em>どこで</em>止まったかを教えてくれますが、<em>なぜ</em>止まったかは教えてくれません。このガイドでは、JavaScript と Python でよく見るメッセージについて、主な原因と直し方を説明します。</p>
+<p class="callout">問題を見つけるいちばん早い方法は、JSON を <a href="@/">JSON 整形・検証ツール</a> に貼り付けることです。正確な位置に印を付け、エラーをわかりやすく説明し、よくあるものはワンクリックで自動修正します。</p>
+
+<h2>まず位置を読む</h2>
+<p>ほとんどのメッセージには位置が含まれています。Chrome と Node.js の JavaScript は <code>at position 42</code> と表示し、これは先頭から 0 始まりで数えた文字数です。Firefox と Python は <code>line 3 column 15</code> のように行と列を示します。エラーはその位置か、そのすぐ手前にあります。パーサーが <code>}</code> について文句を言っているときは、本当の問題はその前のカンマであることがよくあります。</p>
+<p>正確な文言はブラウザーや実行環境のバージョンによって異なるため、実際のメッセージは以下と少し違うことがあります。</p>
+
+<h2>「Unexpected token &lt;」または「&lt;!DOCTYPE … is not valid JSON」</h2>
+<pre><code>SyntaxError: Unexpected token '&lt;', "&lt;!DOCTYPE "... is not valid JSON</code></pre>
+<p>Web で最も多い JSON エラーですが、問題は JSON ではありません。JSON の代わりに HTML ページを受け取っています。たいていは 404 ページ、ログインへのリダイレクト、またはサーバーのエラーページです。そしてコードがその HTML を解析しようとしたのです。</p>
+<p>解析する前にレスポンスを確認しましょう：</p>
+<pre><code>const res = await fetch('/api/orders');
+if (!res.ok) throw new Error('Request failed: ' + res.status);
+const type = res.headers.get('content-type') || '';
+if (!type.includes('application/json')) {
+  console.log(await res.text()); // サーバーが実際に送ってきた内容を確認
+  throw new Error('Expected JSON but got ' + type);
+}
+const data = await res.json();</code></pre>
+<p>よくある原因は、URL の間違い、<code>/api</code> プレフィックスの付け忘れ、セッション切れによるログインページへのリダイレクト、そして未知のパスに対して <code>index.html</code> を返す開発サーバーです。</p>
+
+<h2>「Unexpected end of JSON input」</h2>
+<pre><code>SyntaxError: Unexpected end of JSON input</code></pre>
+<p>JSON が完結する前に、パーサーがテキストの終わりに達しました。テキストが空か、途中で切れています。</p>
+<ul>
+  <li><strong>空のレスポンス。</strong><code>204 No Content</code> のレスポンスや空のボディに対して <code>res.json()</code> を呼ぶと、このエラーになります。先に <code>res.status</code> を確認するか、<code>res.text()</code> を読んで空でないときだけ解析してください。</li>
+  <li><strong>途中で切れたデータ。</strong>書き込みが途中までのファイル、長さ制限で切られたログの行、末尾が抜けたコピー＆ペーストなどです。末尾に <code>}</code> や <code>]</code> が足りないか確認しましょう。</li>
+  <li><strong><code>""</code> を解析している。</strong><code>JSON.parse(localStorage.getItem('x') || '')</code> は、何も保存されていないと失敗します。<code>'null'</code> や <code>'{}'</code> のような有効なデフォルト値を使ってください。</li>
+</ul>
+
+<h2>「"undefined" is not valid JSON」</h2>
+<pre><code>SyntaxError: "undefined" is not valid JSON</code></pre>
+<p><code>JSON.parse()</code> に値 <code>undefined</code> を渡したため、テキスト <code>"undefined"</code> に変換されました。存在しない localStorage のキー、欠けているプロパティ、何も返さない関数などで起こります。解析する前に値を確認してください。</p>
+
+<h2>Python の「Expecting value: line 1 column 1 (char 0)」</h2>
+<pre><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></pre>
+<p>上の 2 つのエラーの Python 版です。Python は最初の文字で JSON の値ではないものを見つけました。たいていは空文字列か HTML ページです。<code>requests</code> ライブラリを使っている場合は、<code>r.json()</code> を呼ぶ前に <code>r.status_code</code> と <code>r.text[:200]</code> を出力して、実際に受け取った内容を確認しましょう。</p>
+
+<h2>プロパティ名と引用符</h2>
+<pre><code>SyntaxError: Expected property name or '}' in JSON at position 1
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)</code></pre>
+<p>JSON では、すべてのキーと文字列をダブルクォートで囲む必要があります。以下はどれも無効です：</p>
+<pre><code>{name: "Ana"}          // 引用符のないキー
+{'name': 'Ana'}        // シングルクォート
+{"name": "Ana",}       // 末尾のカンマ</code></pre>
+<p>最後の例は多くの人を戸惑わせます。末尾のカンマがあるとパーサーは次のキーを待つため、プロパティ名がないと報告するのです。最近の Python（3.13 以降）は代わりに、よりわかりやすい <code>Illegal trailing comma before end of object</code> と表示します。</p>
+<p>データが Python のコードから来ている場合、よくある原因は <code>json.dumps(my_dict)</code> ではなく <code>str(my_dict)</code> と書いていることです。<code>str()</code> はシングルクォートと <code>True</code>/<code>None</code> を出力しますが、これらは JSON ではありません。</p>
+
+<h2>データの途中での「Unexpected token」</h2>
+<p>位置がドキュメントの途中を指している場合は、次のどれかを探してください：</p>
+<ul>
+  <li><strong>カンマの抜け</strong>：2 つの要素の間 <code>{"a": 1 "b": 2}</code>。</li>
+  <li><strong>コメント。</strong><code>// note</code> や <code>/* … */</code> は JSON では使えません。<code>tsconfig.json</code> や VS Code の設定のようなファイルは、コメントを許す JSONC という緩い形式を使っていますが、通常の JSON パーサーは拒否します。</li>
+  <li><strong>JavaScript の値</strong>で JSON にないもの：<code>undefined</code>、<code>NaN</code>、<code>Infinity</code>、関数。</li>
+  <li><strong>Python の値</strong>：<code>True</code>、<code>False</code>、<code>None</code> は <code>true</code>、<code>false</code>、<code>null</code> と書く必要があります。</li>
+  <li><strong>文字列の中の実際の改行。</strong>代わりに <code>\n</code> と書いてください。</li>
+  <li><strong>文字列の中のエスケープされていないダブルクォート</strong>：<code>"He said "hi""</code> は <code>"He said \"hi\""</code> にする必要があります。</li>
+  <li><strong>曲がった引用符</strong>：ワープロやチャットアプリから貼り付けた <code>“ ”</code> など。ダブルクォートに見えますが、別の文字です。</li>
+</ul>
+
+<h2>「Extra data」または「Unexpected non-whitespace character after JSON」</h2>
+<pre><code>json.decoder.JSONDecodeError: Extra data: line 2 column 1 (char 14)
+SyntaxError: Unexpected non-whitespace character after JSON at position 13</code></pre>
+<p>パーサーは JSON の値を 1 つ読み終えた後に、さらにテキストを見つけました。たいていは、入力に 1 行に 1 つずつ複数の JSON ドキュメントが入っています。この形式は JSON Lines（または NDJSON）と呼ばれ、ログやデータのエクスポートでよく使われます。1 行ずつ解析してください：</p>
+<pre><code>import json
+with open("events.jsonl") as f:
+    events = [json.loads(line) for line in f if line.strip()]</code></pre>
+<p>ドキュメントが 1 つのはずだった場合は、要素を配列で囲み、カンマで区切ってください：<code>[{...}, {...}]</code>。</p>
+
+<h2>「Unexpected UTF-8 BOM」</h2>
+<pre><code>json.decoder.JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)</code></pre>
+<p>Windows の一部のエディターは、ファイルの先頭に目に見えないバイトオーダーマーク（BOM）を付けます。Python はメッセージの中で解決策を示しています：<code>encoding="utf-8-sig"</code> でファイルを開いてください。JavaScript では、解析する前に <code>text.replace(/^&#92;uFEFF/, '')</code> で取り除きます。</p>
+
+<h2>文字列の中の JSON</h2>
+<p><code>JSON.parse()</code> は成功するのに、オブジェクトではなく <code>'{"a":1}'</code> のような文字列が返ってくる場合、JSON が二重にエンコードされています。<code>"{\"a\":1}"</code> のようにエスケープされた引用符がよく見られます。もう一度解析しましょう。さらに良いのは、すでに JSON 文字列になっている値に <code>JSON.stringify()</code> を呼んでいるコードを直すことです。</p>
+
+<h2>まとめ</h2>
+<table>
+  <thead><tr><th>メッセージ</th><th>最も多い原因</th></tr></thead>
+  <tbody>
+    <tr><td>Unexpected token &lt;</td><td>JSON の代わりに HTML ページを受け取った</td></tr>
+    <tr><td>Unexpected end of JSON input</td><td>空のテキスト、または途中で切れたテキスト</td></tr>
+    <tr><td>"undefined" is not valid JSON</td><td>存在しない値を解析した</td></tr>
+    <tr><td>Expecting value: line 1 column 1</td><td>空のレスポンスまたは HTML（Python）</td></tr>
+    <tr><td>Expected property name / double quotes</td><td>引用符のないキー、シングルクォート、末尾のカンマ</td></tr>
+    <tr><td>Extra data / non-whitespace after JSON</td><td>JSON Lines など、複数のドキュメント</td></tr>
+    <tr><td>Unexpected UTF-8 BOM</td><td>先頭にある目に見えないバイトオーダーマーク</td></tr>
+  </tbody>
+</table>
+<p>まだ解決しませんか？JSON を <a href="@/">検証ツール</a> に貼り付けて正確な位置を確認するか、<a href="@/guides/pretty-print-json/">JSON を整形する方法</a> を読んで、普段使うツールで問題を見つけやすくしましょう。</p>

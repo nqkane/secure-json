@@ -1,0 +1,38 @@
+<!--
+title: Comparateur Secure JSON : comparez deux fichiers JSON en privé dans votre navigateur
+description: Comparez deux documents JSON sans les envoyer nulle part. Voyez ce qui a été ajouté, supprimé et modifié, sans tenir compte de l’ordre des clés ni de la mise en forme. Vos données ne sont jamais envoyées, journalisées ni collectées.
+h1: Le comparateur JSON sécurisé. Voyez ce qui a été ajouté, supprimé et modifié entre deux documents, sans envoyer ni l’un ni l’autre nulle part.
+appName: Secure JSON – Comparateur
+-->
+<h2>Comment comparer deux documents JSON</h2>
+<p>Collez le JSON d’origine à gauche et la version modifiée à droite, ou déposez un fichier sur chaque zone. Les différences s’affichent en dessous au fil de la saisie : les valeurs ajoutées en vert, les valeurs supprimées en rouge et les valeurs modifiées en jaune. Activez <em>Afficher uniquement les différences</em> pour masquer les longues portions inchangées, et cliquez sur un chemin dans la liste des modifications pour y accéder.</p>
+
+<h2>Pourquoi une comparaison des données vaut mieux qu’une comparaison de texte</h2>
+<p>Une comparaison de texte classique, comme <code>git diff</code>, compare des lignes. Avec du JSON, cela crée du bruit : si un outil a réécrit le fichier avec une autre indentation, ou a changé l’ordre des clés, chaque ligne semble modifiée alors que les données sont identiques.</p>
+<p>Cet outil analyse d’abord les deux documents, puis compare les valeurs. Les clés sont associées par leur nom, donc <code>{"a":1,"b":2}</code> et <code>{"b":2,"a":1}</code> sont égaux. Les nombres sont comparés par leur valeur, donc <code>1.0</code> et <code>1</code> sont égaux aussi. Il ne reste que les modifications qui comptent.</p>
+
+<h2>Comment les modifications sont signalées</h2>
+<ul>
+  <li><strong>Ajouté</strong> : une clé ou un élément de tableau n’existe que dans le document modifié.</li>
+  <li><strong>Supprimé</strong> : il n’existe que dans l’original.</li>
+  <li><strong>Modifié</strong> : il existe des deux côtés mais la valeur diffère, y compris en cas de changement de type, comme de <code>"8080"</code> à <code>8080</code>.</li>
+</ul>
+<p>Chaque modification est listée avec son chemin, comme <code>$.database.pool</code> ou <code>$.items[2].price</code>, où <code>$</code> désigne la racine du document. Ce sont les mêmes chemins que ceux des outils JSONPath.</p>
+
+<h2>Les tableaux sont comparés dans l’ordre</h2>
+<p>En JSON, l’ordre des éléments d’un tableau fait partie des données : l’élément 0 est donc comparé à l’élément 0, l’élément 1 à l’élément 1, et ainsi de suite. Si un élément a été inséré au début d’un tableau, tous les éléments suivants apparaîtront comme modifiés. Quand l’ordre n’a pas d’importance pour vos données, triez les deux tableaux de la même façon avant de les comparer.</p>
+<p>Vous voulez plutôt comparer du JSON dans un script ou une tâche CI ? Consultez <a href="@/guides/compare-json-files/">Comparer des fichiers JSON en ligne de commande, en Python et en JavaScript</a>.</p>
+
+<h2>Questions</h2>
+<details>
+  <summary>Mes données sont-elles envoyées à un serveur ?</summary>
+  <p>Non. Les deux documents sont analysés et comparés dans votre navigateur, et rien n’est envoyé, journalisé ni collecté. Vous pouvez donc comparer en toute sécurité des configurations de production, des réponses d’API contenant des données clients ou des fichiers contenant des secrets. <a href="@/about/#privacy">Comment Secure JSON protège vos données</a>.</p>
+</details>
+<details>
+  <summary>Les grands nombres sont-ils comparés exactement ?</summary>
+  <p>Le comparateur lit les nombres comme des nombres JavaScript, donc les entiers supérieurs à 9 007 199 254 740 991 peuvent perdre en précision, et deux identifiants très longs qui ne diffèrent que par leurs derniers chiffres peuvent sembler égaux. <a href="@/guides/json-big-numbers/">Pourquoi cela arrive</a>.</p>
+</details>
+<details>
+  <summary>Et si un côté contient une erreur ?</summary>
+  <p>L’outil vous indique quel côté, ainsi que la ligne et la colonne du problème. Corrigez-le, ou collez-le dans le <a href="@/">formateur JSON</a> pour l’examiner de plus près.</p>
+</details>

@@ -1,0 +1,31 @@
+<!--
+title: Acerca de Secure JSON
+description: Secure JSON es un conjunto gratuito de herramientas JSON que funcionan por completo en tu navegador. Tu JSON nunca se sube, se registra ni se recopila. Así es como funciona y cómo comprobarlo.
+-->
+<h1>Acerca de Secure JSON</h1>
+<p>Secure JSON es un conjunto de herramientas JSON gratuitas construido en torno a una promesa: <strong>el JSON que pegas nunca sale de tu navegador.</strong> Hace que el JSON sea legible (<a href="@/">formatear</a>), lo hace pequeño (<a href="@/json-minifier/">minificar</a>), te dice exactamente dónde está roto y lo corrige (validar), y muestra qué ha cambiado entre dos versiones (<a href="@/json-compare/">comparar</a>).</p>
+<p>En el JSON viven datos sensibles: respuestas de API con datos de clientes, archivos de configuración con claves y contraseñas, tokens, registros. Muchas herramientas JSON en línea envían lo que pegas a su servidor para procesarlo, y algunas lo guardan. Secure JSON se creó para que nunca tengas que preocuparte por eso.</p>
+
+<h2 id="privacy">Privacidad desde el diseño</h2>
+<ul>
+  <li><strong>Todo se ejecuta en tu navegador.</strong> El formateo, la validación, la corrección y la comparación los hace JavaScript en tu propio dispositivo. El sitio es un conjunto de archivos estáticos. No hay código de servidor que pueda recibir, procesar o registrar tu JSON.</li>
+  <li><strong>Nada de lo que pegas se envía a ningún sitio.</strong> Ninguna petición lleva tu JSON: ni a nosotros, ni a ningún servicio de analítica o de registro.</li>
+  <li><strong>No se guarda salvo que lo pidas.</strong> Tu JSON se conserva solo en la pestaña actual del navegador, para que puedas cambiar de herramienta, y se borra al cerrar la pestaña. Si activas <em>Conservar mi JSON al cerrar la pestaña</em>, se guarda solo en tu propio dispositivo, y <em>Borrar</em> lo elimina.</li>
+  <li><strong>Funciona sin conexión.</strong> Una vez cargada la página, puedes desconectarte de internet y seguir trabajando.</li>
+</ul>
+<h3>Compruébalo tú mismo</h3>
+<p>No tienes por qué creernos sin más. Abre las herramientas para desarrolladores de tu navegador (<kbd>F12</kbd>), ve a la pestaña <em>Red</em> y luego pega, formatea y compara algo de JSON: ninguna petición lo contiene. O carga la página, desactiva el Wi-Fi y comprueba que todas las herramientas siguen funcionando.</p>
+<p>El sitio es gratuito porque muestra anuncios. Los anuncios usan cookies como se describe en la <a href="@/privacy/">política de privacidad</a>, pero eso tiene que ver con tu visita, no con tus datos: Secure JSON nunca pasa el JSON que pegas a una red publicitaria ni a nadie más.</p>
+
+<h2>Qué lo hace diferente</h2>
+<ul>
+  <li><strong>Mensajes de error claros.</strong> En lugar de «Unexpected token», obtienes la línea, la columna y una explicación sencilla, como «Coma final antes de "]". Quita la última coma».</li>
+  <li><strong>Reparación con un clic.</strong> Las comas finales, las comillas simples, los comentarios, los valores de Python y otros errores habituales se pueden corregir automáticamente, con una lista exacta de lo que ha cambiado y un botón Deshacer.</li>
+  <li><strong>Números exactos.</strong> Formatear y Minificar copian los números carácter por carácter, así que los identificadores largos no se redondean.</li>
+  <li><strong>Una comparación de datos de verdad.</strong> Comparar empareja las claves por nombre, así que las claves reordenadas o una sangría distinta no aparecen como cambios.</li>
+  <li><strong>Funciona sin conexión.</strong> Una vez cargada la página, puedes desconectarte y seguir trabajando.</li>
+</ul>
+<p>Las <a href="@/guides/">guías</a> tratan los problemas con los que la gente se encuentra más a menudo en JSON, desde errores de análisis hasta números grandes que pierden precisión.</p>
+
+<h2 id="contact">Contacto</h2>
+<p>¿Has encontrado un error o tienes una idea para una función? Escribe a <a href="mailto:contact@securejson.com">contact@securejson.com</a>. Leo todos los mensajes.</p>
