@@ -111,11 +111,14 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .info-tip:hover + .tip, .info-tip:focus-visible + .tip, .keep.open .tip, .ad-head.open .tip { opacity: 1; visibility: visible; }
 .ad-head.open .info-tip { color: var(--cobalt); border-color: var(--cobalt); }
 
-/* Tool pages: the text below the tool, with the Ads box beside it (below it on narrow screens). */
-/* The slot fits AdSense's 300×600 "half page" on wide screens and 300×250 when stacked. 330px = 300 + padding + border. */
-.prose-row { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 3rem; align-items: start; }
+/* Tool pages: the Ads box sits to the right of the tool on wide screens, and just below the tool otherwise,
+   so it is seen without taking space the tool needs. The slot fits AdSense's 300×600 "half page" beside the
+   tool and 300×250 below it. 330px = 300 + padding + border. */
+.tool-row { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 0 1.75rem; align-items: start; }
+.tool-row > .tool-head { grid-column: 1 / -1; }
+.tool-row > .tool-body { min-width: 0; }
 .ad-box {
-  position: sticky; top: 1.5rem; margin-top: calc(4.5rem + 2.8rem); box-sizing: border-box;
+  position: sticky; top: 1rem; margin-top: 0; box-sizing: border-box;
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 14px;
 }
 .ad-head { position: relative; display: flex; align-items: center; gap: .45rem; margin-bottom: .6rem; }
@@ -124,9 +127,10 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .ad-slot { width: 300px; max-width: 100%; min-height: 600px; margin-inline: auto; border: 1px dashed var(--line); border-radius: 6px; box-sizing: border-box; }
 /* Short windows: don't pin a 600px box that would run off the bottom of the screen. */
 @media (max-height: 760px) { .ad-box { position: static; } }
-@media (max-width: 1100px) {
-  .prose-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .ad-box { position: static; margin: 0 0 3rem; width: 330px; max-width: 100%; }
+/* Below 1300px the tool needs the full width (two side-by-side boxes), so the ad goes under it. */
+@media (max-width: 1299px) {
+  .tool-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ad-box { position: static; margin: 1.5rem 0 0; width: 330px; max-width: 100%; }
   .ad-slot { min-height: 250px; }
   .ad-head .tip { left: 0; right: auto; }
 }
