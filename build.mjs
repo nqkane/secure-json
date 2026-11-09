@@ -23,19 +23,34 @@ const FORBIDDEN = [
   [/\bimportScripts\b/, 'importScripts'], [/\bimport\s*\(/, 'dynamic import()'], [/\bnew\s+(Image|Worker|SharedWorker)\s*\(/, 'new Image/Worker'],
   [/\.(src|action|ping)\s*=/, 'setting .src/.action/.ping'], [/\bserviceWorker\b/, 'service worker'],
 ];
-// Third-party scripts a page may load. None for now (the site is ad-free).
-const ALLOWED_SCRIPT_HOSTS = [];
 const checkJs = (code, where) => FORBIDDEN.forEach(([re, name]) => { if (re.test(code)) problems.push(`${where}: uses ${name}`); });
+// Pages may not load anything (scripts, styles, fonts, images, frames, media) from another server:
+// even a font request tells that server who is visiting.
+const isExternal = (ref) => {
+  const url = new URL(ref, SITE);
+  return url.protocol !== 'data:' && url.host !== new URL(SITE).host;
+};
+function checkCss(css, where) {
+  if (/@import\b/i.test(css)) problems.push(`${where}: uses @import`);
+  for (const m of css.matchAll(/url\(\s*["']?([^"')\s]+)/gi)) if (isExternal(m[1])) problems.push(`${where}: loads ${m[1]}`);
+}
 function checkHtml(page, where) {
   // Comments are ignored (commented-out code doesn't run).
   // Code examples in <pre> blocks are text, not code that runs.
   const html = page.replace(/<!--[\s\S]*?-->/g, '').replace(/<pre[\s\S]*?<\/pre>/g, '');
   if (/<form\b/i.test(html)) problems.push(`${where}: has a <form>`);
+  // canonical and alternate links only name addresses; the browser doesn't fetch them.
+  for (const m of html.matchAll(/<(link|img|iframe|frame|source|video|audio|track|embed|object|input)\b([^>]*)>/gi)) {
+    if (/\brel\s*=\s*["'](canonical|alternate)["']/i.test(m[2])) continue;
+    for (const a of m[2].matchAll(/(?:^|\s)(href|src|srcset|data|poster)\s*=\s*["']([^"']+)/gi)) {
+      if (isExternal(a[2].trim().split(/\s/)[0])) problems.push(`${where}: <${m[1]}> loads ${a[2]}`);
+    }
+  }
+  for (const m of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>|\bstyle\s*=\s*"([^"]*)"/gi)) checkCss(m[1] ?? m[2], `${where} (inline style)`);
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     const src = /\bsrc\s*=\s*["']([^"']+)/i.exec(m[1]);
     if (src) {
-      const url = new URL(src[1], SITE);
-      if (url.host !== new URL(SITE).host && !ALLOWED_SCRIPT_HOSTS.includes(url.host)) problems.push(`${where}: loads a script from ${url.host}`);
+      if (isExternal(src[1])) problems.push(`${where}: loads a script from ${new URL(src[1], SITE).host}`);
     } else if (!/application\/ld\+json/i.test(m[1])) checkJs(m[2], `${where} (inline script)`);
   }
 }
@@ -99,10 +114,12 @@ for (const l of LANGS) {
     files.set(l.dir + p.path + 'index.html', html);
   }
 }
+const css = await readFile('src/style.css', 'utf8');
+checkCss(css, 'style.css');
 if (problems.length) stop('Build stopped: the site must never send user data over the network.');
-console.log('Privacy check passed: no code that sends data.');
+console.log('Privacy check passed: no code that sends data, nothing loaded from other servers.');
 
-files.set('style.css', await readFile('src/style.css', 'utf8'));
+files.set('style.css', css);
 files.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${PAGES.filter((p) => p.canonical === undefined).flatMap((p) => LANGS.map((l) => `  <url><loc>${SITE + l.dir + p.path}</loc><lastmod>${UPDATED}</lastmod>

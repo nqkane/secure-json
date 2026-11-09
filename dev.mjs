@@ -16,7 +16,7 @@ build();
 let timer;
 watch('src', { recursive: true }, () => { clearTimeout(timer); timer = setTimeout(build, 150); });
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png' };
 http.createServer(async (req, res) => {
   let file = path.join(DIST, decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
   if (!file.startsWith(DIST)) { res.writeHead(403); res.end(); return; }

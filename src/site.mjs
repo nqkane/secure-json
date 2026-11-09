@@ -4,9 +4,6 @@
 
 export const SITE = 'https://securejson.com/';
 export const UPDATED = '2026-11-08';
-// Advertisement box on the tool pages. false = left out of the pages entirely, and the tool uses the full
-// width. Set to true (and rebuild) once Google AdSense is set up.
-export const ADS = false;
 
 // Languages in the order of the language menu. English is the default and lives at the site root.
 export const LANGS = [
@@ -279,8 +276,7 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
 
   let main;
   if (page.tool) {
-    main = `<main id="tool" class="tool-row${ADS ? '' : ' no-ads'} wrap">
-<div class="tool-head">
+    main = `<main id="tool" class="wrap">
   <p class="eyebrow">${LOCK}${h.eyebrow}</p>
   <nav class="modes" aria-label="${esc(h.toolsAria)}">
     ${modes}
@@ -290,15 +286,8 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
 ${h.trust.map((x) => `    <li>${x}</li>`).join('\n')}
     <li class="trust-link"><a href="${to('about/')}#privacy">${h.howItWorks}</a></li>
   </ul>
-</div>
-<div class="tool-body">
 ${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editTool(h, app) : formatTool(h, app, page.tool)}
-</div>
-${ADS ? `<aside class="ad-box" aria-label="${esc(h.ads)}">
-  <div class="ad-head"><span class="ad-title">${h.ads}</span><button type="button" class="info-tip" aria-label="${esc(h.adsAria)}" aria-describedby="adsTip" aria-expanded="false">!</button><span class="tip" id="adsTip" role="tooltip">${h.adsTip}</span></div>
-  <div class="ad-slot" data-ad-slot></div>
-</aside>
-` : ''}</main>
+</main>
 
 <article class="prose wrap">
 ${body.trim()}
@@ -344,9 +333,8 @@ ${alternates}
 <meta name="theme-color" content="#F2F4F1">
 <link rel="icon" href="${ICON}">
 <link rel="apple-touch-icon" href="${root}apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="${root}fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${root}fonts/fragment-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}style.css">
 <script>${redirect}try{var t=localStorage.getItem('sj-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 ${ld ? `<script type="application/ld+json">\n${JSON.stringify(ld)}\n</script>\n` : ''}</head>

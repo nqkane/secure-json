@@ -15,7 +15,9 @@ network, and keep the About page (`/about/#privacy`) and privacy policy in sync 
 **Rule: never send user data to any server, including our own.** `npm run build` enforces it: the
 build stops if `app.js` or an inline script uses `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`,
 `EventSource`, WebRTC, workers, dynamic `import()`, or sets `.src`/`.action`/`.ping`, if a page has a
-`<form>`, or if a page loads a script from any domain other than securejson.com.
+`<form>`, or if a page or `style.css` loads anything (script, stylesheet, font, image, frame, media) from
+any domain other than securejson.com. Even a font request tells another server who is visiting, so the
+fonts are served from `src/static/fonts/` too.
 If the build stops, remove the feature; never loosen the check.
 
 ### Languages
@@ -46,7 +48,8 @@ src/
   style.css                 shared styles, light + dark theme
   i18n/<lang>.mjs           interface text: menus, buttons, status and error messages (en.mjs is the reference)
   content/<lang>/*.html     the prose of each page, with its title and description at the top
-  static/                   copied as is: robots.txt, _headers, llms.txt, icons, og/ (social preview images)
+  static/                   copied as is: robots.txt, _headers, llms.txt, icons, og/ (social preview images),
+                            fonts/ (Fragment Mono and Schibsted Grotesk, SIL Open Font License)
 tools/                      og-card.html + icon.html: templates for the images; og-images.ps1 renders them
 build.mjs                   build step: renders every page in every language into dist/
 dev.mjs                     local preview server (npm run dev)
