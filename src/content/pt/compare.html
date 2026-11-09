@@ -1,0 +1,38 @@
+<!--
+title: Comparar JSON online: veja as diferenças entre dois arquivos | Secure JSON
+description: Compare dois arquivos JSON e veja as diferenças: o que foi adicionado, removido e alterado, ignorando a ordem das chaves e a formatação. Roda no seu navegador, então seus dados nunca são enviados, registrados ou coletados.
+h1: O comparador de JSON seguro. Veja o que foi adicionado, removido e alterado entre dois documentos, sem enviar nenhum deles para lugar nenhum.
+appName: Secure JSON – Comparador
+-->
+<h2>Como comparar dois documentos JSON</h2>
+<p>Cole o JSON original à esquerda e a versão alterada à direita, ou solte um arquivo em cada caixa. As diferenças aparecem logo abaixo enquanto você digita: valores adicionados em verde, removidos em vermelho e alterados em amarelo. Ative <em>Mostrar só as diferenças</em> para esconder os trechos longos sem alteração, e clique em qualquer caminho da lista de mudanças para ir até ele.</p>
+
+<h2>Por que comparar dados é melhor que comparar texto</h2>
+<p>Um diff de texto comum, como o <code>git diff</code>, compara linhas. Com JSON isso gera ruído: se uma ferramenta reescreveu o arquivo com outra indentação, ou pôs as chaves em outra ordem, todas as linhas parecem alteradas, mesmo que os dados sejam os mesmos.</p>
+<p>Esta ferramenta primeiro lê os dois documentos e depois compara os valores. As chaves são comparadas pelo nome, então <code>{"a":1,"b":2}</code> e <code>{"b":2,"a":1}</code> são iguais. Os números são comparados pelo valor, então <code>1.0</code> e <code>1</code> também são iguais. O que sobra são só as mudanças que importam.</p>
+
+<h2>Como as mudanças aparecem</h2>
+<ul>
+  <li><strong>Adicionado</strong>: uma chave ou item de lista existe só no documento alterado.</li>
+  <li><strong>Removido</strong>: existe só no original.</li>
+  <li><strong>Alterado</strong>: existe nos dois, mas o valor é diferente, incluindo uma mudança de tipo, como de <code>"8080"</code> para <code>8080</code>.</li>
+</ul>
+<p>Cada mudança aparece com o seu caminho, como <code>$.database.pool</code> ou <code>$.items[2].price</code>, onde <code>$</code> é o topo do documento. São os mesmos caminhos usados pelas ferramentas de JSONPath.</p>
+
+<h2>Listas são comparadas na ordem</h2>
+<p>Em JSON, a ordem dos itens de uma lista faz parte dos dados, então o item 0 é comparado com o item 0, o item 1 com o item 1, e assim por diante. Se um item foi inserido no começo da lista, todos os itens depois dele vão aparecer como alterados. Quando a ordem não importa para os seus dados, ordene as duas listas do mesmo jeito antes de comparar.</p>
+<p>Quer comparar JSON em um script ou em um job de CI? Veja <a href="@/guides/compare-json-files/">Como comparar arquivos JSON na linha de comando, em Python e em JavaScript</a>.</p>
+
+<h2>Perguntas</h2>
+<details>
+  <summary>Meus dados são enviados para um servidor?</summary>
+  <p>Não. Os dois documentos são lidos e comparados no seu navegador, e nada é enviado, registrado ou coletado. Por isso é seguro comparar configurações de produção, respostas de API com dados de clientes ou arquivos que contêm segredos. <a href="@/about/#privacy">Como o Secure JSON protege seus dados</a>.</p>
+</details>
+<details>
+  <summary>Números grandes são comparados com exatidão?</summary>
+  <p>O comparador lê os números como números JavaScript, então inteiros acima de 9.007.199.254.740.991 podem perder precisão, e dois IDs muito longos que diferem só nos últimos dígitos podem parecer iguais. <a href="@/guides/json-big-numbers/">Por que isso acontece</a>.</p>
+</details>
+<details>
+  <summary>E se um dos lados tiver um erro?</summary>
+  <p>A ferramenta mostra qual lado, e a linha e a coluna do problema. Corrija o erro ou cole o JSON no <a href="@/json-beautifier/">formatador de JSON</a> para ver com mais detalhes.</p>
+</details>

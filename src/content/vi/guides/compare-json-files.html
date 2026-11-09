@@ -6,7 +6,7 @@ h1: Cách so sánh hai tệp JSON
 headline: Cách so sánh hai tệp JSON
 -->
 <p>Bạn có hai phiên bản của một tệp cấu hình, hai phản hồi API, hoặc kết quả mong đợi và kết quả thực tế của một bài kiểm thử, và bạn muốn biết điều gì đã thay đổi. So sánh văn bản thông thường là lựa chọn hiển nhiên, nhưng với JSON nó thường hiển thị nhiều "thay đổi" hơn thực tế rất nhiều. Hướng dẫn này giải thích vì sao và chỉ cách so sánh JSON theo dữ liệu.</p>
-<p class="callout">Để so sánh nhanh bằng mắt, hãy dán hai tài liệu vào <a href="@/json-compare/">công cụ so sánh JSON</a>. Nó bỏ qua thứ tự khóa và định dạng, rồi liệt kê mọi giá trị được thêm, bị xóa và thay đổi kèm đường dẫn.</p>
+<p class="callout">Để so sánh nhanh bằng mắt, hãy dán hai tài liệu vào <a href="@/">công cụ so sánh JSON</a>. Nó bỏ qua thứ tự khóa và định dạng, rồi liệt kê mọi giá trị được thêm, bị xóa và thay đổi kèm đường dẫn.</p>
 
 <h2>Vì sao <code>diff</code> hiển thị quá nhiều</h2>
 <p>Hai tài liệu sau chứa đúng cùng một dữ liệu:</p>
@@ -78,7 +78,7 @@ jq -S 'walk(if type == "object" then del(.updatedAt, .requestId) else . end)' a.
 <table>
   <thead><tr><th>Tình huống</th><th>Dùng</th></tr></thead>
   <tbody>
-    <tr><td>Xem nhanh hai tài liệu</td><td><a href="@/json-compare/">Công cụ so sánh JSON</a></td></tr>
+    <tr><td>Xem nhanh hai tài liệu</td><td><a href="@/">Công cụ so sánh JSON</a></td></tr>
     <tr><td>Terminal hoặc review mã</td><td><code>diff &lt;(jq -S . a.json) &lt;(jq -S . b.json)</code></td></tr>
     <tr><td>Bằng nhau hay không, trong script</td><td><code>jq ... '$a == $b'</code>, hoặc <code>a == b</code> trong Python</td></tr>
     <tr><td>Kiểm thử tự động</td><td><code>assert.deepStrictEqual</code>, <code>toEqual</code> hoặc <code>==</code> trong pytest</td></tr>

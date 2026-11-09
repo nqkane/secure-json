@@ -20,8 +20,8 @@ headline: How to fix common JSON errors
 if (!res.ok) throw new Error('Request failed: ' + res.status);
 const type = res.headers.get('content-type') || '';
 if (!type.includes('application/json')) {
-console.log(await res.text()); // see what the server really sent
-throw new Error('Expected JSON but got ' + type);
+  console.log(await res.text()); // see what the server really sent
+  throw new Error('Expected JSON but got ' + type);
 }
 const data = await res.json();</code></pre>
 <p>Common causes are a wrong URL, a missing <code>/api</code> prefix, an expired session that redirects to a login page, or a development server that returns <code>index.html</code> for every unknown path.</p>
@@ -71,7 +71,7 @@ SyntaxError: Unexpected non-whitespace character after JSON at position 13</code
 <p>The parser read one complete JSON value and then found more text. Usually the input holds several JSON documents, one per line. That format is called JSON Lines (or NDJSON) and is common in logs and data exports. Parse it line by line:</p>
 <pre><code>import json
 with open("events.jsonl") as f:
-  events = [json.loads(line) for line in f if line.strip()]</code></pre>
+    events = [json.loads(line) for line in f if line.strip()]</code></pre>
 <p>If you expected a single document, wrap the items in an array and separate them with commas: <code>[{...}, {...}]</code>.</p>
 
 <h2>"Unexpected UTF-8 BOM"</h2>

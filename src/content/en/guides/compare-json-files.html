@@ -6,15 +6,15 @@ h1: How to compare two JSON files
 headline: How to compare two JSON files
 -->
 <p>You have two versions of a config file, two API responses, or the expected and actual output of a test, and you want to know what changed. A normal text diff is the obvious tool, but for JSON it often shows far more "changes" than there really are. This guide explains why, and shows how to compare JSON by its data instead.</p>
-<p class="callout">For a quick visual comparison, paste both documents into <a href="@/json-compare/">JSON Compare</a>. It ignores key order and formatting, and lists every added, removed and changed value with its path.</p>
+<p class="callout">For a quick visual comparison, paste both documents into <a href="@/">JSON Compare</a>. It ignores key order and formatting, and lists every added, removed and changed value with its path.</p>
 
 <h2>Why <code>diff</code> shows too much</h2>
 <p>These two documents contain exactly the same data:</p>
 <pre><code>{"name": "checkout", "port": 8080, "debug": false}</code></pre>
 <pre><code>{
-"debug": false,
-"name": "checkout",
-"port": 8080
+  "debug": false,
+  "name": "checkout",
+  "port": 8080
 }</code></pre>
 <p>A line-based diff reports that every line changed. In JSON, the order of keys in an object has no meaning, and whitespace between values has no meaning either. Tools and libraries rewrite both all the time. To find real changes you need to either <strong>normalize</strong> both files first, so equal data produces equal text, or <strong>compare the parsed data</strong> directly.</p>
 
@@ -69,8 +69,8 @@ jq -S 'walk(if type == "object" then del(.updatedAt, .requestId) else . end)' a.
 <h2>Saving a diff as data: JSON Patch</h2>
 <p>If a program needs to apply the changes, rather than a person reading them, use <a href="https://www.rfc-editor.org/rfc/rfc6902">JSON Patch (RFC 6902)</a>. It describes changes as a list of operations:</p>
 <pre><code>[
-{ "op": "replace", "path": "/database/pool", "value": 25 },
-{ "op": "add", "path": "/database/timeoutMs", "value": 3000 }
+  { "op": "replace", "path": "/database/pool", "value": 25 },
+  { "op": "add", "path": "/database/timeoutMs", "value": 3000 }
 ]</code></pre>
 <p>Libraries exist for most languages, such as <code>fast-json-patch</code> for JavaScript and <code>jsonpatch</code> for Python, to create a patch from two documents and apply it later.</p>
 
@@ -78,7 +78,7 @@ jq -S 'walk(if type == "object" then del(.updatedAt, .requestId) else . end)' a.
 <table>
   <thead><tr><th>Situation</th><th>Use</th></tr></thead>
   <tbody>
-    <tr><td>Quick look at two documents</td><td><a href="@/json-compare/">JSON Compare</a></td></tr>
+    <tr><td>Quick look at two documents</td><td><a href="@/">JSON Compare</a></td></tr>
     <tr><td>Terminal or code review</td><td><code>diff &lt;(jq -S . a.json) &lt;(jq -S . b.json)</code></td></tr>
     <tr><td>Equal or not, in a script</td><td><code>jq ... '$a == $b'</code>, or <code>a == b</code> in Python</td></tr>
     <tr><td>Automated tests</td><td><code>assert.deepStrictEqual</code>, <code>toEqual</code>, or <code>==</code> in pytest</td></tr>

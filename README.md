@@ -20,13 +20,13 @@ If the build stops, remove the feature; never loosen the check.
 
 ### Languages
 
-The site is available in 10 languages. English is the default and lives at the site root; the others
+The site is available in 11 languages. English is the default and lives at the site root; the others
 have their own folder:
 
 ```
 /      English        /ja/   日本語          /fr/   Français
 /zh/   简体中文        /ko/   한국어          /it/   Italiano
-/ru/   Русский        /vi/   Tiếng Việt
+/ru/   Русский        /vi/   Tiếng Việt      /pt/   Português (Brazilian, hreflang "pt")
 /es/   Español        /de/   Deutsch
 ```
 
@@ -46,7 +46,8 @@ src/
   style.css                 shared styles, light + dark theme
   i18n/<lang>.mjs           interface text: menus, buttons, status and error messages (en.mjs is the reference)
   content/<lang>/*.html     the prose of each page, with its title and description at the top
-  static/                   copied as is: ads.txt, robots.txt, _headers
+  static/                   copied as is: robots.txt, _headers, llms.txt, icons, og/ (social preview images)
+tools/                      og-card.html + icon.html: templates for the images; og-images.ps1 renders them
 build.mjs                   build step: renders every page in every language into dist/
 dev.mjs                     local preview server (npm run dev)
 LICENSE                     proprietary license (not published to the site)
@@ -114,6 +115,20 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
    the same file in every other language.
 3. Add it to the list in each language's `guides.html`, and link to it from a related tool page or
    guide. The sitemap is generated, so there is nothing else to update.
+
+### Search and sharing
+
+- Titles put the search term first and the brand last (`JSON Minifier: … | Secure JSON`).
+- Each page has Open Graph and Twitter tags. Tool pages use their own preview image in
+  `src/static/og/` (`compare`, `edit`, `beautify`, `minify`), and every other page uses `site.png`.
+  To change them, edit `tools/og-card.html` and run `powershell -File tools\og-images.ps1`, which
+  renders 1200×630 PNGs with headless Chrome. The same script makes `icon-512.png` and
+  `apple-touch-icon.png` from `tools/icon.html`.
+- Structured data (JSON-LD) is built in `renderPage` in `src/site.mjs`: `Organization` and `WebSite`
+  on each language's home page, `WebApplication` on tool pages, `Article` and `BreadcrumbList` on guides.
+- `src/static/llms.txt` describes the site for AI assistants. Update it when a tool or guide is added.
+- compare/edit/beautify/minify.securejson.com are short links that redirect (301, set up in
+  Cloudflare) to the matching page, so all links count for securejson.com.
 
 ### Protection against copies
 

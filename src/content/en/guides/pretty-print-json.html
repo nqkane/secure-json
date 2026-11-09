@@ -21,10 +21,10 @@ const pretty = JSON.stringify(JSON.parse(text), null, 2);</code></pre>
 <p>In the browser console, <code>console.log(data)</code> already shows an expandable view. Use <code>console.log(JSON.stringify(data, null, 2))</code> when you want text you can copy.</p>
 <p>There is no built-in option to sort keys. A short helper does it:</p>
 <pre><code>const sortKeys = (v) =>
-Array.isArray(v) ? v.map(sortKeys)
-: v && typeof v === 'object'
-  ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]))
-  : v;
+  Array.isArray(v) ? v.map(sortKeys)
+  : v && typeof v === 'object'
+    ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]))
+    : v;
 
 JSON.stringify(sortKeys(data), null, 2);</code></pre>
 

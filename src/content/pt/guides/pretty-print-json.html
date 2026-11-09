@@ -1,0 +1,94 @@
+<!--
+title: Como formatar e minificar JSON em JavaScript, Python e no terminal | Secure JSON
+description: Exemplos para copiar e colar que formatam e minificam JSON com JavaScript, Node.js, Python, Go, jq, PowerShell e VS Code, incluindo como ordenar chaves e as armadilhas comuns.
+crumb: Formatar JSON
+h1: Como formatar e minificar JSON no código e no terminal
+headline: Como formatar e minificar JSON em JavaScript, Python e no terminal
+-->
+<p>"Formatar" (em inglês, <em>pretty-print</em>) significa adicionar quebras de linha e recuo para o JSON ficar fácil de ler. "Minificar" é o contrário: remover todo espaço que não é necessário. Todas as linguagens populares fazem as duas coisas em uma linha. Aqui estão os comandos, mais as armadilhas que pegam muita gente.</p>
+<p class="callout">Só precisa formatar algo uma vez? Cole no <a href="@/json-beautifier/">formatador de JSON</a> ou no <a href="@/json-minifier/">minificador de JSON</a>. Nada é enviado.</p>
+
+<h2>JavaScript</h2>
+<p>O terceiro argumento de <code>JSON.stringify()</code> define o recuo: um número de espaços, ou um texto como <code>'\t'</code>.</p>
+<pre><code>const data = { name: 'Ana', tags: ['vip', 'newsletter'] };
+
+JSON.stringify(data, null, 2);    // 2 espaços
+JSON.stringify(data, null, '\t'); // tabs
+JSON.stringify(data);             // minificado
+
+// Reformatar um texto JSON
+const pretty = JSON.stringify(JSON.parse(text), null, 2);</code></pre>
+<p>No console do navegador, <code>console.log(data)</code> já mostra uma visualização expansível. Use <code>console.log(JSON.stringify(data, null, 2))</code> quando quiser um texto que possa copiar.</p>
+<p>Não existe uma opção nativa para ordenar as chaves. Uma pequena função resolve:</p>
+<pre><code>const sortKeys = (v) =>
+  Array.isArray(v) ? v.map(sortKeys)
+  : v && typeof v === 'object'
+    ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]))
+    : v;
+
+JSON.stringify(sortKeys(data), null, 2);</code></pre>
+
+<h2>Node.js na linha de comando</h2>
+<p>Formate um arquivo sem instalar nada:</p>
+<pre><code>node -e "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0, 'utf8')), null, 2))" &lt; data.json</code></pre>
+
+<h2>Python</h2>
+<pre><code>import json
+
+print(json.dumps(data, indent=2))                       # formatado
+print(json.dumps(data, indent=2, sort_keys=True))       # formatado, chaves ordenadas
+print(json.dumps(data, indent=2, ensure_ascii=False))   # mantém "é" em vez de "&#92;u00e9"
+print(json.dumps(data, separators=(",", ":")))          # minificado</code></pre>
+<p>Repare na última linha. Sem <code>separators</code>, o <code>json.dumps()</code> adiciona um espaço depois de cada vírgula e de cada dois-pontos, então o resultado não fica totalmente minificado.</p>
+<p>O Python também traz um formatador de linha de comando:</p>
+<pre><code>python -m json.tool data.json
+python -m json.tool --indent 4 --sort-keys data.json
+python -m json.tool --compact data.json        # minificar
+curl -s https://api.example.com/users | python -m json.tool</code></pre>
+
+<h2>jq</h2>
+<p>O <a href="https://jqlang.org/">jq</a> é a ferramenta padrão de JSON na linha de comando. Ele está na maioria dos gerenciadores de pacotes (<code>brew install jq</code>, <code>apt install jq</code>, <code>winget install jqlang.jq</code>).</p>
+<pre><code>jq . data.json              # formatar com cores
+jq --indent 4 . data.json   # 4 espaços
+jq --tab . data.json        # tabs
+jq -S . data.json           # ordenar chaves
+jq -c . data.json           # minificar em uma linha
+curl -s https://api.example.com/users | jq .</code></pre>
+<p>O <code>.</code> é um filtro do jq que significa "o documento inteiro". Troque-o para pegar só uma parte, por exemplo <code>jq '.items[0].name'</code>.</p>
+
+<h2>Go</h2>
+<pre><code>out, err := json.MarshalIndent(data, "", "  ") // formatado
+out, err := json.Marshal(data)                  // minificado
+
+// Reformatar bytes de JSON sem decodificá-los (os números continuam exatos)
+var buf bytes.Buffer
+err := json.Indent(&amp;buf, raw, "", "  ")
+err = json.Compact(&amp;buf, raw)</code></pre>
+
+<h2>PowerShell</h2>
+<pre><code>Get-Content data.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 100
+Get-Content data.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 100 -Compress</code></pre>
+<p>Sempre passe <code>-Depth</code>. A profundidade padrão do <code>ConvertTo-Json</code> é só 2, então tudo o que estiver em níveis mais profundos vira um nome de tipo como <code>@{name=Ana}</code>. O Windows PowerShell 5.1 faz isso sem avisar; o PowerShell 7 pelo menos mostra um aviso. O Windows PowerShell 5.1 também usa um recuo largo e estranho. O PowerShell 7 gera um resultado normal, com 2 espaços.</p>
+
+<h2>VS Code e outros editores</h2>
+<p>Abra o arquivo e execute <em>Formatar Documento</em>: <kbd>Shift+Alt+F</kbd> no Windows, <kbd>Shift+Option+F</kbd> no macOS, <kbd>Ctrl+Shift+I</kbd> no Linux. Em um arquivo novo ainda não salvo, primeiro defina a linguagem como JSON no seletor de linguagem da barra de status. As IDEs da JetBrains usam <kbd>Ctrl+Alt+L</kbd> (<kbd>Cmd+Option+L</kbd> no macOS).</p>
+
+<h2>Armadilhas</h2>
+<ul>
+  <li><strong>Números grandes.</strong> Ler e reescrever com JavaScript pode mudar inteiros acima de 2<sup>53</sup>. O <code>jq</code> antes da versão 1.7 tinha o mesmo problema. Ferramentas que reformatam o texto sem decodificá-lo, como o <code>json.Indent</code> do Go e o formatador deste site, mantêm os números exatos. Veja <a href="@/guides/json-big-numbers/">por que números grandes mudam</a>.</li>
+  <li><strong>Codificação.</strong> O Python escapa caracteres não ASCII por padrão. Adicione <code>ensure_ascii=False</code> se quiser um texto legível, e grave o arquivo em UTF-8.</li>
+  <li><strong>Entrada inválida.</strong> Todas essas ferramentas param no primeiro erro. Se aparecer um erro de leitura, veja <a href="@/guides/fix-json-errors/">como corrigir erros comuns de JSON</a>.</li>
+</ul>
+
+<h2>Referência rápida</h2>
+<table>
+  <thead><tr><th>Ferramenta</th><th>Formatar</th><th>Minificar</th></tr></thead>
+  <tbody>
+    <tr><td>JavaScript</td><td><code>JSON.stringify(v, null, 2)</code></td><td><code>JSON.stringify(v)</code></td></tr>
+    <tr><td>Python</td><td><code>json.dumps(v, indent=2)</code></td><td><code>json.dumps(v, separators=(",", ":"))</code></td></tr>
+    <tr><td>Python (CLI)</td><td><code>python -m json.tool f.json</code></td><td><code>python -m json.tool --compact f.json</code></td></tr>
+    <tr><td>jq</td><td><code>jq . f.json</code></td><td><code>jq -c . f.json</code></td></tr>
+    <tr><td>Go</td><td><code>json.MarshalIndent(v, "", "  ")</code></td><td><code>json.Marshal(v)</code></td></tr>
+    <tr><td>PowerShell</td><td><code>ConvertTo-Json -Depth 100</code></td><td><code>ConvertTo-Json -Depth 100 -Compress</code></td></tr>
+  </tbody>
+</table>
