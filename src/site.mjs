@@ -237,7 +237,10 @@ export function renderPage({ lang, page, strings, content }) {
   const home = SITE + lang.dir;
   const graph = [];
   if (page.path === '' && page.canonical === undefined) {
-    graph.push(org, { '@type': 'WebSite', '@id': home + '#website', name: 'Secure JSON', url: home, inLanguage: lang.hreflang, publisher: { '@id': org['@id'] } });
+    graph.push(org, {
+      '@type': 'WebSite', '@id': home + '#website', name: 'Secure JSON', alternateName: 'Secure JSON - All JSON tools',
+      url: home, inLanguage: lang.hreflang, publisher: { '@id': org['@id'] },
+    });
   }
   if (page.tool) {
     graph.push({
