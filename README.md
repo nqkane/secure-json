@@ -1,7 +1,7 @@
 # Secure JSON
 
-Private JSON tools at **https://securejson.com**: a static website that beautifies, minifies,
-validates, fixes and compares JSON entirely in the browser. No server and no runtime dependencies;
+Private JSON tools at **https://securejson.com**: a static website that compares, edits, beautifies,
+minifies, validates and fixes JSON entirely in the browser. No server and no runtime dependencies;
 one small build step minifies the code for publishing.
 
 Proprietary, all rights reserved. See `LICENSE`.
@@ -59,18 +59,21 @@ LICENSE                     proprietary license (not published to the site)
 The build writes this site into `dist/` (every language has the same pages under its folder):
 
 ```
-/                   JSON formatter + validator (Beautify)
+/                   JSON compare (diff): the home page
+/json-compare/      the same page at a second address (canonical is /, left out of the sitemap)
+/json-editor/       JSON editor (one-line commands)
+/json-beautifier/   JSON formatter + validator (Beautify)
 /json-minifier/     JSON minifier
-/json-compare/      JSON compare (diff)
 /guides/            list of articles, one folder per article under it
 /about/             about + contact
 /privacy/           privacy policy
+/fonts/             the two fonts, served from the site itself
 sitemap.xml         generated: every page in every language, with alternates
 ```
 
 Each tool has its own URL, so Google can rank it for its own searches. The tool pages set
-`<body data-tool="beautify|minify|compare">` and `app.js` starts the matching tool. Beautify and
-Minify share the saved input, so switching between them keeps your JSON.
+`<body data-tool="compare|edit|beautify|minify">` and `app.js` starts the matching tool. Edit, Beautify
+and Minify share the saved input, so switching between them keeps your JSON.
 
 Every page lives in its own folder as `index.html`, which gives clean URLs on any static host. Links
 and asset paths are relative (`../style.css`), so the site works at the root of any domain and when
@@ -101,7 +104,6 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
 - **Page text** is in `src/content/<lang>/<page>.html`. The block at the top holds `title:` and
   `description:` (plus `h1:` and the other fields the English file has). Write links to other pages
   as `href="@/json-minifier/"`; the build turns them into the right link for that language.
-- In HTML content, write a literal backslash-u sequence as `&#92;u` (for example `&#92;uFEFF`).
 
 ### Adding a language
 
@@ -121,7 +123,10 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
 
 ### Search and sharing
 
-- Titles put the search term first and the brand last (`JSON Minifier: … | Secure JSON`).
+- Tool and guide titles put the search term first and the brand last (`JSON Minifier: … | Secure JSON`).
+  The home page is the exception: it leads with the brand and names all four tools
+  (`Secure JSON - All JSON tools: Compare, Edit, Beautify, Minify`), so its search result covers the
+  whole site.
 - Each page has Open Graph and Twitter tags. Tool pages use their own preview image in
   `src/static/og/` (`compare`, `edit`, `beautify`, `minify`), and every other page uses `site.png`.
   To change them, edit `tools/og-card.html` and run `powershell -File tools\og-images.ps1`, which
@@ -151,13 +156,6 @@ Client-side code can always be copied, so these raise the bar rather than make c
 - **Minified code.** The build shortens names and strips comments, so the published code is hard to
   read or modify. It is not heavily obfuscated, on purpose, so security-minded users can still check
   that nothing is sent anywhere.
-
-### Adding a guide
-
-1. Copy `guides/fix-json-errors/` to `guides/<new-slug>/` and replace the content, title, description,
-   canonical URL and JSON-LD.
-2. Add it to the list in `guides/index.html` and to `sitemap.xml`.
-3. Link to it from a related tool page or guide.
 
 ## 1. Email
 

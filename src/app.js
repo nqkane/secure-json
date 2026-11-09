@@ -56,6 +56,11 @@
     notice('copy-notice', t('copyStrong'), t('copyRest'), 'securejson.com');
   }
 
+  /* ---------- fonts ----------
+   * Each font is split by character range, and a browser downloads a range only when it shows a character
+   * from it. Fetch every range now, so no later request depends on what someone pastes. */
+  try { ['400 1em "Fragment Mono"', '400 1em "Schibsted Grotesk"'].forEach((f) => document.fonts.load(f, 'AĀѠ')); } catch (e) { /* no font loading API */ }
+
   /* ---------- small helpers ---------- */
   const $ = (id) => document.getElementById(id);
   const store = {
@@ -98,6 +103,9 @@
       } catch (e) { /* storage unavailable */ }
     },
   };
+  // A key that belongs to an input method (Chinese, Japanese, Korean...), such as the Enter that confirms a
+  // conversion. Safari doesn't set isComposing on that Enter, only keyCode 229.
+  const composing = (e) => e.isComposing || e.keyCode === 229;
   const esc = (s) => s.replace(/[&<>"]/g, (c) => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;'));
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
@@ -675,6 +683,7 @@
   function enableTabKey(ta, getUnit) {
     let released = false;
     ta.addEventListener('keydown', (e) => {
+      if (composing(e)) return;
       if (e.key === 'Escape') { released = true; return; }
       const wasReleased = released;
       released = false;
@@ -1765,7 +1774,7 @@
     enableTabKey(input, unit);
     // Enter starts the new line with the same indentation as the current one.
     input.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || composing(e)) return;
       const v = input.value, pos = input.selectionStart;
       const ls = v.lastIndexOf('\n', pos - 1) + 1;
       const indent = /^[ \t]*/.exec(v.slice(ls, pos))[0];
@@ -1780,6 +1789,7 @@
     });
     cmd.addEventListener('input', schedulePreview);
     cmd.addEventListener('keydown', (e) => {
+      if (composing(e)) return;
       if (e.key === 'Enter') { e.preventDefault(); apply(); }
       else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && history.length) {
         e.preventDefault();
