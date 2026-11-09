@@ -1,0 +1,38 @@
+<!--
+title: Secure JSON - Wszystkie narzędzia JSON: porównywanie, edycja, formatowanie, minifikacja
+description: Darmowe narzędzia JSON w jednym miejscu: porównuj dwa pliki JSON, edytuj pola hurtowo, formatuj, sprawdzaj i naprawiaj JSON oraz go minifikuj. Wszystko działa w przeglądarce, więc Twoje dane nigdy nie są wysyłane.
+h1: Bezpieczne porównywanie JSON. Zobacz, co zostało dodane, usunięte i zmienione między dwoma dokumentami, bez wysyłania żadnego z nich.
+appName: Secure JSON Porównywanie
+-->
+<h2>Jak porównać dwa dokumenty JSON</h2>
+<p>Wklej oryginalny JSON po lewej stronie, a zmienioną wersję po prawej, albo upuść plik na każde z pól. Różnice pojawiają się poniżej na bieżąco: dodane wartości na zielono, usunięte na czerwono, a zmienione na żółto. Włącz <em>Pokaż tylko różnice</em>, aby ukryć długie niezmienione fragmenty, i kliknij dowolną ścieżkę na liście zmian, aby do niej przejść.</p>
+
+<h2>Dlaczego porównanie danych jest lepsze niż porównanie tekstu</h2>
+<p>Zwykły diff tekstowy, taki jak <code>git diff</code>, porównuje wiersze. W przypadku JSON daje to szum: jeśli jakieś narzędzie zapisało plik z innym wcięciem albo w innej kolejności kluczy, każdy wiersz wygląda na zmieniony, choć dane są takie same.</p>
+<p>To narzędzie najpierw parsuje oba dokumenty, a potem porównuje wartości. Klucze są dopasowywane po nazwie, więc <code>{"a":1,"b":2}</code> i <code>{"b":2,"a":1}</code> są równe. Liczby są porównywane według wartości, więc <code>1.0</code> i <code>1</code> też są równe. Zostają tylko zmiany, które mają znaczenie.</p>
+
+<h2>Jak raportowane są zmiany</h2>
+<ul>
+  <li><strong>Dodano</strong>: klucz lub element tablicy istnieje tylko w zmienionym dokumencie.</li>
+  <li><strong>Usunięto</strong>: istnieje tylko w oryginale.</li>
+  <li><strong>Zmieniono</strong>: istnieje w obu, ale wartość jest inna, także gdy zmienił się typ, np. z <code>"8080"</code> na <code>8080</code>.</li>
+</ul>
+<p>Każda zmiana jest podana ze ścieżką, np. <code>$.database.pool</code> lub <code>$.items[2].price</code>, gdzie <code>$</code> oznacza początek dokumentu. To te same ścieżki, których używają narzędzia JSONPath.</p>
+
+<h2>Tablice są porównywane według kolejności</h2>
+<p>W JSON kolejność elementów tablicy jest częścią danych, więc element 0 jest porównywany z elementem 0, element 1 z elementem 1 i tak dalej. Jeśli na początku tablicy wstawiono element, każdy kolejny będzie oznaczony jako zmieniony. Gdy kolejność nie ma znaczenia dla Twoich danych, posortuj obie tablice w ten sam sposób przed porównaniem.</p>
+<p>Chcesz porównywać JSON w skrypcie albo w zadaniu CI? Zobacz <a href="@/guides/compare-json-files/">Jak porównać pliki JSON w wierszu poleceń, w Pythonie i w JavaScripcie</a>.</p>
+
+<h2>Pytania</h2>
+<details>
+  <summary>Czy moje dane są wysyłane na serwer?</summary>
+  <p>Nie. Oba dokumenty są parsowane i porównywane w Twojej przeglądarce, a nic nie jest wysyłane, logowane ani zbierane. Dzięki temu można bezpiecznie porównywać konfiguracje produkcyjne, odpowiedzi API z danymi klientów czy pliki zawierające sekrety. <a href="@/about/#privacy">Jak Secure JSON chroni Twoje dane</a>.</p>
+</details>
+<details>
+  <summary>Czy duże liczby są porównywane dokładnie?</summary>
+  <p>Porównywanie odczytuje liczby jako liczby JavaScript, więc liczby całkowite większe niż 9 007 199 254 740 991 mogą stracić precyzję, a dwa bardzo długie identyfikatory różniące się tylko ostatnimi cyframi mogą wyglądać na równe. <a href="@/guides/json-big-numbers/">Dlaczego tak się dzieje</a>.</p>
+</details>
+<details>
+  <summary>Co, jeśli jedna strona ma błąd?</summary>
+  <p>Narzędzie pokaże, która strona, oraz wiersz i kolumnę problemu. Popraw go albo wklej JSON do <a href="@/json-beautifier/">formatera JSON</a>, aby przyjrzeć mu się dokładniej.</p>
+</details>

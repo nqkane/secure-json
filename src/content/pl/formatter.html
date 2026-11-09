@@ -1,0 +1,45 @@
+<!--
+title: Formater JSON: formatowanie i walidacja JSON online | Secure JSON
+description: Formatuj i sprawdzaj JSON online oraz automatycznie naprawiaj typowe błędy. Działa w całości w przeglądarce: Twoje dane nigdy nie są wysyłane, logowane ani zbierane. Za darmo.
+h1: Bezpieczny formater JSON. Formatuj, sprawdzaj i naprawiaj JSON bez wysyłania go gdziekolwiek.
+appName: Secure JSON Formater
+-->
+<h2>Jak sformatować JSON</h2>
+<p>Wklej JSON do pola Wejście, otwórz plik <code>.json</code> lub upuść go na pole. Sformatowany wynik pojawia się po prawej stronie na bieżąco. Wybierz wcięcie: 2 spacje, 4 spacje lub tabulatory, a potem skopiuj wynik albo pobierz go jako plik.</p>
+<p>Włącz <em>Sortuj klucze A–Z</em>, aby ułożyć klucze każdego obiektu alfabetycznie, na wszystkich poziomach. Dzięki temu dwa podobne dokumenty łatwiej czytać obok siebie, a do systemu kontroli wersji trafia stała kolejność.</p>
+<p>Każda zmiana jest sprawdzana na bieżąco. Jeśli JSON zawiera błąd, pasek stanu podaje wiersz i kolumnę, a wiersz jest wyróżniony w edytorze.</p>
+
+<h2>Automatyczna naprawa błędnego JSON</h2>
+<p>Gdy JSON ma błąd, narzędzie nie ogranicza się do komunikatu „niepoprawny”. Pokazuje wiersz z zaznaczonym problemem, wyjaśnia, co jest nie tak i dlaczego, oraz jak to naprawić ręcznie. Przy większości problemów jest też przycisk <em>Napraw automatycznie</em>, który jednym kliknięciem naprawia cały dokument i dokładnie opisuje, co zmienił. Cofnięcie zmiany to jedno kliknięcie, działa też <kbd>Ctrl+Z</kbd>.</p>
+<p>Automatyczna naprawa radzi sobie z najczęstszymi błędami: przecinkami na końcu i brakującymi przecinkami, pojedynczymi lub drukarskimi cudzysłowami, kluczami bez cudzysłowu, komentarzami, wartościami <code>True</code>/<code>False</code>/<code>None</code> z Pythona, <code>undefined</code> i <code>NaN</code>, złamaniami wiersza wewnątrz ciągów znaków, ścieżkami Windows z pojedynczymi ukośnikami odwrotnymi, liczbami takimi jak <code>.5</code> czy <code>007</code>, brakującymi nawiasami zamykającymi, formatem JSON Lines (jeden obiekt w wierszu) oraz kodem JavaScript, np. <code>const data =</code>, wokół JSON. Kliknij <em>Wypróbuj błędny JSON</em> powyżej, aby zobaczyć, jak to działa.</p>
+<p>Widzisz w swoim kodzie komunikat w rodzaju <em>Unexpected token</em> lub <em>Expecting value</em>? Poradnik <a href="@/guides/fix-json-errors/">Jak naprawić typowe błędy JSON</a> wyjaśnia, co oznacza każdy komunikat z JavaScriptu i Pythona.</p>
+
+<h2>Czym jest JSON?</h2>
+<p>JSON (JavaScript Object Notation) to tekstowy format danych strukturalnych. Niemal każde webowe API wysyła i odbiera JSON, a wiele narzędzi używa go w plikach konfiguracyjnych. Dokument JSON składa się z sześciu rodzajów wartości: obiektów (<code>{}</code>), tablic (<code>[]</code>), ciągów znaków, liczb, <code>true</code>/<code>false</code> i <code>null</code>. Format jest zdefiniowany w <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
+<p>Chcesz formatować JSON w kodzie lub w terminalu? Zobacz <a href="@/guides/pretty-print-json/">Jak formatować JSON w JavaScripcie, Pythonie i w wierszu poleceń</a>.</p>
+
+<h2>Pytania</h2>
+<details>
+  <summary>Czy moje dane są wysyłane na serwer?</summary>
+  <p>Nie. Formatowanie, walidacja i naprawa odbywają się w Twojej przeglądarce dzięki JavaScriptowi i nie ma serwera, który mógłby odebrać Twój JSON. Możesz to sprawdzić samodzielnie: otwórz narzędzia deweloperskie przeglądarki na karcie Sieć (Network) i wklej coś albo odłącz się od internetu po załadowaniu strony. Narzędzie nadal działa. <a href="@/about/#privacy">Więcej o tym, jak Secure JSON chroni Twoje dane</a>.</p>
+</details>
+<details>
+  <summary>Czy mój JSON jest gdzieś zapisywany?</summary>
+  <p>Nigdy na żadnym serwerze. W przeglądarce jest przechowywany tylko dla bieżącej karty, aby można było przełączać się między narzędziami, i jest usuwany po zamknięciu karty. Włącz <em>Zachowaj mój JSON po zamknięciu karty</em>, jeśli chcesz go mieć przy następnej wizycie. Wtedy jest zapisywany tylko na Twoim urządzeniu, a przycisk <em>Wyczyść</em> go usuwa.</p>
+</details>
+<details>
+  <summary>Jak duży plik mogę sformatować?</summary>
+  <p>Pliki o rozmiarze kilku megabajtów działają dobrze na nowoczesnym komputerze. Bardzo duże pliki (od 50 MB) zależą od pamięci urządzenia. Powyżej 3 MB kolorowanie składni jest wyłączane, aby wszystko działało szybko.</p>
+</details>
+<details>
+  <summary>Czy bardzo duże liczby pozostaną dokładne?</summary>
+  <p>Tak, liczby są kopiowane znak po znaku. Tylko <em>Sortuj klucze</em> odczytuje dane jako liczby JavaScript, więc przy włączonym sortowaniu liczby całkowite większe niż 9 007 199 254 740 991 mogą stracić precyzję. <a href="@/guides/json-big-numbers/">Dlaczego tak się dzieje</a>.</p>
+</details>
+<details>
+  <summary>Czy automatyczna naprawa jest bezpieczna?</summary>
+  <p>Proponuje poprawkę tylko wtedy, gdy wynik jest poprawnym JSON, i przed kliknięciem wymienia każdą zmianę. Gdy musiałaby zgadywać, np. gdzie ma się kończyć ciąg znaków bez cudzysłowu zamykającego, nie proponuje poprawki, tylko wyjaśnia, jak naprawić błąd ręcznie. Zawsze sprawdzaj wynik, zwłaszcza liczby takie jak <code>007</code>, które zmieniają się w <code>7</code>.</p>
+</details>
+<details>
+  <summary>Czy sformatowany plik różni się od oryginału?</summary>
+  <p>Tylko białymi znakami. Formatowanie dodaje złamania wierszy i wcięcia, ale dane są dokładnie takie same. Użyj <a href="@/json-minifier/">minifikatora JSON</a>, aby z powrotem usunąć białe znaki.</p>
+</details>

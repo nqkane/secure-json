@@ -1,0 +1,97 @@
+<!--
+title: Jak naprawić typowe błędy JSON („Unexpected token” i inne) | Secure JSON
+description: Co oznaczają błędy parsowania JSON, takie jak Unexpected token, Unexpected end of JSON input i Expecting value w JavaScripcie i Pythonie, oraz jak naprawić każdy z nich.
+crumb: Błędy JSON
+h1: Jak naprawić typowe błędy JSON
+headline: Jak naprawić typowe błędy JSON
+-->
+<p>Parsery JSON są surowe, a ich komunikaty o błędach krótkie. „Unexpected token” mówi, <em>gdzie</em> parsowanie się zatrzymało, a nie <em>dlaczego</em>. Ten poradnik wyjaśnia komunikaty, które najczęściej pojawiają się w JavaScripcie i Pythonie, co zwykle je powoduje i jak je naprawić.</p>
+<p class="callout">Najszybciej znajdziesz problem, wklejając JSON do <a href="@/json-beautifier/">formatera i walidatora JSON</a>. Zaznacza on dokładne miejsce, wyjaśnia błąd prostymi słowami, a typowe błędy naprawia automatycznie jednym kliknięciem.</p>
+
+<h2>Najpierw odczytaj pozycję</h2>
+<p>Większość komunikatów zawiera pozycję. JavaScript w Chrome i Node.js podaje <code>at position 42</code>, czyli liczbę znaków od początku, licząc od 0. Firefox i Python podają wiersz i kolumnę, np. <code>line 3 column 15</code>. Błąd jest w tym miejscu albo tuż przed nim: gdy parser zgłasza problem z <code>}</code>, prawdziwą przyczyną często jest przecinek przed nim.</p>
+<p>Dokładne brzmienie zależy od wersji przeglądarki lub środowiska uruchomieniowego, więc Twój komunikat może się nieco różnić od podanych niżej.</p>
+
+<h2>„Unexpected token &lt;” lub „&lt;!DOCTYPE … is not valid JSON”</h2>
+<pre><code>SyntaxError: Unexpected token '&lt;', "&lt;!DOCTYPE "... is not valid JSON</code></pre>
+<p>To najczęstszy błąd JSON w sieci, a problemem nie jest sam JSON. Zamiast JSON otrzymano stronę HTML: zwykle stronę 404, przekierowanie do logowania albo stronę błędu serwera. Kod próbował następnie sparsować ten HTML.</p>
+<p>Sprawdzaj odpowiedź przed jej parsowaniem:</p>
+<pre><code>const res = await fetch('/api/orders');
+if (!res.ok) throw new Error('Request failed: ' + res.status);
+const type = res.headers.get('content-type') || '';
+if (!type.includes('application/json')) {
+  console.log(await res.text()); // zobacz, co naprawdę wysłał serwer
+  throw new Error('Expected JSON but got ' + type);
+}
+const data = await res.json();</code></pre>
+<p>Typowe przyczyny to błędny adres URL, brak prefiksu <code>/api</code>, wygasła sesja przekierowująca na stronę logowania albo serwer deweloperski, który dla każdej nieznanej ścieżki zwraca <code>index.html</code>.</p>
+
+<h2>„Unexpected end of JSON input”</h2>
+<pre><code>SyntaxError: Unexpected end of JSON input</code></pre>
+<p>Parser dotarł do końca tekstu, zanim JSON był kompletny. Albo tekst jest pusty, albo został ucięty.</p>
+<ul>
+  <li><strong>Pusta odpowiedź.</strong> Wywołanie <code>res.json()</code> na odpowiedzi <code>204 No Content</code> lub na dowolnej pustej treści daje ten błąd. Najpierw sprawdź <code>res.status</code> albo odczytaj <code>res.text()</code> i parsuj tylko wtedy, gdy nie jest puste.</li>
+  <li><strong>Ucięte dane.</strong> Plik zapisany tylko częściowo, wiersz logu ucięty po przekroczeniu limitu długości albo kopiowanie, które pominęło koniec. Poszukaj brakującego <code>}</code> lub <code>]</code> na dole.</li>
+  <li><strong>Parsowanie <code>""</code>.</strong> <code>JSON.parse(localStorage.getItem('x') || '')</code> zawodzi, gdy nic nie jest zapisane. Użyj poprawnej wartości domyślnej, np. <code>'null'</code> lub <code>'{}'</code>.</li>
+</ul>
+
+<h2>„"undefined" is not valid JSON”</h2>
+<pre><code>SyntaxError: "undefined" is not valid JSON</code></pre>
+<p>Do <code>JSON.parse()</code> przekazano wartość <code>undefined</code>, która zamienia się w tekst <code>"undefined"</code>. Dzieje się tak przy brakującym kluczu w localStorage, brakującej właściwości albo funkcji, która niczego nie zwróciła. Sprawdzaj wartość przed parsowaniem.</p>
+
+<h2>„Expecting value: line 1 column 1 (char 0)” w Pythonie</h2>
+<pre><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></pre>
+<p>To pythonowa wersja dwóch powyższych błędów. Już na pierwszym znaku Python znalazł coś, co nie jest wartością JSON: zwykle pusty ciąg znaków lub stronę HTML. W bibliotece <code>requests</code> wypisz <code>r.status_code</code> i <code>r.text[:200]</code> przed wywołaniem <code>r.json()</code>, aby zobaczyć, co naprawdę przyszło.</p>
+
+<h2>Nazwy właściwości i cudzysłowy</h2>
+<pre><code>SyntaxError: Expected property name or '}' in JSON at position 1
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)</code></pre>
+<p>JSON wymaga podwójnych cudzysłowów wokół każdego klucza i każdego ciągu znaków. Wszystkie poniższe przykłady są niepoprawne:</p>
+<pre><code>{name: "Ana"}          // klucz bez cudzysłowu
+{'name': 'Ana'}        // pojedyncze cudzysłowy
+{"name": "Ana",}       // przecinek na końcu</code></pre>
+<p>Ostatni przykład bywa zaskoczeniem: przecinek na końcu sprawia, że parser oczekuje kolejnego klucza, więc zgłasza brak nazwy właściwości. Nowsze wersje Pythona (3.13 i późniejsze) zgłaszają zamiast tego <code>Illegal trailing comma before end of object</code>, co jest jaśniejsze.</p>
+<p>Jeśli dane pochodzą z kodu w Pythonie, częstą przyczyną jest użycie <code>str(my_dict)</code> zamiast <code>json.dumps(my_dict)</code>. <code>str()</code> daje pojedyncze cudzysłowy oraz <code>True</code>/<code>None</code>, które nie są JSON.</p>
+
+<h2>„Unexpected token” w środku danych</h2>
+<p>Gdy pozycja wskazuje miejsce wewnątrz dokumentu, poszukaj jednego z tych problemów:</p>
+<ul>
+  <li><strong>Brakujący przecinek</strong> między dwoma elementami: <code>{"a": 1 "b": 2}</code>.</li>
+  <li><strong>Komentarze.</strong> <code>// notatka</code> i <code>/* … */</code> nie są dozwolone w JSON. Pliki takie jak <code>tsconfig.json</code> i ustawienia VS Code używają luźniejszego formatu JSONC, który pozwala na komentarze, ale zwykły parser JSON je odrzuca.</li>
+  <li><strong>Wartości JavaScript</strong>, których JSON nie ma: <code>undefined</code>, <code>NaN</code>, <code>Infinity</code> lub funkcja.</li>
+  <li><strong>Wartości z Pythona</strong>: <code>True</code>, <code>False</code> i <code>None</code> trzeba zapisać jako <code>true</code>, <code>false</code> i <code>null</code>.</li>
+  <li><strong>Prawdziwe złamanie wiersza w ciągu znaków.</strong> Zamiast tego wpisz <code>\n</code>.</li>
+  <li><strong>Niezabezpieczony podwójny cudzysłów w ciągu znaków</strong>: <code>"He said "hi""</code> musi mieć postać <code>"He said \"hi\""</code>.</li>
+  <li><strong>Cudzysłowy drukarskie</strong>, takie jak <code>„ ”</code> lub <code>“ ”</code>, wklejone z edytora tekstu lub komunikatora. Wyglądają jak podwójne cudzysłowy, ale są innymi znakami.</li>
+</ul>
+
+<h2>„Extra data” lub „Unexpected non-whitespace character after JSON”</h2>
+<pre><code>json.decoder.JSONDecodeError: Extra data: line 2 column 1 (char 14)
+SyntaxError: Unexpected non-whitespace character after JSON at position 13</code></pre>
+<p>Parser odczytał jedną kompletną wartość JSON, a potem znalazł więcej tekstu. Zwykle dane wejściowe zawierają kilka dokumentów JSON, po jednym w wierszu. Ten format nazywa się JSON Lines (lub NDJSON) i jest popularny w logach i eksportach danych. Parsuj go wiersz po wierszu:</p>
+<pre><code>import json
+with open("events.jsonl") as f:
+    events = [json.loads(line) for line in f if line.strip()]</code></pre>
+<p>Jeśli oczekiwano jednego dokumentu, umieść elementy w tablicy i oddziel je przecinkami: <code>[{...}, {...}]</code>.</p>
+
+<h2>„Unexpected UTF-8 BOM”</h2>
+<pre><code>json.decoder.JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)</code></pre>
+<p>Niektóre edytory w systemie Windows wstawiają na początku pliku niewidoczny znacznik kolejności bajtów (BOM). Python podaje rozwiązanie w samym komunikacie: otwórz plik z <code>encoding="utf-8-sig"</code>. W JavaScripcie usuń go przed parsowaniem za pomocą <code>text.replace(/^﻿/, '')</code>.</p>
+
+<h2>JSON wewnątrz ciągu znaków</h2>
+<p>Jeśli <code>JSON.parse()</code> się udaje, ale zwraca ciąg znaków, np. <code>'{"a":1}'</code>, zamiast obiektu, to JSON został zakodowany dwa razy. Często widać wtedy zabezpieczone cudzysłowy, jak w <code>"{\"a\":1}"</code>. Sparsuj go drugi raz, a najlepiej popraw kod, który wywołuje <code>JSON.stringify()</code> na wartości będącej już ciągiem JSON.</p>
+
+<h2>Podsumowanie</h2>
+<table>
+  <thead><tr><th>Komunikat</th><th>Najbardziej prawdopodobna przyczyna</th></tr></thead>
+  <tbody>
+    <tr><td>Unexpected token &lt;</td><td>Strona HTML zamiast JSON</td></tr>
+    <tr><td>Unexpected end of JSON input</td><td>Pusty lub ucięty tekst</td></tr>
+    <tr><td>"undefined" is not valid JSON</td><td>Parsowanie brakującej wartości</td></tr>
+    <tr><td>Expecting value: line 1 column 1</td><td>Pusta odpowiedź lub HTML (Python)</td></tr>
+    <tr><td>Expected property name / double quotes</td><td>Klucz bez cudzysłowu, pojedyncze cudzysłowy lub przecinek na końcu</td></tr>
+    <tr><td>Extra data / non-whitespace after JSON</td><td>Kilka dokumentów, np. JSON Lines</td></tr>
+    <tr><td>Unexpected UTF-8 BOM</td><td>Niewidoczny znacznik kolejności bajtów na początku</td></tr>
+  </tbody>
+</table>
+<p>Nadal nie działa? Wklej JSON do <a href="@/json-beautifier/">walidatora</a>, aby zobaczyć dokładne miejsce błędu, albo przeczytaj, <a href="@/guides/pretty-print-json/">jak formatować JSON</a>, aby łatwiej wychwytywać problemy we własnych narzędziach.</p>

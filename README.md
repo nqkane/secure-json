@@ -20,14 +20,14 @@ If the build stops, remove the feature; never loosen the check.
 
 ### Languages
 
-The site is available in 11 languages. English is the default and lives at the site root; the others
+The site is available in 12 languages. English is the default and lives at the site root; the others
 have their own folder:
 
 ```
 /      English        /ja/   日本語          /fr/   Français
 /zh/   简体中文        /ko/   한국어          /it/   Italiano
 /ru/   Русский        /vi/   Tiếng Việt      /pt/   Português (Brazilian, hreflang "pt")
-/es/   Español        /de/   Deutsch
+/es/   Español        /de/   Deutsch         /pl/   Polski
 ```
 
 Every page has a language menu (globe button in the header). Choosing a language saves it in the
@@ -93,7 +93,7 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
 - **Interface text** (buttons, status messages, auto-fix explanations) is in `src/i18n/<lang>.mjs`.
   Change `en.mjs` first, then the same key in every other language. Placeholders such as `{n}` and
   `{line}` must stay. Texts with a count can use `plural(n, {one, few, many, other})`, where `#` is the
-  number (Russian needs `few` and `many`; Chinese, Japanese, Korean and Vietnamese only `other`).
+  number (Russian and Polish need `few` and `many`; Chinese, Japanese, Korean and Vietnamese only `other`).
   The auto-fix phrases are joined into one sentence, so each must read correctly after `willFix`.
 - **Page text** is in `src/content/<lang>/<page>.html`. The block at the top holds `title:` and
   `description:` (plus `h1:` and the other fields the English file has). Write links to other pages

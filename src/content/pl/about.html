@@ -1,0 +1,31 @@
+<!--
+title: O Secure JSON
+description: Secure JSON to darmowy zestaw narzędzi JSON, które działają w całości w przeglądarce. Twój JSON nigdy nie jest wysyłany, logowany ani zbierany. Oto jak to działa i jak to sprawdzić.
+-->
+<h1>O Secure JSON</h1>
+<p>Secure JSON to zestaw darmowych narzędzi JSON zbudowanych wokół jednej obietnicy: <strong>JSON, który wklejasz, nigdy nie opuszcza Twojej przeglądarki.</strong> Narzędzia sprawiają, że JSON jest czytelny (<a href="@/json-beautifier/">formatowanie</a>), zmniejszają go (<a href="@/json-minifier/">minifikacja</a>), pokazują dokładnie, gdzie jest błąd, i naprawiają go (walidacja), a także pokazują, co zmieniło się między dwiema wersjami (<a href="@/">porównywanie</a>).</p>
+<p>W JSON-ie żyją wrażliwe dane: odpowiedzi API z danymi klientów, pliki konfiguracyjne z kluczami i hasłami, tokeny, logi. Wiele narzędzi JSON online wysyła to, co wklejasz, na swój serwer, aby to przetworzyć, a niektóre to przechowują. Secure JSON powstał po to, aby nie trzeba było się nad tym zastanawiać.</p>
+
+<h2 id="privacy">Prywatność w standardzie</h2>
+<ul>
+  <li><strong>Wszystko działa w przeglądarce.</strong> Formatowanie, walidację, naprawę i porównywanie wykonuje JavaScript na Twoim własnym urządzeniu. Serwis to zestaw statycznych plików. Nie ma kodu po stronie serwera, który mógłby odebrać, przetworzyć lub zalogować Twój JSON.</li>
+  <li><strong>Nic, co wklejasz, nie jest nigdzie wysyłane.</strong> Żadne żądanie nie zawiera Twojego JSON: ani do nas, ani do żadnej usługi analitycznej czy logującej.</li>
+  <li><strong>Nie jest zapisywany, chyba że o to poprosisz.</strong> Twój JSON jest przechowywany tylko w bieżącej karcie przeglądarki, aby można było przełączać się między narzędziami, i jest usuwany po zamknięciu karty. Jeśli włączysz <em>Zachowaj mój JSON po zamknięciu karty</em>, zostanie zapisany tylko na Twoim urządzeniu, a przycisk <em>Wyczyść</em> go usuwa.</li>
+  <li><strong>Działa offline.</strong> Po załadowaniu strony możesz odłączyć się od internetu i dalej pracować.</li>
+</ul>
+<h3>Sprawdź to samodzielnie</h3>
+<p>Nie musisz wierzyć nam na słowo. Otwórz narzędzia deweloperskie przeglądarki (<kbd>F12</kbd>), przejdź na kartę <em>Sieć</em> (Network), a potem wklej, sformatuj i porównaj jakiś JSON: żadne żądanie go nie zawiera. Albo załaduj stronę, wyłącz Wi-Fi i zobacz, że każde narzędzie nadal działa.</p>
+<p>Serwis jest darmowy. Aby pokryć koszty jego utrzymania, będzie wyświetlał reklamy. Reklamy nigdy nie dostają JSON, który wklejasz: zostaje on w Twojej przeglądarce, a Secure JSON nigdy nie przekazuje go sieci reklamowej ani nikomu innemu. <a href="@/privacy/">Polityka prywatności</a> wyjaśnia, co reklamy mogą zapisywać o Twojej wizycie.</p>
+
+<h2>Co wyróżnia Secure JSON</h2>
+<ul>
+  <li><strong>Jasne komunikaty o błędach.</strong> Zamiast „Unexpected token” dostajesz wiersz, kolumnę i proste wyjaśnienie, np. „Przecinek przed ]. Usuń ostatni przecinek”.</li>
+  <li><strong>Naprawa jednym kliknięciem.</strong> Przecinki na końcu, pojedyncze cudzysłowy, komentarze, wartości z Pythona i inne typowe błędy można naprawić automatycznie, z listą dokładnie tego, co się zmieniło, i przyciskiem Cofnij.</li>
+  <li><strong>Dokładne liczby.</strong> Formatowanie i minifikacja kopiują liczby znak po znaku, więc długie identyfikatory nie są zaokrąglane.</li>
+  <li><strong>Prawdziwe porównanie danych.</strong> Porównywanie dopasowuje klucze po nazwie, więc zmieniona kolejność kluczy czy inne wcięcia nie są pokazywane jako zmiany.</li>
+  <li><strong>Działa offline.</strong> Po załadowaniu strony możesz się rozłączyć i dalej pracować.</li>
+</ul>
+<p><a href="@/guides/">Poradniki</a> omawiają problemy, które najczęściej pojawiają się przy pracy z JSON, od błędów parsowania po duże liczby tracące precyzję.</p>
+
+<h2 id="contact">Kontakt</h2>
+<p>Widzisz błąd albo masz pomysł na nową funkcję? Napisz na <a href="mailto:contact@securejson.com">contact@securejson.com</a>. Czytam każdą wiadomość.</p>
