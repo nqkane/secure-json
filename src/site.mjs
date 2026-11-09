@@ -285,9 +285,15 @@ ${h.trust.map((x) => `    <li>${x}</li>`).join('\n')}
 ${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editTool(h, app) : formatTool(h, app, page.tool)}
 </main>
 
-<article class="prose wrap">
+<div class="prose-row wrap">
+<article class="prose">
 ${body.trim()}
-</article>`;
+</article>
+<aside class="ad-box" aria-label="${esc(h.ads)}">
+  <div class="ad-head"><span class="ad-title">${h.ads}</span><button type="button" class="info-tip" aria-label="${esc(h.adsAria)}" aria-describedby="adsTip" aria-expanded="false">!</button><span class="tip" id="adsTip" role="tooltip">${h.adsTip}</span></div>
+  <div class="ad-slot" data-ad-slot></div>
+</aside>
+</div>`;
   } else if (page.article) {
     const date = new Intl.DateTimeFormat(lang.hreflang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(UPDATED + 'T12:00:00Z'));
     main = `<main class="prose wrap" style="margin-top:1rem">
