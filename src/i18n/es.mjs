@@ -29,7 +29,7 @@ export default {
     keep: 'Conservar mi JSON al cerrar la pestaña',
     keepAria: 'Sobre conservar tu JSON',
     keepTip: 'Tu JSON se guarda solo en este navegador, en este dispositivo. Nunca sale de tu equipo y nosotros nunca recibimos ni almacenamos tus datos. Si esta opción está desactivada, se borra en cuanto cierras la pestaña.',
-    ads: 'Anuncios',
+    ads: 'Publicidad',
     adsAria: 'Por qué hay anuncios',
     adsTip: 'Los anuncios ayudan a pagar el funcionamiento de Secure JSON, para que las herramientas sigan siendo gratuitas. Nunca ven tu JSON: se queda en tu navegador.',
     sample: 'Probar un ejemplo',

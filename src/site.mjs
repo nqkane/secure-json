@@ -272,7 +272,8 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
 
   let main;
   if (page.tool) {
-    main = `<main id="tool" class="wrap">
+    main = `<main id="tool" class="tool-row wrap">
+<div class="tool-head">
   <p class="eyebrow">${LOCK}${h.eyebrow}</p>
   <nav class="modes" aria-label="${esc(h.toolsAria)}">
     ${modes}
@@ -282,18 +283,19 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
 ${h.trust.map((x) => `    <li>${x}</li>`).join('\n')}
     <li class="trust-link"><a href="${to('about/')}#privacy">${h.howItWorks}</a></li>
   </ul>
+</div>
+<div class="tool-body">
 ${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editTool(h, app) : formatTool(h, app, page.tool)}
-</main>
-
-<div class="prose-row wrap">
-<article class="prose">
-${body.trim()}
-</article>
+</div>
 <aside class="ad-box" aria-label="${esc(h.ads)}">
   <div class="ad-head"><span class="ad-title">${h.ads}</span><button type="button" class="info-tip" aria-label="${esc(h.adsAria)}" aria-describedby="adsTip" aria-expanded="false">!</button><span class="tip" id="adsTip" role="tooltip">${h.adsTip}</span></div>
   <div class="ad-slot" data-ad-slot></div>
 </aside>
-</div>`;
+</main>
+
+<article class="prose wrap">
+${body.trim()}
+</article>`;
   } else if (page.article) {
     const date = new Intl.DateTimeFormat(lang.hreflang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(UPDATED + 'T12:00:00Z'));
     main = `<main class="prose wrap" style="margin-top:1rem">

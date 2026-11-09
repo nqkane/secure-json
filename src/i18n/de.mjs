@@ -29,7 +29,7 @@ export default {
     keep: 'JSON nach dem Schließen des Tabs behalten',
     keepAria: 'Über das Behalten deines JSON',
     keepTip: 'Dein JSON wird nur in diesem Browser auf diesem Gerät gespeichert. Es verlässt nie deinen Rechner, und wir empfangen oder speichern deine Daten nie. Ist die Option aus, wird es gelöscht, sobald du den Tab schließt.',
-    ads: 'Werbung',
+    ads: 'Anzeige',
     adsAria: 'Warum hier Werbung ist',
     adsTip: 'Werbung hilft, die Betriebskosten von Secure JSON zu decken, damit die Tools kostenlos bleiben. Sie sieht dein JSON nie: Es bleibt in deinem Browser.',
     sample: 'Beispiel laden',
