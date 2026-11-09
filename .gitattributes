@@ -1,0 +1,9 @@
+# Keep every text file with LF line endings, on every OS and checkout.
+# The build reads the content files' front matter line by line and stops on Windows (CRLF) endings.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
