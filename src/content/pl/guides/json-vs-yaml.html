@@ -1,0 +1,88 @@
+<!--
+title: JSON a YAML: różnice, pułapki i kiedy którego używać | Secure JSON
+description: Praktyczne porównanie JSON i YAML: składnia, komentarze, typy danych, problem Norwegii, bezpieczeństwo oraz który format wybrać do API i plików konfiguracyjnych.
+crumb: JSON a YAML
+h1: JSON a YAML: różnice i kiedy którego używać
+headline: JSON a YAML: różnice i kiedy którego używać
+-->
+<p>JSON i YAML opisują te same rodzaje danych: obiekty (w YAML nazywane mapowaniami), listy, ciągi znaków, liczby, wartości logiczne i null. Różnią się tym, dla kogo są pisane. JSON jest ścisły i prosty, więc idealnie nadaje się do komunikacji między programami. YAML jest lżejszy w czytaniu i pozwala na komentarze, dlatego jest popularny w plikach konfiguracyjnych edytowanych ręcznie.</p>
+
+<h2>Te same dane w obu formatach</h2>
+<pre><code>{
+  "service": "checkout",
+  "replicas": 3,
+  "debug": false,
+  "ports": [8080, 8443],
+  "database": {
+    "host": "db.internal",
+    "pool": 10
+  }
+}</code></pre>
+<pre><code># ustawienia usługi checkout
+service: checkout
+replicas: 3
+debug: false
+ports:
+  - 8080
+  - 8443
+database:
+  host: db.internal
+  pool: 10   # zwiększ przy dużym obciążeniu</code></pre>
+<p>YAML pomija nawiasy klamrowe i kwadratowe, przecinki i większość cudzysłowów, a strukturę pokazuje wcięciami. Pozwala też na komentarze, czego JSON nie robi.</p>
+
+<h2>Najważniejsze różnice</h2>
+<table>
+  <thead><tr><th></th><th>JSON</th><th>YAML</th></tr></thead>
+  <tbody>
+    <tr><td>Struktura</td><td>Nawiasy klamrowe i kwadratowe</td><td>Wcięcia (tylko spacje, bez tabulatorów)</td></tr>
+    <tr><td>Komentarze</td><td>Niedozwolone</td><td><code># komentarz</code></td></tr>
+    <tr><td>Ciągi znaków</td><td>Zawsze w podwójnym cudzysłowie</td><td>Cudzysłów zwykle opcjonalny</td></tr>
+    <tr><td>Tekst wielowierszowy</td><td>Sekwencje <code>\n</code></td><td>Style blokowe <code>|</code> i <code>&gt;</code></td></tr>
+    <tr><td>Ponowne użycie</td><td>Brak</td><td>Kotwice <code>&amp;</code> i aliasy <code>*</code></td></tr>
+    <tr><td>Kilka dokumentów w pliku</td><td>Nie (użyj JSON Lines)</td><td>Tak, oddzielone <code>---</code></td></tr>
+    <tr><td>Objętość specyfikacji</td><td>Kilka stron (<a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>)</td><td>Długa, w kilku wersjach</td></tr>
+    <tr><td>Parsowanie</td><td>Wbudowane w każdy język i przeglądarkę</td><td>Wymaga biblioteki, wolniejsze</td></tr>
+  </tbody>
+</table>
+
+<h2>YAML jest (prawie) nadzbiorem JSON</h2>
+<p>Od YAML 1.2 niemal każdy dokument JSON jest też poprawnym YAML. Można wkleić JSON do pliku YAML, a parser YAML go odczyta. To przydaje się, gdy konfigurację generuje program: zapisz JSON, a narzędzia oczekujące YAML i tak go przyjmą. Odwrotnie to nie działa: większość YAML nie jest poprawnym JSON.</p>
+
+<h2>Pułapki YAML</h2>
+<p>Ponieważ YAML zgaduje typy wartości bez cudzysłowu, czasem zgaduje źle. Najbardziej znanym przykładem jest <strong>problem Norwegii</strong>:</p>
+<pre><code>countries:
+  - GB
+  - NO     # odczytane jako wartość logiczna false, a nie tekst "NO"
+version: 1.10   # odczytane jako liczba 1.1
+mode: 0755      # może zostać odczytane jako liczba ósemkowa</code></pre>
+<p>Te reguły pochodzą z YAML 1.1, w którym <code>yes</code>, <code>no</code>, <code>on</code> i <code>off</code> są wartościami logicznymi. YAML 1.2 to naprawił, ale wiele popularnych parserów, w tym PyYAML w Pythonie, nadal stosuje YAML 1.1. Bezpieczny nawyk to <strong>ujmowanie w cudzysłów każdego tekstu, który mógłby wyglądać jak coś innego</strong>: <code>"NO"</code>, <code>"1.10"</code>, <code>"0755"</code>.</p>
+<p>Inne typowe problemy:</p>
+<ul>
+  <li><strong>Błędy wcięć.</strong> Jedna spacja za dużo lub za mało zmienia strukturę, nie powodując błędu. Tabulatory w ogóle nie są dozwolone we wcięciach.</li>
+  <li><strong>Bezpieczeństwo.</strong> Niektóre loadery YAML potrafią tworzyć dowolne obiekty na podstawie tagów w pliku. W Pythonie zawsze używaj <code>yaml.safe_load()</code>, nigdy zwykłego <code>yaml.load()</code> dla danych, nad którymi nie masz kontroli.</li>
+  <li><strong>Wiele sposobów zapisu tego samego.</strong> Ciągi znaków mogą być zwykłe, w pojedynczym lub podwójnym cudzysłowie albo w stylu blokowym, przez co poprawne generowanie YAML jest trudniejsze niż JSON.</li>
+</ul>
+
+<h2>Pułapki JSON</h2>
+<ul>
+  <li><strong>Brak komentarzy.</strong> Nie da się objaśnić ustawienia obok niego. Niektóre narzędzia przyjmują JSONC (JSON z komentarzami), np. ustawienia VS Code i <code>tsconfig.json</code>, ale standardowe parsery go odrzucają.</li>
+  <li><strong>Brak przecinków na końcu</strong>, a każdy klucz wymaga podwójnego cudzysłowu. Z tych powodów ręcznie edytowany JSON często się psuje. Zobacz, <a href="@/guides/fix-json-errors/">jak naprawić typowe błędy JSON</a>.</li>
+  <li><strong>Mało czytelny dla ludzi.</strong> Duże, zagnieżdżone pliki są pełne znaków interpunkcyjnych, przez co trudniej je przeglądać i recenzować w diffach.</li>
+</ul>
+
+<h2>Którego formatu używać?</h2>
+<p><strong>Używaj JSON</strong> do danych, które programy tworzą i odczytują: żądań i odpowiedzi API, wiadomości między usługami, plików z danymi, pamięci przeglądarki i wszystkiego, gdzie liczy się wydajność. Każdy język parsuje go tak samo, więc nie ma niespodzianek.</p>
+<p><strong>Używaj YAML</strong> do konfiguracji, którą ludzie piszą i przeglądają: potoków CI (GitHub Actions, GitLab CI), manifestów Kubernetes, plików Docker Compose i playbooków Ansible. Tam komentarze i czytelność są ważniejsze, a te narzędzia i tak już wybrały YAML.</p>
+<p><strong>Rozważ TOML</strong> do prostszej konfiguracji aplikacji. Pozwala na komentarze, ma jawne typy bez zgadywania znanego z YAML i jest używany w <code>pyproject.toml</code> oraz w <code>Cargo.toml</code> w Rust.</p>
+
+<h2>Konwersja między formatami</h2>
+<p>Python potrafi przekonwertować dane w kilku wierszach za pomocą PyYAML (<code>pip install pyyaml</code>):</p>
+<pre><code>import json, yaml
+
+with open("config.yaml") as f:
+    print(json.dumps(yaml.safe_load(f), indent=2))   # YAML do JSON
+
+with open("data.json") as f:
+    print(yaml.safe_dump(json.load(f), sort_keys=False))  # JSON do YAML</code></pre>
+<p>W wierszu poleceń to samo robi <a href="https://github.com/mikefarah/yq">yq</a>: <code>yq -o=json . config.yaml</code> i <code>yq -p=json -o=yaml . data.json</code>.</p>
+<p>Po konwersji do JSON wklej wynik do <a href="@/json-beautifier/">formatera JSON</a>, aby go sprawdzić, i zwróć uwagę na wartości takie jak <code>false</code> tam, gdzie oczekiwano <code>"NO"</code>.</p>

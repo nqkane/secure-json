@@ -21,6 +21,7 @@ export const LANGS = [
   { code: 'fr', dir: 'fr/', hreflang: 'fr', og: 'fr_FR', name: 'Français' },
   { code: 'it', dir: 'it/', hreflang: 'it', og: 'it_IT', name: 'Italiano' },
   { code: 'pt', dir: 'pt/', hreflang: 'pt', og: 'pt_BR', name: 'Português' },
+  { code: 'pl', dir: 'pl/', hreflang: 'pl', og: 'pl_PL', name: 'Polski' },
 ];
 
 const GUIDE_SLUGS = ['fix-json-errors', 'pretty-print-json', 'compare-json-files', 'json-vs-yaml', 'json-big-numbers'];

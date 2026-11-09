@@ -1,0 +1,67 @@
+<!--
+title: Edytor JSON online: hurtowe wyszukiwanie, zmiana i dodawanie pól | Secure JSON
+description: Edytuj JSON jednowierszowymi poleceniami: zmień wartość w każdym elemencie, dodawaj pola lub zmieniaj ich nazwy, usuwaj klucze i wyszukuj wartości po ścieżce. Działa w przeglądarce, więc Twoje dane nigdy nie są wysyłane.
+h1: Bezpieczny edytor JSON. Zmieniaj, dodawaj, przemianowuj lub usuwaj pola w całym dokumencie jednym wierszem, bez wysyłania go gdziekolwiek.
+appName: Secure JSON Edytor
+-->
+<h2>Jak korzystać z edytora JSON</h2>
+<p>Wklej JSON do pola, otwórz plik lub upuść go na pole. Następnie wpisz polecenie w polu <em>Polecenie</em>. Podczas pisania edytor pokazuje, ile wartości polecenie zmieni, i wymienia, gdzie się znajdują. Naciśnij Enter lub <em>Zastosuj</em>, aby wprowadzić zmianę. <em>Cofnij</em> na pasku stanu albo Ctrl+Z w polu ją wycofuje.</p>
+<p>Polecenie składające się z samej ścieżki, np. <code>items[*].name</code>, wyszukuje wartości bez zmieniania czegokolwiek. Kliknij wynik, aby do niego przejść, albo naciskaj Enter, aby przechodzić od jednego dopasowania do następnego. To najszybszy sposób poruszania się po dużym pliku.</p>
+
+<h2>Polecenia</h2>
+<table>
+  <thead><tr><th>Polecenie</th><th>Co robi</th></tr></thead>
+  <tbody>
+    <tr><td><code>items[*].name = "Black"</code></td><td>Ustawia <code>name</code> w każdym elemencie listy <code>items</code>. Elementy, które nie mają <code>name</code>, dostają to pole.</td></tr>
+    <tr><td><code>items[0].qty = 5</code></td><td>Zmienia tylko pierwszy element. <code>[-1]</code> oznacza ostatni.</td></tr>
+    <tr><td><code>shipping.gift = true</code></td><td>Dodaje nowe pole albo zmienia je, jeśli już istnieje.</td></tr>
+    <tr><td><code>items[] = {"sku": "CB-001"}</code></td><td>Dodaje element na końcu listy.</td></tr>
+    <tr><td><code>delete items[*].price</code></td><td>Usuwa pole z każdego elementu.</td></tr>
+    <tr><td><code>rename items[*].qty to quantity</code></td><td>Zmienia nazwę pola, zachowując jego wartość i położenie.</td></tr>
+    <tr><td><code>items[*].sku</code></td><td>Wyszukuje wartości bez ich zmieniania.</td></tr>
+  </tbody>
+</table>
+
+<h2>Zapisywanie ścieżek</h2>
+<ul>
+  <li><strong><code>.name</code></strong> wchodzi do pola. Nazwy ze spacjami lub kropkami umieść w nawiasach: <code>["first name"]</code>.</li>
+  <li><strong><code>[2]</code></strong> wybiera jeden element listy, licząc od 0.</li>
+  <li><strong><code>[*]</code></strong> lub <code>.*</code> wybiera każdy element listy albo każde pole obiektu.</li>
+  <li><strong><code>..email</code></strong> przeszukuje cały dokument, na dowolnej głębokości.</li>
+  <li><strong><code>[?qty &gt; 1]</code></strong> zostawia tylko elementy, dla których warunek jest spełniony.</li>
+</ul>
+<p>Ścieżka może zaczynać się od <code>$</code>, jak w JSONPath (<code>$.items[*].name</code>), ale nie musi.</p>
+
+<h2>Warunki</h2>
+<p>Warunek wybiera elementy według ich zawartości. Zapisuje się go jako <code>[?pole operator wartość]</code> i sprawdza każdy element listy:</p>
+<pre><code>items[?sku == "MS-220"].qty = 3
+items[?price &gt;= 50].discount = 10
+items[?name ~ "mouse"].color = "Black"
+delete items[?qty == 0]
+users[?address.country == "PT"].region = "EU"
+orders[?coupon]</code></pre>
+<p>Dostępne operatory to <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code> oraz <code>~</code>, który oznacza „zawiera”, bez rozróżniania wielkości liter. Samo pole, np. <code>[?coupon]</code>, pasuje do elementów, które mają to pole. W liście prostych wartości użyj <code>@</code> dla samej wartości: <code>tags[?@ == "vip"]</code>. Tekst jest porównywany alfabetycznie, więc daty zapisane jak <code>"2026-03-14"</code> porównują się poprawnie.</p>
+
+<h2>Wartości</h2>
+<p>Po <code>=</code> wpisz dowolną wartość JSON: <code>"tekst"</code>, <code>42</code>, <code>true</code>, <code>null</code>, obiekt lub listę. Edytor jest wyrozumiały: <code>{size: 'M'}</code> zostanie odczytane jako <code>{"size": "M"}</code>, a słowo, które nie jest JSON, np. <code>= Black</code>, zostanie ustawione jako tekst <code>"Black"</code>. Podgląd zawsze pokazuje dokładnie tę wartość, która zostanie zapisana.</p>
+
+<h2>Twoje formatowanie zostaje bez zmian</h2>
+<p>Zapisywane są ponownie tylko zmieniane fragmenty. Cała reszta, w tym wcięcia, kolejność kluczy i liczby, jest kopiowana znak po znaku. Długie identyfikatory nigdy nie są zaokrąglane, co może się zdarzyć przy edycji JSON za pomocą <code>JSON.parse()</code> w JavaScripcie. Jeśli formatowanie od początku jest nieuporządkowane, przycisk <em>Formatuj</em> porządkuje cały dokument.</p>
+
+<h2>Pytania</h2>
+<details>
+  <summary>Czy moje dane są wysyłane na serwer?</summary>
+  <p>Nie. Edytor działa w Twojej przeglądarce dzięki JavaScriptowi, a nic, co wklejasz, nie jest wysyłane, logowane ani zbierane. Twój JSON jest przechowywany tylko w tej karcie, chyba że włączysz <em>Zachowaj mój JSON po zamknięciu karty</em>. Wtedy jest zapisywany w pamięci lokalnej przeglądarki (local storage), tylko na tym urządzeniu. Nadal nigdy nie opuszcza przeglądarki i w każdej chwili możesz go usunąć przyciskiem <em>Wyczyść</em> lub wyłączając tę opcję. <a href="@/about/#privacy">Jak Secure JSON chroni Twoje dane</a>.</p>
+</details>
+<details>
+  <summary>Jak duży plik mogę edytować?</summary>
+  <p>Pliki o rozmiarze kilku megabajtów działają dobrze, bo przepisywane są tylko zmieniane fragmenty. Ograniczeniem jest pamięć przeglądarki.</p>
+</details>
+<details>
+  <summary>Czy to JSONPath, czy jq?</summary>
+  <p>Ścieżki są zbliżone do JSONPath, więc <code>$.items[*].name</code> i <code>$..email</code> działają zgodnie z oczekiwaniami. Polecenia są prostsze niż jq: jedna zmiana na wiersz, bez programowania. Podstawy jq do skryptów i potoków znajdziesz w poradniku <a href="@/guides/pretty-print-json/">Jak formatować i minifikować JSON</a>.</p>
+</details>
+<details>
+  <summary>Co, jeśli mój JSON ma błąd?</summary>
+  <p>Edytor zaznacza problem i wyjaśnia, jak go naprawić. Przy typowych błędach, takich jak przecinki na końcu, pojedyncze cudzysłowy czy komentarze, oferuje przycisk <em>Napraw automatycznie</em>. Polecenia działają, gdy tylko JSON jest poprawny.</p>
+</details>
