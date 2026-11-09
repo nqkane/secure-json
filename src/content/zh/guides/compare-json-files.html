@@ -6,7 +6,7 @@ h1: 如何对比两个 JSON 文件
 headline: 如何对比两个 JSON 文件
 -->
 <p>你有一个配置文件的两个版本、两个 API 响应，或者某个测试的预期输出和实际输出，想知道改了什么。普通的文本对比是最直接的工具，但用在 JSON 上，它显示的“变化”往往比实际多得多。本指南解释其中的原因，并介绍如何按数据来对比 JSON。</p>
-<p class="callout">如果只想快速直观地对比，把两个文档粘贴到 <a href="@/json-compare/">JSON 对比工具</a>中即可。它会忽略键的顺序和格式，并列出每个新增、删除和修改的值以及它们的路径。</p>
+<p class="callout">如果只想快速直观地对比，把两个文档粘贴到 <a href="@/">JSON 对比工具</a>中即可。它会忽略键的顺序和格式，并列出每个新增、删除和修改的值以及它们的路径。</p>
 
 <h2>为什么 <code>diff</code> 显示得太多</h2>
 <p>这两个文档包含完全相同的数据：</p>
@@ -78,7 +78,7 @@ jq -S 'walk(if type == "object" then del(.updatedAt, .requestId) else . end)' a.
 <table>
   <thead><tr><th>场景</th><th>使用</th></tr></thead>
   <tbody>
-    <tr><td>快速查看两个文档</td><td><a href="@/json-compare/">JSON 对比工具</a></td></tr>
+    <tr><td>快速查看两个文档</td><td><a href="@/">JSON 对比工具</a></td></tr>
     <tr><td>终端或代码审查</td><td><code>diff &lt;(jq -S . a.json) &lt;(jq -S . b.json)</code></td></tr>
     <tr><td>在脚本中判断是否相等</td><td><code>jq ... '$a == $b'</code>，或 Python 中的 <code>a == b</code></td></tr>
     <tr><td>自动化测试</td><td><code>assert.deepStrictEqual</code>、<code>toEqual</code>，或 pytest 中的 <code>==</code></td></tr>

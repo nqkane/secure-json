@@ -17,6 +17,7 @@ export const LANGS = [
   { code: 'de', dir: 'de/', hreflang: 'de', og: 'de_DE', name: 'Deutsch' },
   { code: 'fr', dir: 'fr/', hreflang: 'fr', og: 'fr_FR', name: 'Français' },
   { code: 'it', dir: 'it/', hreflang: 'it', og: 'it_IT', name: 'Italiano' },
+  { code: 'pt', dir: 'pt/', hreflang: 'pt', og: 'pt_BR', name: 'Português' },
 ];
 
 const GUIDE_SLUGS = ['fix-json-errors', 'pretty-print-json', 'compare-json-files', 'json-vs-yaml', 'json-big-numbers'];
@@ -224,11 +225,40 @@ export function renderPage({ lang, page, strings, content }) {
     ? `try{var l=localStorage.getItem('sj-lang');if(l&&/^(${others})$/.test(l))location.replace('${root}'+l+'/${page.path}'+(location.protocol==='file:'?'index.html':'')+location.search+location.hash)}catch(e){}`
     : '';
 
-  const ld = page.tool
-    ? { '@context': 'https://schema.org', '@type': 'WebApplication', name: meta.appName, url, inLanguage: lang.hreflang, applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: meta.description }
-    : page.article
-      ? { '@context': 'https://schema.org', '@type': 'Article', headline: meta.headline || meta.h1, inLanguage: lang.hreflang, datePublished: UPDATED, dateModified: UPDATED, author: { '@type': 'Organization', name: 'Secure JSON' }, mainEntityOfPage: url }
-      : null;
+  // Social preview image (src/static/og/, made with tools/og-images.ps1): one per tool, a general one elsewhere.
+  const ogImage = SITE + 'og/' + (page.tool || 'site') + '.png';
+  const ogAlt = meta.appName || 'Secure JSON';
+
+  // Structured data (schema.org), as one @graph per page.
+  const org = { '@type': 'Organization', '@id': SITE + '#organization', name: 'Secure JSON', url: SITE, logo: SITE + 'icon-512.png' };
+  const home = SITE + lang.dir;
+  const graph = [];
+  if (page.path === '' && page.canonical === undefined) {
+    graph.push(org, { '@type': 'WebSite', '@id': home + '#website', name: 'Secure JSON', url: home, inLanguage: lang.hreflang, publisher: { '@id': org['@id'] } });
+  }
+  if (page.tool) {
+    graph.push({
+      '@type': 'WebApplication', name: meta.appName, url, inLanguage: lang.hreflang, description: meta.description,
+      applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      featureList: h.trust.map((x) => x.replace(/<[^>]*>/g, '')), image: ogImage, screenshot: ogImage,
+      publisher: { '@type': 'Organization', name: org.name, url: org.url, logo: org.logo },
+    });
+  } else if (page.article) {
+    graph.push({
+      '@type': 'Article', headline: meta.headline || meta.h1, description: meta.description, inLanguage: lang.hreflang,
+      datePublished: UPDATED, dateModified: UPDATED, image: ogImage, mainEntityOfPage: url,
+      author: { '@type': 'Organization', name: org.name, url: org.url },
+      publisher: { '@type': 'Organization', name: org.name, url: org.url, logo: { '@type': 'ImageObject', url: org.logo } },
+    });
+  }
+  // Breadcrumbs for the guides: Home › Guides › this guide.
+  if (page.article || page.id === 'guides') {
+    const crumbs = [[h.home, home], [h.guides, home + 'guides/']];
+    if (page.article) crumbs.push([meta.crumb, url]);
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name: String(name).replace(/<[^>]*>/g, ''), item })) });
+  }
+  const ld = graph.length ? { '@context': 'https://schema.org', '@graph': graph } : null;
 
   const langMenu = `<details class="lang-menu">
       <summary aria-label="${esc(h.language + ': ' + lang.name)}" title="${esc(h.language)}">${GLOBE}<span>${lang.code.toUpperCase()}</span></summary>
@@ -288,8 +318,17 @@ ${alternates}
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="Secure JSON">
 <meta property="og:locale" content="${lang.og}">
+<meta property="og:image" content="${ogImage}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(ogAlt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(page.article ? meta.h1 : title)}">
+<meta name="twitter:description" content="${esc(meta.description)}">
+<meta name="twitter:image" content="${ogImage}">
 <meta name="theme-color" content="#F2F4F1">
 <link rel="icon" href="${ICON}">
+<link rel="apple-touch-icon" href="${root}apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">

@@ -6,7 +6,7 @@ h1: Come confrontare due file JSON
 headline: Come confrontare due file JSON
 -->
 <p>Hai due versioni di un file di configurazione, due risposte di un’API o l’output atteso e quello reale di un test, e vuoi sapere cosa è cambiato. Un normale confronto di testo è lo strumento più ovvio, ma con JSON spesso mostra molte più «modifiche» di quante ce ne siano davvero. Questa guida spiega perché e mostra come confrontare JSON in base ai dati.</p>
-<p class="callout">Per un rapido confronto visivo, incolla i due documenti nello <a href="@/json-compare/">strumento di confronto JSON</a>. Ignora l’ordine delle chiavi e la formattazione, ed elenca ogni valore aggiunto, rimosso e modificato con il suo percorso.</p>
+<p class="callout">Per un rapido confronto visivo, incolla i due documenti nello <a href="@/">strumento di confronto JSON</a>. Ignora l’ordine delle chiavi e la formattazione, ed elenca ogni valore aggiunto, rimosso e modificato con il suo percorso.</p>
 
 <h2>Perché <code>diff</code> mostra troppo</h2>
 <p>Questi due documenti contengono esattamente gli stessi dati:</p>
@@ -78,7 +78,7 @@ jq -S 'walk(if type == "object" then del(.updatedAt, .requestId) else . end)' a.
 <table>
   <thead><tr><th>Situazione</th><th>Usa</th></tr></thead>
   <tbody>
-    <tr><td>Un’occhiata veloce a due documenti</td><td><a href="@/json-compare/">Confronto JSON</a></td></tr>
+    <tr><td>Un’occhiata veloce a due documenti</td><td><a href="@/">Confronto JSON</a></td></tr>
     <tr><td>Terminale o code review</td><td><code>diff &lt;(jq -S . a.json) &lt;(jq -S . b.json)</code></td></tr>
     <tr><td>Uguali o no, in uno script</td><td><code>jq ... '$a == $b'</code>, oppure <code>a == b</code> in Python</td></tr>
     <tr><td>Test automatici</td><td><code>assert.deepStrictEqual</code>, <code>toEqual</code> o <code>==</code> in pytest</td></tr>

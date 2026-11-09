@@ -34,17 +34,17 @@ JSON.parse('9007199254740993')   // 9007199254740992  (off by one)</code></pre>
 <h2>Fix 2: read the original text with a reviver</h2>
 <p>Modern JavaScript lets a reviver function see the original text of each value, so you can turn large integers into <code>BigInt</code> before they are rounded:</p>
 <pre><code>const data = JSON.parse(text, (key, value, context) =>
-typeof value === 'number' &amp;&amp; !Number.isSafeInteger(value) &amp;&amp;
-context &amp;&amp; /^-?\d+$/.test(context.source)
-  ? BigInt(context.source)
-  : value
+  typeof value === 'number' &amp;&amp; !Number.isSafeInteger(value) &amp;&amp;
+  context &amp;&amp; /^-?\d+$/.test(context.source)
+    ? BigInt(context.source)
+    : value
 );
 
 data.id   // 12345678901234567890n</code></pre>
 <p>This feature (the <code>context</code> argument and <code>JSON.rawJSON</code>) is available in current versions of Chrome, Edge, Firefox and Node.js. Check a compatibility table before relying on it in Safari or older browsers. The <code>context &amp;&amp;</code> check keeps the code safe where it isn't supported: you just get the old behavior.</p>
 <p><code>JSON.stringify()</code> refuses <code>BigInt</code> values with <code>TypeError: Do not know how to serialize a BigInt</code>. Write them back as raw numbers:</p>
 <pre><code>JSON.stringify(data, (key, value) =>
-typeof value === 'bigint' ? JSON.rawJSON(value.toString()) : value
+  typeof value === 'bigint' ? JSON.rawJSON(value.toString()) : value
 );
 // {"id":12345678901234567890}</code></pre>
 
