@@ -115,6 +115,7 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
    so it is seen without taking space the tool needs. The slot fits AdSense's 300×600 "half page" beside the
    tool and 300×250 below it. 330px = 300 + padding + border. */
 .tool-row { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 0 1.75rem; align-items: start; }
+.tool-row.no-ads { grid-template-columns: minmax(0, 1fr); } /* ADS = false in site.mjs: the tool takes the full width */
 .tool-row > .tool-head { grid-column: 1 / -1; }
 .tool-row > .tool-body { min-width: 0; }
 .ad-box {

@@ -4,6 +4,9 @@
 
 export const SITE = 'https://securejson.com/';
 export const UPDATED = '2026-11-08';
+// Advertisement box on the tool pages. false = left out of the pages entirely, and the tool uses the full
+// width. Set to true (and rebuild) once Google AdSense is set up.
+export const ADS = false;
 
 // Languages in the order of the language menu. English is the default and lives at the site root.
 export const LANGS = [
@@ -272,7 +275,7 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
 
   let main;
   if (page.tool) {
-    main = `<main id="tool" class="tool-row wrap">
+    main = `<main id="tool" class="tool-row${ADS ? '' : ' no-ads'} wrap">
 <div class="tool-head">
   <p class="eyebrow">${LOCK}${h.eyebrow}</p>
   <nav class="modes" aria-label="${esc(h.toolsAria)}">
@@ -287,11 +290,11 @@ ${h.trust.map((x) => `    <li>${x}</li>`).join('\n')}
 <div class="tool-body">
 ${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editTool(h, app) : formatTool(h, app, page.tool)}
 </div>
-<aside class="ad-box" aria-label="${esc(h.ads)}">
+${ADS ? `<aside class="ad-box" aria-label="${esc(h.ads)}">
   <div class="ad-head"><span class="ad-title">${h.ads}</span><button type="button" class="info-tip" aria-label="${esc(h.adsAria)}" aria-describedby="adsTip" aria-expanded="false">!</button><span class="tip" id="adsTip" role="tooltip">${h.adsTip}</span></div>
   <div class="ad-slot" data-ad-slot></div>
 </aside>
-</main>
+` : ''}</main>
 
 <article class="prose wrap">
 ${body.trim()}
