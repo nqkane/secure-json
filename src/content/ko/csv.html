@@ -1,0 +1,49 @@
+<!--
+title: JSON → CSV 변환기: JSON을 CSV로, CSV를 JSON으로 온라인 변환 | Secure JSON
+description: JSON을 Excel이나 Google 스프레드시트용 CSV로, CSV를 다시 JSON으로 변환하세요. 중첩된 객체는 열이 되고 숫자는 정확하게 유지됩니다. 브라우저에서 실행되므로 데이터가 업로드, 기록, 수집되지 않습니다. 무료.
+h1: 안전한 JSON → CSV 변환기. JSON을 표로, CSV를 다시 JSON으로, 어디에도 보내지 않고 변환합니다.
+appName: Secure JSON의 JSON → CSV 변환기
+using: JSON → CSV 변환기 작동 방식
+-->
+<h2>JSON을 CSV로 변환하는 방법</h2>
+<p><em>JSON → CSV</em>를 고른 다음 JSON을 붙여 넣거나, <code>.json</code> 파일을 열거나, 입력란에 끌어다 놓으세요. 입력하는 대로 오른쪽에 CSV가 나타납니다. 복사하거나, Excel, Google 스프레드시트, LibreOffice, Numbers에서 열 수 있는 <code>.csv</code> 파일로 다운로드하세요.</p>
+<p>가장 좋은 입력은 API 응답 같은 객체 목록입니다. 각 객체는 한 행이, 각 필드는 한 열이 됩니다. <code>{"data": [...], "total": 120}</code>처럼 목록을 담은 객체라면 변환기가 그 목록을 사용하고 어떤 목록을 골랐는지 알려 줍니다. 객체 하나는 한 행이 됩니다.</p>
+<p>먼저 JSON을 검사합니다. 오류가 있으면 상태 표시줄에 줄과 열이 나오고 무엇이 잘못됐는지 설명하며, 흔한 실수에는 <em>자동으로 수정</em> 버튼을 제공합니다. JSON만 검사하려면 <a href="@/json-beautifier/">JSON 검사기</a>를 사용하세요.</p>
+
+<h2>CSV를 JSON으로 변환하는 방법</h2>
+<p><em>CSV → JSON</em>을 고르고 CSV를 붙여 넣거나 <code>.csv</code> 파일을 여세요. 첫 줄이 필드 이름이 되고, 나머지 각 줄은 JSON 객체가 됩니다. 구분자(쉼표, 세미콜론, 탭, <code>|</code>)는 자동으로 감지되며, 직접 고를 수도 있습니다.</p>
+<p><em>숫자와 true/false 인식</em>을 켜면 <code>42</code>, <code>3.5</code>, <code>true</code>, <code>null</code> 같은 셀은 텍스트가 아니라 JSON 숫자와 값이 됩니다. <code>007</code>이나 <code>+82 10-1234-5678</code> 같은 값은 텍스트로 남으므로 우편번호와 전화번호의 앞자리 0과 더하기 기호가 그대로 유지됩니다.</p>
+<p>변환한 뒤 반대 방향을 누르면 결과를 다시 변환할 수 있습니다. 왕복 변환을 쉽게 확인할 수 있습니다.</p>
+
+<h2>중첩된 JSON과 목록</h2>
+<p>CSV는 평면 형식이라 중첩된 객체는 이름에 점이 들어간 열이 됩니다. <code>{"customer": {"name": "Ana", "city": "Lisbon"}}</code>는 <code>customer.name</code>과 <code>customer.city</code> 열이 됩니다. CSV를 JSON으로 변환하면 반대로 이 열들이 다시 중첩된 객체가 됩니다.</p>
+<p><code>"tags": ["vip", "newsletter"]</code>처럼 행 안에 있는 목록은 한 셀에 JSON 텍스트 <code>["vip","newsletter"]</code>로 기록됩니다. CSV를 JSON으로 변환하면 다시 목록이 됩니다. 필드가 없는 행은 빈 셀이 되고, 열은 처음 나타난 순서대로 배치됩니다.</p>
+
+<h2>Excel에서 CSV 열기</h2>
+<p>다운로드한 파일은 BOM이 있는 UTF-8이라 Excel에서도 한글과 다른 문자가 올바르게 표시됩니다. 유럽의 많은 언어용 Excel은 값 사이에 쉼표 대신 세미콜론을 기대합니다. 모든 행이 한 열에 들어가 버리면 구분자로 <em>세미콜론</em>을 고르고 다시 다운로드하세요.</p>
+<p>구분자, 따옴표, 줄바꿈이 들어 있는 셀은 CSV 표준(<a href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</a>)에 따라 큰따옴표로 묶입니다.</p>
+
+<h2>브라우저에서 변환하는 이유</h2>
+<p>내보낸 데이터에는 고객 목록, 주문, 이메일 주소 같은 개인정보가 들어 있는 경우가 많습니다. 많은 온라인 변환기는 변환하려고 파일을 자기 서버로 업로드합니다. Secure JSON은 여러분의 기기에서 JavaScript로 변환하므로 데이터를 받을 수 있는 서버가 없습니다.</p>
+
+<h2>JSON → CSV 변환 자주 묻는 질문</h2>
+<details>
+  <summary>데이터가 서버로 전송되나요?</summary>
+  <p>아니요. 변환은 브라우저에서 이루어지며, 붙여 넣은 내용은 업로드, 기록, 수집되지 않습니다. 입력한 내용은 이 탭에만 보관됩니다. 다만 <em>탭을 닫은 후에도 JSON 유지</em>를 켜면 이 기기의 브라우저 로컬 저장소에 저장됩니다. 그래도 브라우저 밖으로 나가지 않으며, <em>지우기</em>를 누르거나 옵션을 끄면 언제든 삭제할 수 있습니다. <a href="@/about/#privacy">Secure JSON이 데이터를 보호하는 방법</a>.</p>
+</details>
+<details>
+  <summary>큰 숫자도 정확하게 유지되나요?</summary>
+  <p>네. 양방향 모두 숫자를 한 글자씩 그대로 복사하므로 <code>9007199254740993</code> 같은 긴 ID가 반올림되지 않습니다.</p>
+</details>
+<details>
+  <summary>어떤 JSON을 CSV로 변환할 수 있나요?</summary>
+  <p>객체 목록이 가장 잘 맞습니다. 목록의 목록은 그대로 행으로 기록되고, 단순한 값의 목록은 한 열이 되며, 객체는 객체 목록을 담고 있지 않다면 한 행이 됩니다. <code>42</code> 같은 단일 값은 표로 만들 수 없습니다.</p>
+</details>
+<details>
+  <summary>CSV가 한 열에 몰려 있는 이유는 무엇인가요?</summary>
+  <p>파일을 여는 프로그램이 다른 구분자를 기대하기 때문입니다. 그 프로그램이 기대하는 구분자(영어권이 아닌 나라의 Excel에서는 세미콜론인 경우가 많음)를 고르고 다시 다운로드하세요.</p>
+</details>
+<details>
+  <summary>얼마나 큰 파일까지 변환할 수 있나요?</summary>
+  <p>몇 MB 크기의 파일은 최신 컴퓨터에서 순식간에 변환됩니다. 한계는 기기의 메모리입니다.</p>
+</details>

@@ -1,0 +1,49 @@
+<!--
+title: JSON naar CSV-converter: JSON naar CSV en CSV naar JSON online omzetten | Secure JSON
+description: Zet JSON om naar CSV voor Excel of Google Sheets, en CSV weer terug naar JSON. Geneste objecten worden kolommen en getallen blijven exact. Werkt in je browser: je gegevens worden nooit geüpload, gelogd of verzameld. Gratis.
+h1: De veilige JSON naar CSV-converter. Maak van JSON een spreadsheet, en van CSV weer JSON, zonder het ergens heen te sturen.
+appName: Secure JSON naar CSV-converter
+using: Zo werkt de JSON naar CSV-converter
+-->
+<h2>JSON naar CSV omzetten</h2>
+<p>Kies <em>JSON → CSV</em>, plak dan je JSON, open een <code>.json</code>-bestand of sleep er een op het vak. De CSV verschijnt rechts terwijl je typt. Kopieer hem, of download hem als <code>.csv</code>-bestand dat opent in Excel, Google Sheets, LibreOffice of Numbers.</p>
+<p>De beste invoer is een lijst met objecten, zoals een API-antwoord: elk object wordt een rij en elk veld een kolom. Is de JSON een object met een lijst erin, zoals <code>{"data": [...], "total": 120}</code>, dan gebruikt de converter die lijst en vertelt hij welke hij heeft gekozen. Eén los object wordt één rij.</p>
+<p>Je JSON wordt eerst gecontroleerd. Staat er een fout in, dan toont de statusbalk de regel en kolom, legt hij uit wat er mis is en biedt hij voor veelvoorkomende fouten <em>Automatisch herstellen</em> aan. Om alleen JSON te controleren, gebruik je de <a href="@/json-beautifier/">JSON-validator</a>.</p>
+
+<h2>CSV naar JSON omzetten</h2>
+<p>Kies <em>CSV → JSON</em> en plak je CSV of open een <code>.csv</code>-bestand. De eerste regel geeft de veldnamen, en elke andere regel wordt een JSON-object. Het scheidingsteken (komma, puntkomma, tab of <code>|</code>) wordt automatisch herkend, of je kiest het zelf.</p>
+<p>Met <em>Getallen en true/false herkennen</em> aan worden cellen zoals <code>42</code>, <code>3.5</code>, <code>true</code> en <code>null</code> JSON-getallen en -waarden in plaats van tekst. Waarden zoals <code>007</code> of <code>+31 6 12345678</code> blijven tekst, zodat postcodes en telefoonnummers hun voorloopnullen en plustekens houden.</p>
+<p>Klik na het omzetten op de andere richting om het resultaat terug te zetten. Zo controleer je makkelijk een heen-en-terugreis.</p>
+
+<h2>Geneste JSON en lijsten</h2>
+<p>CSV is plat, dus geneste objecten worden kolommen met een punt in de naam: <code>{"customer": {"name": "Ana", "city": "Lisbon"}}</code> wordt de kolommen <code>customer.name</code> en <code>customer.city</code>. CSV naar JSON omzetten doet het omgekeerde, zodat die kolommen weer een genest object vormen.</p>
+<p>Een lijst binnen een rij, zoals <code>"tags": ["vip", "newsletter"]</code>, wordt als JSON-tekst in één cel geschreven: <code>["vip","newsletter"]</code>. Het wordt weer een lijst als je de CSV naar JSON omzet. Rijen waarin een veld ontbreekt, krijgen een lege cel, en de kolommen staan in de volgorde waarin ze voor het eerst voorkomen.</p>
+
+<h2>De CSV openen in Excel</h2>
+<p>Het gedownloade bestand is UTF-8 met een byte order mark, dus Excel toont accenten en andere schriften goed. In het Nederlands verwacht Excel meestal een puntkomma tussen de waarden in plaats van een komma. Komt elke rij in één kolom terecht, kies dan <em>Puntkomma</em> als scheidingsteken en download opnieuw.</p>
+<p>Cellen met het scheidingsteken, aanhalingstekens of regeleinden worden tussen dubbele aanhalingstekens gezet, volgens de CSV-standaard (<a href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</a>).</p>
+
+<h2>Waarom omzetten in je browser</h2>
+<p>Exports bevatten vaak klantenlijsten, bestellingen, e-mailadressen en andere persoonsgegevens. Veel online converters uploaden je bestand naar hun server om het om te zetten. Secure JSON zet het om met JavaScript op je eigen apparaat, en er is geen server die het zou kunnen ontvangen.</p>
+
+<h2>Vragen over de JSON naar CSV-converter</h2>
+<details>
+  <summary>Worden mijn gegevens naar een server gestuurd?</summary>
+  <p>Nee. Omzetten gebeurt in je browser, en niets wat je plakt wordt geüpload, gelogd of verzameld. Je invoer wordt alleen in dit tabblad bewaard, tenzij je <em>Mijn JSON bewaren na het sluiten van het tabblad</em> aanzet. Dan wordt hij opgeslagen in de lokale opslag van je browser, alleen op dit apparaat. Hij verlaat je browser nog steeds nooit, en je kunt hem op elk moment verwijderen met <em>Wissen</em> of door de optie uit te zetten. <a href="@/about/#privacy">Hoe Secure JSON je gegevens beschermt</a>.</p>
+</details>
+<details>
+  <summary>Blijven grote getallen exact?</summary>
+  <p>Ja. Getallen worden in beide richtingen teken voor teken overgenomen, dus lange ID's zoals <code>9007199254740993</code> worden nooit afgerond.</p>
+</details>
+<details>
+  <summary>Welke JSON kan naar CSV?</summary>
+  <p>Een lijst met objecten werkt het best. Een lijst met lijsten wordt ongewijzigd als rijen geschreven, een lijst met losse waarden wordt één kolom, en een object wordt één rij, tenzij het een lijst met objecten bevat. Eén losse waarde zoals <code>42</code> kan geen tabel worden.</p>
+</details>
+<details>
+  <summary>Waarom staat mijn CSV in één kolom?</summary>
+  <p>Het programma dat hem opent, verwacht een ander scheidingsteken. Kies het verwachte (in Excel buiten Engelstalige landen vaak een puntkomma) en download opnieuw.</p>
+</details>
+<details>
+  <summary>Hoe groot mag een bestand zijn?</summary>
+  <p>Bestanden van meerdere megabytes worden op een moderne computer in een oogwenk omgezet. De grens is het geheugen van je apparaat.</p>
+</details>

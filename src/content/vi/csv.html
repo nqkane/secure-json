@@ -1,0 +1,49 @@
+<!--
+title: Chuyển JSON sang CSV: đổi JSON sang CSV và CSV sang JSON trực tuyến | Secure JSON
+description: Chuyển JSON sang CSV cho Excel hoặc Google Trang tính, và CSV ngược lại sang JSON. Đối tượng lồng nhau thành cột và số được giữ chính xác. Chạy trong trình duyệt: dữ liệu của bạn không bao giờ bị tải lên, ghi log hay thu thập. Miễn phí.
+h1: Công cụ chuyển JSON sang CSV an toàn. Biến JSON thành bảng tính, và CSV ngược lại thành JSON, mà không gửi đi đâu cả.
+appName: Công cụ chuyển JSON sang CSV của Secure JSON
+using: Cách hoạt động của công cụ chuyển JSON sang CSV
+-->
+<h2>Cách chuyển JSON sang CSV</h2>
+<p>Chọn <em>JSON → CSV</em>, rồi dán JSON, mở tệp <code>.json</code> hoặc kéo thả tệp vào ô. CSV hiện ra bên phải ngay khi bạn gõ. Sao chép nó, hoặc tải về dưới dạng tệp <code>.csv</code> mở được bằng Excel, Google Trang tính, LibreOffice hoặc Numbers.</p>
+<p>Đầu vào tốt nhất là một danh sách đối tượng, chẳng hạn phản hồi từ API: mỗi đối tượng thành một dòng và mỗi trường thành một cột. Nếu JSON là một đối tượng chứa danh sách, như <code>{"data": [...], "total": 120}</code>, công cụ sẽ dùng danh sách đó và cho bạn biết đã chọn danh sách nào. Một đối tượng đơn lẻ thành một dòng.</p>
+<p>JSON của bạn được kiểm tra trước. Nếu có lỗi, thanh trạng thái hiện dòng và cột, giải thích lỗi và với các lỗi thường gặp sẽ có nút <em>Tự động sửa</em>. Để chỉ kiểm tra JSON, hãy dùng <a href="@/json-beautifier/">công cụ kiểm tra JSON</a>.</p>
+
+<h2>Cách chuyển CSV sang JSON</h2>
+<p>Chọn <em>CSV → JSON</em> và dán CSV hoặc mở tệp <code>.csv</code>. Dòng đầu tiên là tên các trường, và mỗi dòng còn lại thành một đối tượng JSON. Dấu phân cách (dấu phẩy, dấu chấm phẩy, tab hoặc <code>|</code>) được tự nhận diện, hoặc bạn có thể tự chọn.</p>
+<p>Khi bật <em>Nhận diện số và true/false</em>, các ô như <code>42</code>, <code>3.5</code>, <code>true</code> và <code>null</code> trở thành số và giá trị JSON thay vì văn bản. Các giá trị như <code>007</code> hoặc <code>+84 912 345 678</code> vẫn là văn bản, nên mã bưu chính và số điện thoại giữ được số 0 ở đầu và dấu cộng.</p>
+<p>Sau khi chuyển, bấm vào hướng còn lại để chuyển kết quả ngược lại. Cách này giúp dễ kiểm tra chuyển đi rồi chuyển về.</p>
+
+<h2>JSON lồng nhau và danh sách</h2>
+<p>CSV là dạng phẳng, nên đối tượng lồng nhau trở thành cột có dấu chấm trong tên: <code>{"customer": {"name": "Ana", "city": "Lisbon"}}</code> thành các cột <code>customer.name</code> và <code>customer.city</code>. Khi chuyển CSV sang JSON thì ngược lại, các cột đó lại thành một đối tượng lồng nhau.</p>
+<p>Một danh sách nằm trong một dòng, như <code>"tags": ["vip", "newsletter"]</code>, được ghi thành văn bản JSON trong một ô: <code>["vip","newsletter"]</code>. Nó lại thành danh sách khi bạn chuyển CSV sang JSON. Dòng nào thiếu trường thì ô đó để trống, và các cột xuất hiện theo thứ tự lần đầu gặp.</p>
+
+<h2>Mở CSV bằng Excel</h2>
+<p>Tệp tải về là UTF-8 có dấu thứ tự byte, nên Excel hiển thị đúng dấu tiếng Việt và các chữ viết khác. Ở nhiều ngôn ngữ châu Âu, Excel cần dấu chấm phẩy giữa các giá trị thay vì dấu phẩy. Nếu mỗi dòng nằm gọn trong một cột, hãy chọn <em>Dấu chấm phẩy</em> làm dấu phân cách rồi tải lại.</p>
+<p>Ô có chứa dấu phân cách, dấu ngoặc kép hoặc xuống dòng được đặt trong dấu ngoặc kép, theo chuẩn CSV (<a href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</a>).</p>
+
+<h2>Vì sao nên chuyển đổi trong trình duyệt</h2>
+<p>Dữ liệu xuất ra thường có danh sách khách hàng, đơn hàng, địa chỉ email và các dữ liệu cá nhân khác. Nhiều công cụ trực tuyến tải tệp của bạn lên máy chủ của họ để chuyển đổi. Secure JSON chuyển đổi bằng JavaScript ngay trên thiết bị của bạn, và không có máy chủ nào có thể nhận được nó.</p>
+
+<h2>Câu hỏi về công cụ chuyển JSON sang CSV</h2>
+<details>
+  <summary>Dữ liệu của tôi có bị gửi lên máy chủ không?</summary>
+  <p>Không. Việc chuyển đổi diễn ra trong trình duyệt của bạn, và không có gì bạn dán vào bị tải lên, ghi log hay thu thập. Dữ liệu bạn nhập chỉ được giữ trong tab này, trừ khi bạn bật <em>Giữ JSON của tôi sau khi đóng tab</em>. Khi đó nó được lưu trong bộ nhớ cục bộ của trình duyệt, chỉ trên thiết bị này. Nó vẫn không bao giờ rời khỏi trình duyệt, và bạn có thể xóa bất cứ lúc nào bằng nút <em>Xóa</em> hoặc tắt tùy chọn. <a href="@/about/#privacy">Cách Secure JSON bảo vệ dữ liệu của bạn</a>.</p>
+</details>
+<details>
+  <summary>Số lớn có được giữ chính xác không?</summary>
+  <p>Có. Số được sao chép từng ký tự theo cả hai chiều, nên các ID dài như <code>9007199254740993</code> không bao giờ bị làm tròn.</p>
+</details>
+<details>
+  <summary>JSON nào có thể chuyển sang CSV?</summary>
+  <p>Danh sách đối tượng là tốt nhất. Danh sách các danh sách được ghi nguyên thành các dòng, danh sách giá trị đơn thành một cột, và một đối tượng thành một dòng, trừ khi nó chứa danh sách đối tượng. Một giá trị đơn như <code>42</code> thì không thể thành bảng.</p>
+</details>
+<details>
+  <summary>Vì sao CSV của tôi nằm trong một cột?</summary>
+  <p>Chương trình mở tệp cần một dấu phân cách khác. Hãy chọn dấu mà chương trình cần (trong Excel ở các nước không nói tiếng Anh thường là dấu chấm phẩy) rồi tải lại.</p>
+</details>
+<details>
+  <summary>Tệp lớn đến mức nào thì chuyển được?</summary>
+  <p>Tệp vài megabyte được chuyển gần như tức thì trên máy tính hiện đại. Giới hạn là bộ nhớ của thiết bị bạn.</p>
+</details>

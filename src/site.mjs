@@ -31,6 +31,7 @@ export const PAGES = [
   { id: 'formatter', path: 'json-beautifier/', tool: 'beautify' },
   { id: 'minifier', path: 'json-minifier/', tool: 'minify' },
   { id: 'jwt', path: 'jwt-decoder/', tool: 'jwt' },
+  { id: 'csv', path: 'json-to-csv/', tool: 'csv' },
   { id: 'about', path: 'about/' },
   { id: 'privacy', path: 'privacy/' },
 ];
@@ -250,8 +251,65 @@ function jwtTool(h, app) {
   </section>`;
 }
 
+// JSON -> CSV or CSV -> JSON. The direction, delimiter and labels are set by app.js; the "auto" delimiter
+// is only offered when reading CSV.
+function csvTool(h, app) {
+  return `
+  <section class="view" aria-label="${esc(h.csvAria)}">
+    <div class="toolbar">
+      <div class="group">
+        <div class="seg" role="radiogroup" aria-label="${esc(h.direction)}">
+          <button type="button" class="seg-btn" id="toCsvBtn" role="radio" aria-checked="true">${h.toCsv}</button>
+          <button type="button" class="seg-btn" id="toJsonBtn" role="radio" aria-checked="false">${h.toJson}</button>
+        </div>
+        <label class="field">${h.delimiter}
+          <select id="delim">
+            <option value="auto">${h.delimAuto}</option>
+            <option value=",">${h.delimComma}</option>
+            <option value=";">${h.delimSemicolon}</option>
+            <option value="tab">${h.delimTab}</option>
+            <option value="|">${h.delimPipe}</option>
+          </select>
+        </label>
+        <label class="check" id="typesWrap" hidden><input type="checkbox" id="csvTypes" checked> ${h.csvTypes}</label>
+        ${KEEP(h)}
+      </div>
+      <div class="group">
+        <button type="button" class="btn ghost" id="sampleBtn">${h.sample}</button>
+        <label class="btn ghost file-btn">${h.openFile}<input type="file" id="fileInput" accept=".json,.csv,.tsv,.txt,application/json,text/csv"></label>
+        <button type="button" class="btn ghost" id="clearBtn">${h.clear}</button>
+      </div>
+    </div>
+
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-head"><span id="inLabel">JSON</span><span class="meta" id="inMeta"></span></div>
+        <div class="editor">
+          <div class="gutter" id="inGutter" aria-hidden="true">1</div>
+          <div class="err-line" id="errLine" hidden></div>
+          <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="${esc(h.inputAria)}" placeholder="${esc(h.csvJsonPlaceholder)}" data-ph-json="${esc(h.csvJsonPlaceholder)}" data-ph-csv="${esc(h.csvCsvPlaceholder)}"></textarea>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <span id="outLabel">CSV</span>
+          <span class="pane-actions">
+            <button type="button" class="btn small" id="copyBtn" disabled>${h.copy}</button>
+            <button type="button" class="btn small ghost" id="downloadBtn" disabled>${h.download}</button>
+          </span>
+        </div>
+        <div class="editor out">
+          <div class="gutter" id="outGutter" aria-hidden="true"></div>
+          <pre id="output" tabindex="0" aria-label="${esc(h.resultAria)}" aria-live="polite"></pre>
+        </div>
+      </div>
+    </div>
+    <div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">${app.csv.start}</span></div>
+  </section>`;
+}
+
 // Each tool page lists the other tools, so visitors (and search engines) find them.
-const TOOL_CARDS = [['compare', ''], ['formatter', 'json-beautifier/'], ['minifier', 'json-minifier/'], ['editor', 'json-editor/'], ['jwt', 'jwt-decoder/']];
+const TOOL_CARDS = [['compare', ''], ['formatter', 'json-beautifier/'], ['minifier', 'json-minifier/'], ['editor', 'json-editor/'], ['csv', 'json-to-csv/'], ['jwt', 'jwt-decoder/']];
 
 // Tool pages: each section of text under the tool starts closed, so the tool stays the focus. Search engines
 // still read closed sections. The sections are grouped under one heading (`title`), and their own headings
@@ -323,7 +381,7 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
       </ul>
     </details>`;
 
-  const modes = [['', h.compare, 'compare'], ['json-editor/', h.edit, 'editor'], ['json-beautifier/', h.beautify, 'formatter'], ['json-minifier/', h.minify, 'minifier'], ['jwt-decoder/', h.jwt, 'jwt']]
+  const modes = [['', h.compare, 'compare'], ['json-editor/', h.edit, 'editor'], ['json-beautifier/', h.beautify, 'formatter'], ['json-minifier/', h.minify, 'minifier'], ['json-to-csv/', h.csv, 'csv'], ['jwt-decoder/', h.jwt, 'jwt']]
     .map(([p, label, id]) => `<a href="${to(p)}"${id === page.id ? ' aria-current="page"' : ''}>${label}</a>`).join('\n    ');
 
   let main;
@@ -338,7 +396,7 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
     ${modes}
   </nav>
   <h1 class="lede">${meta.h1}</h1>
-${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editTool(h, app) : page.tool === 'jwt' ? jwtTool(h, app) : formatTool(h, app, page.tool)}
+${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editTool(h, app) : page.tool === 'jwt' ? jwtTool(h, app) : page.tool === 'csv' ? csvTool(h, app) : formatTool(h, app, page.tool)}
 </main>
 ${page.tool ? `
 <section class="wrap tool-cards" aria-labelledby="allTools">
@@ -408,7 +466,7 @@ ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 ${main}
 <footer class="site-foot wrap">
   <p>${h.copyright}</p>
-  <nav aria-label="${esc(h.footerAria)}"><a href="${to('json-beautifier/')}">${h.fFormatter}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('')}">${h.fCompare}</a><a href="${to('json-editor/')}">${h.fEditor}</a><a href="${to('jwt-decoder/')}">${h.fJwt}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
+  <nav aria-label="${esc(h.footerAria)}"><a href="${to('json-beautifier/')}">${h.fFormatter}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('')}">${h.fCompare}</a><a href="${to('json-editor/')}">${h.fEditor}</a><a href="${to('json-to-csv/')}">${h.fCsv}</a><a href="${to('jwt-decoder/')}">${h.fJwt}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
 </footer>
 
 <script src="${rel(here, lang.dir) === './' ? '' : rel(here, lang.dir)}app.js"></script>

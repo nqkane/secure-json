@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Template for the social preview images in src/static/og/ (1200 × 630).
-  Open with ?t=compare | edit | beautify | minify | jwt | site and take a 1200×630 screenshot,
+  Open with ?t=compare | edit | beautify | minify | jwt | csv | site and take a 1200×630 screenshot,
   for example with tools/og-images.ps1.
 -->
 <html lang="en">
@@ -144,14 +144,22 @@ const C = {
       ${L(5, null, `${P('}')}`)}
     </div></div>`,
   },
+  csv: {
+    h: 'JSON to <em>CSV</em><br>Converter', sub: 'Turn JSON into a spreadsheet for Excel or Google Sheets, and CSV back into JSON. Nothing is uploaded.', url: 'securejson.com/json-to-csv',
+    panel: `<div class="panel" style="width:100%"><div class="bar"><i></i><i></i><i></i></div>
+      <div class="mini" style="line-height:1.9"><span class="k">id,customer.name,customer.country,total,paid</span><br>ORD-20481,Ana Souza,PT,<span class="n">129.95</span>,<span class="b">true</span><br>ORD-20482,Lukas Weber,DE,<span class="n">42.5</span>,<span class="b">false</span><br>ORD-20483,<span class="s">"Chen, Wei"</span>,SG,<span class="n">1049</span>,<span class="b">true</span></div>
+      <div class="hint">Valid JSON. 3 rows and 5 columns.</div>
+    </div>`,
+  },
   site: {
-    h: 'Private <em>JSON</em><br>tools', sub: 'Compare, validate, beautify, minify and edit JSON, and decode JWTs. Free, and nothing leaves your browser.', url: 'securejson.com',
+    h: 'Private <em>JSON</em><br>tools', sub: 'Compare, validate, beautify, edit and convert JSON to CSV. Free, and nothing leaves your browser.', url: 'securejson.com',
     panel: `<div class="tiles" style="grid-template-columns:repeat(3,1fr);gap:14px">
       <div class="tile"><span class="ic" style="background:var(--add-bg);color:var(--add-fg)">±</span><b>Compare</b><span>Diff two JSON files</span></div>
       <div class="tile"><span class="ic" style="background:var(--chg-bg);color:var(--chg-fg)">=</span><b>Edit</b><span>Change fields in bulk</span></div>
       <div class="tile"><span class="ic" style="background:#E4E9FB;color:var(--cobalt)">{ }</span><b>Beautify</b><span>Format and validate</span></div>
       <div class="tile"><span class="ic" style="background:#EEF1EE;color:var(--ink)">{}</span><b>Minify</b><span>Make JSON small</span></div>
       <div class="tile"><span class="ic" style="background:#F1E8FB;color:var(--k)">.</span><b>JWT</b><span>Decode tokens</span></div>
+      <div class="tile"><span class="ic" style="background:#E3F4F1;color:var(--s)">,</span><b>CSV</b><span>JSON ↔ spreadsheet</span></div>
     </div>`,
   },
 }[t];

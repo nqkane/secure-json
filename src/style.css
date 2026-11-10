@@ -202,6 +202,12 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 
 /* JWT decoder: the token wraps; the decoded parts are listed on the right */
 .editor textarea.wrap { white-space: pre-wrap; word-break: break-all; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
+.seg-btn { padding: .3rem .8rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 .88rem/1.2 var(--sans); cursor: pointer; white-space: nowrap; }
+.seg-btn:hover { color: var(--ink); }
+.seg-btn[aria-checked="true"] { background: var(--cobalt); color: var(--cobalt-ink); }
+.seg-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.check[hidden] { display: none; }
 .toolbar-note { display: inline-flex; align-items: center; gap: .45rem; margin: 0; color: var(--ok); font-size: .9rem; font-weight: 600; }
 .jwt-panes { align-items: start; }
 .jwt-out { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
