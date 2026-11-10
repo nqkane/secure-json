@@ -24,14 +24,6 @@ Paths are close to JSONPath; a leading `$` is optional.
 - `rename items[*].qty to quantity`: rename a field, keeping its value and position
 - `..email`: find a field at any depth (a path on its own only finds, it never changes anything)
 
-## Guides
-
-- [How to fix JSON errors](https://securejson.com/guides/fix-json-errors/): what common parse errors mean and how to fix each one
-- [How to pretty-print and minify JSON](https://securejson.com/guides/pretty-print-json/): in JavaScript, Python and the command line (jq)
-- [How to compare JSON files](https://securejson.com/guides/compare-json-files/): in the browser, with jq and in code
-- [JSON vs YAML](https://securejson.com/guides/json-vs-yaml/): differences and when to use each
-- [Large numbers in JSON](https://securejson.com/guides/json-big-numbers/): why long IDs lose precision in JavaScript and how to keep them exact
-
 ## About
 
 - [About Secure JSON and how it protects your data](https://securejson.com/about/)

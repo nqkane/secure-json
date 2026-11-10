@@ -223,7 +223,6 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .issue-snippet .ctx { color: var(--muted); }
 .issue-snippet mark { background: var(--del-bg); color: var(--del-fg); outline: 1.5px solid var(--bad); border-radius: 2px; }
 .issue-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-top: .75rem; }
-.issue-actions .more { font-size: .88rem; }
 .issues .issue { margin-top: .75rem; }
 
 /* Compare */
@@ -304,9 +303,6 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .prose table { border-collapse: collapse; width: 100%; font-size: .93rem; display: block; overflow-x: auto; }
 .prose th, .prose td { text-align: left; vertical-align: top; padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--line); }
 .prose th { font-weight: 700; }
-.prose .byline { color: var(--muted); font-size: .92rem; margin-top: -.4rem; }
-.crumbs { font-size: .9rem; color: var(--muted); margin: 0; }
-.crumbs a { color: var(--muted); }
 .guide-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
 .guide-list li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; }
 .guide-list a { font-weight: 700; font-size: 1.1rem; text-decoration: none; }

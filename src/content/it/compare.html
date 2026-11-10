@@ -21,8 +21,6 @@ appName: Secure JSON – Confronto
 
 <h2>Gli array vengono confrontati in ordine</h2>
 <p>In JSON l’ordine degli elementi di un array fa parte dei dati, quindi l’elemento 0 viene confrontato con l’elemento 0, l’elemento 1 con l’elemento 1 e così via. Se un elemento è stato inserito all’inizio di un array, tutti gli elementi successivi risulteranno modificati. Quando l’ordine non conta per i tuoi dati, ordina entrambi gli array allo stesso modo prima del confronto.</p>
-<p>Vuoi invece confrontare JSON in uno script o in un job di CI? Leggi <a href="@/guides/compare-json-files/">Come confrontare file JSON da riga di comando, in Python e in JavaScript</a>.</p>
-
 <h2>Domande</h2>
 <details>
   <summary>I miei dati vengono inviati a un server?</summary>
@@ -30,7 +28,7 @@ appName: Secure JSON – Confronto
 </details>
 <details>
   <summary>I numeri grandi vengono confrontati con esattezza?</summary>
-  <p>Il confronto legge i numeri come numeri JavaScript, quindi gli interi superiori a 9.007.199.254.740.991 possono perdere precisione, e due ID molto lunghi che differiscono solo nelle ultime cifre possono sembrare uguali. <a href="@/guides/json-big-numbers/">Perché succede</a>.</p>
+  <p>Il confronto legge i numeri come numeri JavaScript, quindi gli interi superiori a 9.007.199.254.740.991 possono perdere precisione, e due ID molto lunghi che differiscono solo nelle ultime cifre possono sembrare uguali.</p>
 </details>
 <details>
   <summary>E se uno dei due lati contiene un errore?</summary>

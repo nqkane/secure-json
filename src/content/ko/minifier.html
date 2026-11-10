@@ -20,7 +20,7 @@ appName: Secure JSON 압축기
 <p>웹 서버가 이미 gzip이나 Brotli로 응답을 압축하고 있다면, 반복되는 공백은 압축이 잘 처리하므로 minify로 줄어드는 양은 생각보다 적습니다. 그래도 둘을 함께 쓰면 가장 작아집니다. 데이터베이스나 localStorage에 저장하는 데이터처럼 압축이 적용되지 않는 곳에서는 minify의 효과가 더 큽니다.</p>
 
 <h2>코드에서 JSON 압축하기</h2>
-<p>JavaScript에서는 <code>JSON.stringify(JSON.parse(text))</code>가 가장 간결한 형태를 만듭니다. Python에서는 기본값이 쉼표와 콜론 뒤에 공백을 넣으므로 <code>json.dumps(data, separators=(",", ":"))</code>를 사용하세요. 명령줄에서는 <code>jq -c . file.json</code>이 같은 일을 합니다. 더 많은 예시는 <a href="@/guides/pretty-print-json/">JSON을 보기 좋게 출력하고 압축하는 방법</a>에 있습니다.</p>
+<p>JavaScript에서는 <code>JSON.stringify(JSON.parse(text))</code>가 가장 간결한 형태를 만듭니다. Python에서는 기본값이 쉼표와 콜론 뒤에 공백을 넣으므로 <code>json.dumps(data, separators=(",", ":"))</code>를 사용하세요. 명령줄에서는 <code>jq -c . file.json</code>이 같은 일을 합니다.</p>
 
 <h2>자주 묻는 질문</h2>
 <details>

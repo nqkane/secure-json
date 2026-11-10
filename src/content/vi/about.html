@@ -8,24 +8,21 @@ description: Secure JSON là bộ công cụ JSON miễn phí chạy hoàn toàn
 
 <h2 id="privacy">Riêng tư ngay từ thiết kế</h2>
 <ul>
-  <li><strong>Mọi thứ chạy trong trình duyệt của bạn.</strong> Việc định dạng, kiểm tra, sửa và so sánh được thực hiện bằng JavaScript trên chính thiết bị của bạn. Trang web chỉ là một tập hợp tệp tĩnh. Không có mã phía máy chủ nào có thể nhận, xử lý hay ghi log JSON của bạn.</li>
+  <li><strong>Mọi thứ chạy trong trình duyệt của bạn.</strong> Việc định dạng, chỉnh sửa, kiểm tra, sửa lỗi và so sánh được thực hiện bằng JavaScript trên chính thiết bị của bạn. Trang web chỉ là một tập hợp tệp tĩnh. Không có mã phía máy chủ nào có thể nhận, xử lý hay ghi log JSON của bạn.</li>
   <li><strong>Những gì bạn dán không được gửi đi đâu cả.</strong> Không có yêu cầu nào mang theo JSON của bạn: không gửi cho chúng tôi, cũng không gửi cho bất kỳ dịch vụ phân tích hay ghi log nào.</li>
   <li><strong>Không lưu trừ khi bạn yêu cầu.</strong> JSON của bạn chỉ được giữ trong tab trình duyệt hiện tại để bạn có thể chuyển qua lại giữa các công cụ, và sẽ bị xóa khi bạn đóng tab. Nếu bạn bật <em>Giữ JSON của tôi sau khi đóng tab</em>, nó chỉ được lưu trên thiết bị của bạn, và nút <em>Xóa</em> sẽ xóa nó.</li>
   <li><strong>Hoạt động ngoại tuyến.</strong> Sau khi trang đã tải xong, bạn có thể ngắt kết nối internet và tiếp tục làm việc.</li>
 </ul>
 <h3>Hãy tự kiểm chứng</h3>
-<p>Bạn không cần phải tin lời chúng tôi. Mở công cụ dành cho nhà phát triển của trình duyệt (<kbd>F12</kbd>), chuyển đến thẻ <em>Network</em>, rồi dán, định dạng và so sánh một ít JSON: không có yêu cầu nào chứa nó. Hoặc tải trang, tắt Wi-Fi, và thấy rằng mọi công cụ vẫn hoạt động.</p>
+<p>Bạn không cần phải tin lời chúng tôi. Mở công cụ dành cho nhà phát triển của trình duyệt (<kbd>F12</kbd>), chuyển đến thẻ <em>Network</em>, rồi dán, định dạng và so sánh một ít JSON: không có yêu cầu nào chứa nó. Hoặc mở một công cụ, tắt Wi-Fi, và thấy rằng nó vẫn hoạt động.</p>
 <p>Trang web miễn phí, không cần đăng ký hay tài khoản.</p>
 
 <h2>Điều gì làm nên khác biệt</h2>
 <ul>
   <li><strong>Thông báo lỗi rõ ràng.</strong> Thay vì "Unexpected token", bạn nhận được dòng, cột và lời giải thích dễ hiểu, như "Dấu phẩy thừa trước ]. Hãy xóa dấu phẩy cuối."</li>
   <li><strong>Sửa bằng một cú nhấp.</strong> Dấu phẩy thừa ở cuối, dấu nháy đơn, chú thích, giá trị Python và các lỗi thường gặp khác có thể được sửa tự động, kèm danh sách chính xác những gì đã thay đổi và nút Hoàn tác.</li>
-  <li><strong>Số chính xác.</strong> Định dạng và Rút gọn sao chép số nguyên văn từng ký tự, nên ID dài không bị làm tròn.</li>
+  <li><strong>Số chính xác.</strong> Định dạng và Rút gọn sao chép số nguyên văn từng ký tự, nên ID dài không bị làm tròn (trừ khi bật <em>Sắp xếp khóa A–Z</em>).</li>
   <li><strong>So sánh dữ liệu thực sự.</strong> Công cụ so sánh ghép khóa theo tên, nên việc đổi thứ tự khóa hay khác cách thụt lề không bị tính là thay đổi.</li>
-  <li><strong>Hoạt động ngoại tuyến.</strong> Sau khi trang đã tải xong, bạn có thể ngắt kết nối và tiếp tục làm việc.</li>
 </ul>
-<p>Các <a href="@/guides/">hướng dẫn</a> đề cập đến những vấn đề mọi người hay gặp nhất với JSON, từ lỗi phân tích đến các số lớn bị mất độ chính xác.</p>
-
 <h2 id="contact">Liên hệ</h2>
 <p>Bạn phát hiện lỗi, hay có ý tưởng cho một tính năng? Hãy gửi email đến <a href="mailto:contact@securejson.com">contact@securejson.com</a>. Tôi đọc mọi tin nhắn.</p>

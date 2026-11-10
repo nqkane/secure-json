@@ -12,12 +12,8 @@ appName: Secure JSON – Formattatore e validatore
 <h2>Correggere automaticamente un JSON non valido</h2>
 <p>Quando il tuo JSON contiene un errore, lo strumento non si limita a dire “non valido”. Mostra la riga con il problema segnato, spiega cosa c’è di sbagliato e perché, e ti dice come correggerlo a mano. Per la maggior parte dei problemi c’è anche un pulsante <em>Correggi automaticamente</em> che ripara l’intero documento con un clic e indica esattamente cosa ha cambiato. Annullare richiede un solo clic, e funziona anche <kbd>Ctrl+Z</kbd>.</p>
 <p>La correzione automatica gestisce gli errori più comuni: virgole finali e virgole mancanti, apici singoli o virgolette tipografiche, chiavi senza virgolette, commenti, <code>True</code>/<code>False</code>/<code>None</code> di Python, <code>undefined</code> e <code>NaN</code>, a capo dentro le stringhe, percorsi di Windows con barre rovesciate singole, numeri come <code>.5</code> o <code>007</code>, parentesi di chiusura mancanti, JSON Lines con un oggetto per riga e codice JavaScript come <code>const data =</code> attorno al JSON. Fai clic su <em>Prova JSON non valido</em> qui sopra per vederla all’opera.</p>
-<p>Vedi un messaggio come <em>Unexpected token</em> o <em>Expecting value</em> nel tuo codice? La guida <a href="@/guides/fix-json-errors/">Come correggere gli errori JSON più comuni</a> spiega cosa significa ogni messaggio di JavaScript e Python.</p>
-
 <h2>Che cos’è JSON?</h2>
 <p>JSON (JavaScript Object Notation) è un formato di testo semplice per dati strutturati. Quasi tutte le API web inviano e ricevono JSON, e molti strumenti lo usano per i file di configurazione. Un documento JSON è composto da sei tipi di valori: oggetti (<code>{}</code>), array (<code>[]</code>), stringhe, numeri, <code>true</code>/<code>false</code> e <code>null</code>. Il formato è definito dalla <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
-<p>Devi invece formattare JSON dal codice o dal terminale? Leggi <a href="@/guides/pretty-print-json/">Come formattare JSON in JavaScript, Python e da riga di comando</a>.</p>
-
 <h2>Domande</h2>
 <details>
   <summary>I miei dati vengono inviati a un server?</summary>
@@ -33,7 +29,7 @@ appName: Secure JSON – Formattatore e validatore
 </details>
 <details>
   <summary>I numeri molto grandi restano esatti?</summary>
-  <p>Sì, i numeri vengono copiati carattere per carattere. Solo <em>Ordina chiavi</em> legge i dati come numeri JavaScript, quindi con l’ordinamento attivo gli interi superiori a 9.007.199.254.740.991 possono perdere precisione. <a href="@/guides/json-big-numbers/">Perché succede</a>.</p>
+  <p>Sì, i numeri vengono copiati carattere per carattere. Solo <em>Ordina chiavi</em> legge i dati come numeri JavaScript, quindi con l’ordinamento attivo gli interi superiori a 9.007.199.254.740.991 possono perdere precisione.</p>
 </details>
 <details>
   <summary>La correzione automatica è sicura?</summary>

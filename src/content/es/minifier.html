@@ -20,7 +20,7 @@ appName: Secure JSON: minificador de JSON
 <p>Si tu servidor web ya comprime las respuestas con gzip o Brotli, minificar ahorra menos de lo que cabría esperar, porque la compresión ya maneja bien el espacio repetido. Las dos cosas juntas siguen dando el resultado más pequeño. Donde no hay compresión, como en datos guardados en una base de datos o en localStorage, minificar marca una diferencia mayor.</p>
 
 <h2>Minificar JSON desde código</h2>
-<p>En JavaScript, <code>JSON.stringify(JSON.parse(text))</code> da la forma más compacta. En Python, usa <code>json.dumps(data, separators=(",", ":"))</code>, ya que por defecto añade un espacio después de cada coma y cada dos puntos. En la línea de comandos, <code>jq -c . file.json</code> hace lo mismo. Hay más ejemplos en <a href="@/guides/pretty-print-json/">Cómo formatear y minificar JSON</a>.</p>
+<p>En JavaScript, <code>JSON.stringify(JSON.parse(text))</code> da la forma más compacta. En Python, usa <code>json.dumps(data, separators=(",", ":"))</code>, ya que por defecto añade un espacio después de cada coma y cada dos puntos. En la línea de comandos, <code>jq -c . file.json</code> hace lo mismo.</p>
 
 <h2>Preguntas</h2>
 <details>

@@ -12,12 +12,8 @@ appName: Secure JSON 格式化和美化工具
 <h2>自动修复有错误的 JSON</h2>
 <p>当 JSON 有错误时，这个工具不只是告诉你“无效”。它会显示出错的那一行并标出问题所在，解释哪里错了、为什么错，并告诉你如何手动修复。对于大多数问题，还有一个<em>自动修复</em>按钮，一次点击就能修复整个文档，并准确说明改动了什么。撤销只需点一下，<kbd>Ctrl+Z</kbd> 也同样有效。</p>
 <p>自动修复可以处理最常见的错误：末尾多余或缺少的逗号、单引号或弯引号、没有引号的键名、注释、Python 的 <code>True</code>/<code>False</code>/<code>None</code>、<code>undefined</code> 和 <code>NaN</code>、字符串中的换行、只有单个反斜杠的 Windows 路径、<code>.5</code> 或 <code>007</code> 这样的数字、缺少的右括号、每行一个对象的 JSON Lines，以及 JSON 外面的 JavaScript 代码（例如 <code>const data =</code>）。点击上方的<em>试用有错误的 JSON</em> 看看效果。</p>
-<p>你自己的代码中出现了 <em>Unexpected token</em> 或 <em>Expecting value</em> 这样的提示？指南<a href="@/guides/fix-json-errors/">如何修复常见的 JSON 错误</a>解释了 JavaScript 和 Python 中每条错误信息的含义。</p>
-
 <h2>什么是 JSON？</h2>
 <p>JSON（JavaScript Object Notation）是一种用来表示结构化数据的纯文本格式。几乎所有 Web API 都用 JSON 收发数据，很多工具也用它作为配置文件。JSON 文档由六种值组成：对象（<code>{}</code>）、数组（<code>[]</code>）、字符串、数字、<code>true</code>/<code>false</code> 和 <code>null</code>。这个格式由 <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a> 定义。</p>
-<p>想在代码或终端中格式化 JSON？请看<a href="@/guides/pretty-print-json/">如何在 JavaScript、Python 和命令行中美化输出 JSON</a>。</p>
-
 <h2>常见问题</h2>
 <details>
   <summary>我的数据会被发送到服务器吗？</summary>
@@ -33,7 +29,7 @@ appName: Secure JSON 格式化和美化工具
 </details>
 <details>
   <summary>非常大的数字能保持精确吗？</summary>
-  <p>可以，数字会逐字符原样复制。只有<em>键名排序</em>会把数据读取为 JavaScript 数字，所以开启排序时，大于 9,007,199,254,740,991 的整数可能会丢失精度。<a href="@/guides/json-big-numbers/">为什么会这样</a>。</p>
+  <p>可以，数字会逐字符原样复制。只有<em>键名排序</em>会把数据读取为 JavaScript 数字，所以开启排序时，大于 9,007,199,254,740,991 的整数可能会丢失精度。</p>
 </details>
 <details>
   <summary>自动修复安全吗？</summary>

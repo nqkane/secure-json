@@ -12,12 +12,8 @@ appName: Secure JSON – Formateur et validateur
 <h2>Corriger automatiquement un JSON invalide</h2>
 <p>Quand votre JSON contient une erreur, l’outil ne se contente pas de dire « invalide ». Il affiche la ligne concernée avec le problème signalé, explique ce qui ne va pas et pourquoi, et vous dit comment le corriger à la main. Pour la plupart des problèmes, un bouton <em>Corriger automatiquement</em> répare aussi tout le document en un clic et indique précisément ce qu’il a modifié. L’annulation est à un clic, et <kbd>Ctrl+Z</kbd> fonctionne aussi.</p>
 <p>La correction automatique traite les erreurs les plus fréquentes : virgules finales et virgules manquantes, apostrophes ou guillemets typographiques, clés sans guillemets, commentaires, <code>True</code>/<code>False</code>/<code>None</code> de Python, <code>undefined</code> et <code>NaN</code>, sauts de ligne dans les chaînes, chemins Windows avec des barres obliques inverses simples, nombres comme <code>.5</code> ou <code>007</code>, crochets fermants manquants, JSON Lines avec un objet par ligne, et code JavaScript comme <code>const data =</code> autour du JSON. Cliquez sur <em>Essayer du JSON invalide</em> ci-dessus pour le voir à l’œuvre.</p>
-<p>Vous voyez un message comme <em>Unexpected token</em> ou <em>Expecting value</em> dans votre propre code ? Le guide <a href="@/guides/fix-json-errors/">Corriger les erreurs JSON courantes</a> explique la signification de chaque message de JavaScript et de Python.</p>
-
 <h2>Qu’est-ce que le JSON ?</h2>
 <p>JSON (JavaScript Object Notation) est un format texte brut pour les données structurées. Presque toutes les API web envoient et reçoivent du JSON, et de nombreux outils l’utilisent pour leurs fichiers de configuration. Un document JSON se compose de six types de valeurs : objets (<code>{}</code>), tableaux (<code>[]</code>), chaînes, nombres, <code>true</code>/<code>false</code> et <code>null</code>. Le format est défini par la <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
-<p>Vous préférez formater du JSON depuis du code ou le terminal ? Consultez <a href="@/guides/pretty-print-json/">Formater du JSON en JavaScript, en Python et en ligne de commande</a>.</p>
-
 <h2>Questions</h2>
 <details>
   <summary>Mes données sont-elles envoyées à un serveur ?</summary>
@@ -33,7 +29,7 @@ appName: Secure JSON – Formateur et validateur
 </details>
 <details>
   <summary>Les très grands nombres restent-ils exacts ?</summary>
-  <p>Oui, les nombres sont recopiés caractère par caractère. Seul <em>Trier les clés</em> lit les données comme des nombres JavaScript, donc les entiers supérieurs à 9 007 199 254 740 991 peuvent perdre en précision quand le tri est activé. <a href="@/guides/json-big-numbers/">Pourquoi cela arrive</a>.</p>
+  <p>Oui, les nombres sont recopiés caractère par caractère. Seul <em>Trier les clés</em> lit les données comme des nombres JavaScript, donc les entiers supérieurs à 9 007 199 254 740 991 peuvent perdre en précision quand le tri est activé.</p>
 </details>
 <details>
   <summary>La correction automatique est-elle sûre ?</summary>

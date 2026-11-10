@@ -12,12 +12,8 @@ appName: Secure JSON – Formatador e validador
 <h2>Corrija JSON com erros automaticamente</h2>
 <p>Quando o seu JSON tem um erro, a ferramenta não diz só "inválido". Ela mostra a linha com o problema marcado, explica o que está errado e por quê, e diz como corrigir à mão. Para a maioria dos problemas também há um botão <em>Corrigir automaticamente</em>, que repara o documento inteiro com um clique e diz exatamente o que mudou. Desfazer está a um clique de distância, e <kbd>Ctrl+Z</kbd> também funciona.</p>
 <p>A correção automática resolve os erros mais comuns: vírgulas sobrando ou faltando, aspas simples ou curvas, chaves sem aspas, comentários, <code>True</code>/<code>False</code>/<code>None</code> do Python, <code>undefined</code> e <code>NaN</code>, quebras de linha dentro de textos, caminhos do Windows com barras invertidas simples, números como <code>.5</code> ou <code>007</code>, fechamentos que faltam, JSON Lines com um objeto por linha, e código JavaScript como <code>const data =</code> em volta do JSON. Clique em <em>Testar JSON com erros</em> acima para ver funcionando.</p>
-<p>Está vendo uma mensagem como <em>Unexpected token</em> ou <em>Expecting value</em> no seu próprio código? O guia <a href="@/guides/fix-json-errors/">Como corrigir erros comuns de JSON</a> explica o que significa cada mensagem do JavaScript e do Python.</p>
-
 <h2>O que é JSON?</h2>
 <p>JSON (JavaScript Object Notation) é um formato de texto simples para dados estruturados. Quase toda API web envia e recebe JSON, e muitas ferramentas o usam em arquivos de configuração. Um documento JSON é feito de seis tipos de valores: objetos (<code>{}</code>), listas (<code>[]</code>), textos, números, <code>true</code>/<code>false</code> e <code>null</code>. O formato é definido pela <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
-<p>Precisa formatar JSON pelo código ou pelo terminal? Veja <a href="@/guides/pretty-print-json/">Como formatar JSON em JavaScript, Python e na linha de comando</a>.</p>
-
 <h2>Perguntas</h2>
 <details>
   <summary>Meus dados são enviados para um servidor?</summary>
@@ -33,7 +29,7 @@ appName: Secure JSON – Formatador e validador
 </details>
 <details>
   <summary>Números muito grandes continuam exatos?</summary>
-  <p>Sim, os números são copiados caractere por caractere. Só <em>Ordenar chaves</em> lê os dados como números JavaScript, então inteiros acima de 9.007.199.254.740.991 podem perder precisão com a ordenação ligada. <a href="@/guides/json-big-numbers/">Por que isso acontece</a>.</p>
+  <p>Sim, os números são copiados caractere por caractere. Só <em>Ordenar chaves</em> lê os dados como números JavaScript, então inteiros acima de 9.007.199.254.740.991 podem perder precisão com a ordenação ligada.</p>
 </details>
 <details>
   <summary>A correção automática é segura?</summary>

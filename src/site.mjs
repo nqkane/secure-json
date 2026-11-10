@@ -3,7 +3,7 @@
 // (the prose of each page, with its title and description in a comment at the top).
 
 export const SITE = 'https://securejson.com/';
-export const UPDATED = '2026-11-08';
+export const UPDATED = '2026-11-09';
 
 // Languages in the order of the language menu. English is the default and lives at the site root.
 export const LANGS = [
@@ -21,7 +21,6 @@ export const LANGS = [
   { code: 'pl', dir: 'pl/', hreflang: 'pl', og: 'pl_PL', name: 'Polski' },
 ];
 
-const GUIDE_SLUGS = ['fix-json-errors', 'pretty-print-json', 'compare-json-files', 'json-vs-yaml', 'json-big-numbers'];
 // `id` names the content file. A page with `canonical` is a second address for another page: it works
 // the same, but tells search engines the canonical address and is left out of the sitemap.
 export const PAGES = [
@@ -30,14 +29,12 @@ export const PAGES = [
   { id: 'editor', path: 'json-editor/', tool: 'edit' },
   { id: 'formatter', path: 'json-beautifier/', tool: 'beautify' },
   { id: 'minifier', path: 'json-minifier/', tool: 'minify' },
-  { id: 'guides', path: 'guides/' },
-  ...GUIDE_SLUGS.map((s) => ({ id: 'guides/' + s, path: 'guides/' + s + '/', article: true })),
   { id: 'about', path: 'about/' },
   { id: 'privacy', path: 'privacy/' },
 ];
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// Relative link from one page (site path such as "de/guides/") to another ("de/json-minifier/").
+// Relative link from one page (site path such as "de/about/") to another ("de/json-minifier/").
 export const rel = (from, to) => '../'.repeat(from.split('/').filter(Boolean).length) + to || './';
 
 // Content file: "<!--\nkey: value\n...\n-->\nbody". Links written as href="@/path/" point to that page
@@ -263,19 +260,6 @@ export function renderPage({ lang, page, strings, content }) {
       featureList: h.trust.map((x) => x.replace(/<[^>]*>/g, '')), image: ogImage, screenshot: ogImage,
       publisher: { '@type': 'Organization', name: org.name, url: org.url, logo: org.logo },
     });
-  } else if (page.article) {
-    graph.push({
-      '@type': 'Article', headline: meta.headline || meta.h1, description: meta.description, inLanguage: lang.hreflang,
-      datePublished: UPDATED, dateModified: UPDATED, image: ogImage, mainEntityOfPage: url,
-      author: { '@type': 'Organization', name: org.name, url: org.url },
-      publisher: { '@type': 'Organization', name: org.name, url: org.url, logo: { '@type': 'ImageObject', url: org.logo } },
-    });
-  }
-  // Breadcrumbs for the guides: Home › Guides › this guide.
-  if (page.article || page.id === 'guides') {
-    const crumbs = [[h.home, home], [h.guides, home + 'guides/']];
-    if (page.article) crumbs.push([meta.crumb, url]);
-    graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name: String(name).replace(/<[^>]*>/g, ''), item })) });
   }
   const ld = graph.length ? { '@context': 'https://schema.org', '@graph': graph } : null;
 
@@ -307,15 +291,6 @@ ${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editToo
 <article class="prose wrap">
 ${collapseSections(body.trim(), h.usingTool)}
 </article>`;
-  } else if (page.article) {
-    const date = new Intl.DateTimeFormat(lang.hreflang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(UPDATED + 'T12:00:00Z'));
-    main = `<main class="prose wrap" style="margin-top:1rem">
-  <p class="crumbs"><a href="${to('guides/')}">${h.guides}</a> / ${meta.crumb}</p>
-  <h1>${meta.h1}</h1>
-  <p class="byline">${h.updated.replace('{date}', date)}</p>
-
-${body.trim()}
-</main>`;
   } else {
     main = `<main class="prose wrap" style="margin-top:1rem">
 ${body.trim()}
@@ -331,9 +306,9 @@ ${body.trim()}
 <meta name="description" content="${esc(meta.description)}">
 <link rel="canonical" href="${url}">
 ${alternates}
-<meta property="og:title" content="${esc(page.article ? meta.h1 : title)}">
+<meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(meta.description)}">
-<meta property="og:type" content="${page.article ? 'article' : 'website'}">
+<meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="Secure JSON">
 <meta property="og:locale" content="${lang.og}">
@@ -342,7 +317,7 @@ ${alternates}
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(ogAlt)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(page.article ? meta.h1 : title)}">
+<meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(meta.description)}">
 <meta name="twitter:image" content="${ogImage}">
 <meta name="theme-color" content="#F2F4F1">
@@ -353,7 +328,7 @@ ${alternates}
 <link rel="stylesheet" href="${root}style.css">
 <script>${redirect}try{var t=localStorage.getItem('sj-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 ${ld ? `<script type="application/ld+json">\n${JSON.stringify(ld)}\n</script>\n` : ''}</head>
-<body${page.tool ? ` data-tool="${page.tool}"` : ''} data-guide="${to('guides/fix-json-errors/')}">
+<body${page.tool ? ` data-tool="${page.tool}"` : ''}>
 ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 <header class="site-head wrap">
   <div class="brand-row">
@@ -362,7 +337,6 @@ ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
   </div>
   <nav class="site-nav" aria-label="${esc(h.siteAria)}">
     <a href="${to('')}">${h.home}</a>
-    <a href="${to('guides/')}">${h.guides}</a>
     <a href="${to('about/')}">${h.about}</a>
     ${langMenu}
     <button type="button" class="theme-btn" id="themeBtn" aria-label="${esc(h.themeAria)}">
@@ -374,7 +348,7 @@ ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 ${main}
 <footer class="site-foot wrap">
   <p>${h.copyright}</p>
-  <nav aria-label="${esc(h.footerAria)}"><a href="${to('json-beautifier/')}">${h.fFormatter}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('')}">${h.fCompare}</a><a href="${to('json-editor/')}">${h.fEditor}</a><a href="${to('guides/')}">${h.guides}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
+  <nav aria-label="${esc(h.footerAria)}"><a href="${to('json-beautifier/')}">${h.fFormatter}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('')}">${h.fCompare}</a><a href="${to('json-editor/')}">${h.fEditor}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
 </footer>
 
 <script src="${rel(here, lang.dir) === './' ? '' : rel(here, lang.dir)}app.js"></script>

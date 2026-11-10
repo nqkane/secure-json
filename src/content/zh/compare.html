@@ -21,8 +21,6 @@ appName: Secure JSON 对比工具
 
 <h2>数组按顺序比较</h2>
 <p>在 JSON 中，数组项的顺序是数据的一部分，所以第 0 项与第 0 项比较，第 1 项与第 1 项比较，依此类推。如果在数组开头插入了一项，它后面的每一项都会显示为已修改。如果你的数据不在乎顺序，请在对比之前用同样的方式对两个数组排序。</p>
-<p>想在脚本或 CI 任务中对比 JSON？请看<a href="@/guides/compare-json-files/">如何在命令行、Python 和 JavaScript 中对比 JSON 文件</a>。</p>
-
 <h2>常见问题</h2>
 <details>
   <summary>我的数据会被发送到服务器吗？</summary>
@@ -30,7 +28,7 @@ appName: Secure JSON 对比工具
 </details>
 <details>
   <summary>能精确对比很大的数字吗？</summary>
-  <p>对比功能会把数字读取为 JavaScript 数字，所以大于 9,007,199,254,740,991 的整数可能会丢失精度，两个只有最后几位不同的超长 ID 可能会被视为相等。<a href="@/guides/json-big-numbers/">为什么会这样</a>。</p>
+  <p>对比功能会把数字读取为 JavaScript 数字，所以大于 9,007,199,254,740,991 的整数可能会丢失精度，两个只有最后几位不同的超长 ID 可能会被视为相等。</p>
 </details>
 <details>
   <summary>如果其中一侧有错误怎么办？</summary>

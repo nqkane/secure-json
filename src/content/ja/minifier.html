@@ -20,7 +20,7 @@ appName: Secure JSON 圧縮ツール
 <p>Web サーバーがすでに gzip や Brotli でレスポンスを圧縮している場合、繰り返しの空白は圧縮でうまく処理されるため、minify による削減は思ったほど大きくありません。それでも両方を組み合わせると最小になります。データベースや localStorage に保存するデータなど、圧縮がかからない場面では minify の効果が大きくなります。</p>
 
 <h2>コードで JSON を圧縮する</h2>
-<p>JavaScript では、<code>JSON.stringify(JSON.parse(text))</code> が最もコンパクトな形になります。Python では <code>json.dumps(data, separators=(",", ":"))</code> を使ってください。デフォルトではカンマとコロンの後にスペースが入るためです。コマンドラインでは <code>jq -c . file.json</code> で同じことができます。ほかの例は <a href="@/guides/pretty-print-json/">JSON を整形・圧縮する方法</a> にあります。</p>
+<p>JavaScript では、<code>JSON.stringify(JSON.parse(text))</code> が最もコンパクトな形になります。Python では <code>json.dumps(data, separators=(",", ":"))</code> を使ってください。デフォルトではカンマとコロンの後にスペースが入るためです。コマンドラインでは <code>jq -c . file.json</code> で同じことができます。</p>
 
 <h2>よくある質問</h2>
 <details>

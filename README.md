@@ -64,7 +64,6 @@ The build writes this site into `dist/` (every language has the same pages under
 /json-editor/       JSON editor (one-line commands)
 /json-beautifier/   JSON formatter + validator (Beautify)
 /json-minifier/     JSON minifier
-/guides/            list of articles, one folder per article under it
 /about/             about + contact
 /privacy/           privacy policy
 /fonts/             the two fonts, served from the site itself
@@ -113,17 +112,9 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
    note that the English version prevails.
 4. Run `npm run build`: it stops if anything is missing.
 
-### Adding a guide
-
-1. Add its slug to `GUIDE_SLUGS` in `src/site.mjs`.
-2. Write `src/content/en/guides/<slug>.html` (copy an existing guide for the fields at the top), then
-   the same file in every other language.
-3. Add it to the list in each language's `guides.html`, and link to it from a related tool page or
-   guide. The sitemap is generated, so there is nothing else to update.
-
 ### Search and sharing
 
-- Tool and guide titles put the search term first and the brand last (`JSON Minifier: … | Secure JSON`).
+- Tool titles put the search term first and the brand last (`JSON Minifier: … | Secure JSON`).
   The home page is the exception: it leads with the brand and names all four tools
   (`Secure JSON - All JSON tools: Compare, Edit, Beautify, Minify`), so its search result covers the
   whole site.
@@ -133,8 +124,8 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
   renders 1200×630 PNGs with headless Chrome. The same script makes `icon-512.png` and
   `apple-touch-icon.png` from `tools/icon.html`.
 - Structured data (JSON-LD) is built in `renderPage` in `src/site.mjs`: `Organization` and `WebSite`
-  on each language's home page, `WebApplication` on tool pages, `Article` and `BreadcrumbList` on guides.
-- `src/static/llms.txt` describes the site for AI assistants. Update it when a tool or guide is added.
+  on each language's home page, `WebApplication` on tool pages.
+- `src/static/llms.txt` describes the site for AI assistants. Update it when a tool is added.
 - compare/edit/beautify/minify.securejson.com are short links that redirect (301, set up in
   Cloudflare) to the matching page, so all links count for securejson.com.
 

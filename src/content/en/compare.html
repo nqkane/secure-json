@@ -21,8 +21,6 @@ appName: Secure JSON Compare
 
 <h2>Arrays are compared in order</h2>
 <p>In JSON, the order of array items is part of the data, so item 0 is compared with item 0, item 1 with item 1, and so on. If an item was inserted at the start of an array, every item after it will show as changed. When order doesn't matter for your data, sort both arrays the same way before comparing.</p>
-<p>Want to compare JSON in a script or a CI job instead? See <a href="@/guides/compare-json-files/">How to compare JSON files on the command line, in Python and in JavaScript</a>.</p>
-
 <h2>Questions</h2>
 <details>
   <summary>Is my data sent to a server?</summary>
@@ -30,7 +28,7 @@ appName: Secure JSON Compare
 </details>
 <details>
   <summary>Does it compare large numbers exactly?</summary>
-  <p>Compare reads numbers as JavaScript numbers, so integers above 9,007,199,254,740,991 can lose precision, and two very long IDs that differ only in the last digits can look equal. <a href="@/guides/json-big-numbers/">Why this happens</a>.</p>
+  <p>Compare reads numbers as JavaScript numbers, so integers above 9,007,199,254,740,991 can lose precision, and two very long IDs that differ only in the last digits can look equal.</p>
 </details>
 <details>
   <summary>What if one side has an error?</summary>

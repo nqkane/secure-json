@@ -5,7 +5,6 @@ export default {
     homeAria: 'Secure JSON 홈',
     siteAria: '사이트',
     home: '홈',
-    guides: '가이드',
     about: '소개',
     themeAria: '색상 테마 전환',
     language: '언어',
@@ -72,7 +71,6 @@ export default {
     fEditor: 'JSON 편집기',
     fContact: '문의',
     fPrivacy: '개인정보처리방침',
-    updated: '업데이트: {date}',
   },
 
   app: {
@@ -166,7 +164,6 @@ export default {
     howToFix: '해결 방법:',
     fixBtn: '자동으로 수정',
     gotoBtn: '편집기에서 보기',
-    moreErrors: 'JSON 오류 자세히 알아보기',
     willFix: '자동 수정으로 다음을 변경합니다: {summary}. 결과를 확인하고, 의도와 다르면 실행 취소를 사용하세요.',
     cantFix: '자동 수정으로는 안전하게 고칠 수 없으므로 직접 수정해야 합니다.',
 

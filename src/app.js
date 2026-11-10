@@ -610,12 +610,6 @@
   const keyHtml = (k) => '<span class="k">' + esc(JSON.stringify(k)) + '</span>' + P(':') + ' ';
 
   /* ---------- issue panel (shared by all tools) ---------- */
-  // The build sets <body data-guide> to the error guide in the page's own language.
-  const guideUrl = (() => {
-    const g = document.body.dataset.guide;
-    if (!g) return '';
-    try { return new URL(location.protocol === 'file:' ? g + 'index.html' : g, location.href).href; } catch (e) { return ''; }
-  })();
   // The line with the problem (and the line before it, for context), with the exact spot marked.
   function snippetHtml(text, pos) {
     const lc = lineCol(text, pos);
@@ -650,7 +644,6 @@
       '<div class="issue-actions">' +
         (d.fix ? '<button type="button" class="btn small" data-act="fix"' + (opts.side ? ' data-side="' + opts.side + '"' : '') + '>' + t('fixBtn') + '</button>' : '') +
         (opts.goto ? '<button type="button" class="btn small ghost" data-act="goto">' + t('gotoBtn') + '</button>' : '') +
-        (guideUrl ? '<a class="more" href="' + esc(guideUrl) + '">' + t('moreErrors') + '</a>' : '') +
       '</div>' +
       '<p class="issue-note">' + (d.fix ? t('willFix', { summary: esc(fixSummary(d.fix.fixes)) }) : t('cantFix')) + '</p>';
   }
