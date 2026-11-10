@@ -1,7 +1,7 @@
 /*! Secure JSON | Copyright (c) 2026 Secure JSON, https://securejson.com | All rights reserved.
  * Proprietary: copying, hosting or redistributing this code without written permission is not allowed. */
 /* All processing happens locally in the browser.
- * Each tool page sets <body data-tool="beautify|minify|compare|edit|jwt">; this script wires up that tool. */
+ * Each tool page sets <body data-tool="beautify|minify|compare|edit|jwt|csv">; this script wires up that tool. */
 (() => {
   'use strict';
 
@@ -80,7 +80,7 @@
   // The JSON people paste ("drafts") is kept in sessionStorage: this tab only, erased when it closes,
   // so switching between tools keeps it. Only when the visitor ticks "Keep my JSON after closing the tab"
   // is it also saved to localStorage, on their own device. It is never sent anywhere.
-  const DRAFT_KEYS = ['sj-input', 'sj-left', 'sj-right'];
+  const DRAFT_KEYS = ['sj-input', 'sj-left', 'sj-right', 'sj-csv'];
   const keepDrafts = () => store.get('sj-remember') === '1';
   // Browsers bring sessionStorage back when a closed tab is reopened or a session is restored, so
   // "erased when the tab closes" needs help: unless keeping is on, a draft is only reused when this page
@@ -2021,6 +2021,289 @@
     run();
   }
 
+  /* ---------- JSON <-> CSV ----------
+   * JSON to CSV: a list of objects becomes one row per object. Nested objects become columns named with
+   * dots (customer.name), and a list inside a row is written as JSON text in one cell. Values are read from
+   * the text, so numbers are copied exactly as written.
+   * CSV to JSON: the first row names the fields, and a.b columns become nested objects again. With "detect
+   * numbers", cells that are JSON numbers, true/false/null or JSON lists/objects become those values;
+   * everything else (also 007 or +351...) stays text. */
+  const CSV_DELIMS = [',', ';', '\t', '|'];
+  const csvErr = (key, vars) => ({ csvError: true, key, vars: vars || {} });
+  const csvCell = (s, d) => (s.indexOf(d) >= 0 || /["\r\n]/.test(s) || /^\s|\s$/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
+
+  function jsonToCsv(text, delim) {
+    const d = CSV_DELIMS.includes(delim) ? delim : ',';
+    const tree = parseTree(text), src = tree.src, root = tree.root;
+    const raw = (nd) => src.slice(nd.p, nd.q);
+    const cell = (nd) => {
+      if (nd.t !== 'v') return minify(raw(nd));
+      const r = raw(nd);
+      return r[0] === '"' ? JSON.parse(r) : r === 'null' ? '' : r;
+    };
+    let list, from = null;
+    if (root.t === 'a') list = root.e;
+    else if (root.t === 'o') {
+      // An API response such as {"data": [...], "total": 2}: convert its longest list of objects.
+      let best = null;
+      for (const x of root.e) {
+        if (x.v.t === 'a' && x.v.e.length && x.v.e.every((nd) => nd.t === 'o') && (!best || x.v.e.length > best.v.e.length)) best = x;
+      }
+      if (best) { list = best.v.e; from = best.k; } else list = [root];
+    } else throw csvErr('notTable');
+    if (!list.length) throw csvErr('emptyList');
+
+    const lines = [];
+    if (list.every((nd) => nd.t === 'a')) { // a list of lists is already rows
+      for (const nd of list) lines.push(nd.e.map((c) => csvCell(cell(c), d)).join(d));
+      return { csv: lines.join('\n'), rows: list.length, cols: Math.max(...list.map((nd) => nd.e.length)), from };
+    }
+    const cols = new Map(); // column name -> first appearance
+    const put = (row, name, value) => { if (!cols.has(name)) cols.set(name, cols.size); row.set(name, value); };
+    const flat = (nd, prefix, row) => {
+      for (const x of nd.e) {
+        if (x.v.t === 'o' && x.v.e.length) flat(x.v, prefix + x.k + '.', row);
+        else put(row, prefix + x.k, cell(x.v));
+      }
+    };
+    const rows = list.map((nd) => {
+      const row = new Map();
+      if (nd.t === 'o') flat(nd, '', row); else put(row, 'value', cell(nd));
+      return row;
+    });
+    const names = [...cols.keys()];
+    if (!names.length) throw csvErr('noFields');
+    lines.push(names.map((c) => csvCell(c, d)).join(d));
+    for (const row of rows) lines.push(names.map((c) => csvCell(row.has(c) ? row.get(c) : '', d)).join(d));
+    return { csv: lines.join('\n'), rows: rows.length, cols: names.length, from };
+  }
+
+  // The delimiter used most in the first line (outside quotes); a comma when there is none.
+  function detectDelim(s) {
+    const first = s.slice(0, 20000).split(/\r?\n|\r/).find((l) => l.trim()) || '';
+    const bare = first.replace(/"(?:[^"]|"")*"/g, '');
+    let best = ',', most = 0;
+    for (const d of CSV_DELIMS) {
+      const n = bare.split(d).length - 1;
+      if (n > most) { most = n; best = d; }
+    }
+    return best;
+  }
+
+  function parseCsv(text, delim) {
+    const s = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+    const d = CSV_DELIMS.includes(delim) ? delim : detectDelim(s);
+    const rows = [], n = s.length;
+    let row = [], cell = '', quoted = false, wasQuoted = false, line = 1, openLine = 1;
+    for (let i = 0; i < n; i++) {
+      const c = s[i];
+      if (quoted) {
+        if (c === '"') {
+          if (s[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+        } else {
+          if (c === '\n' || (c === '\r' && s[i + 1] !== '\n')) line++;
+          cell += c;
+        }
+      } else if (c === '"' && cell === '' && !wasQuoted) { quoted = wasQuoted = true; openLine = line; }
+      else if (c === d) { row.push(cell); cell = ''; wasQuoted = false; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && s[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row);
+        row = []; cell = ''; wasQuoted = false; line++;
+      } else cell += c;
+    }
+    if (quoted) throw csvErr('unclosed', { line: openLine });
+    if (cell !== '' || wasQuoted || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows.filter((r) => r.length > 1 || r[0] !== ''), delim: d };
+  }
+
+  const CSV_NUM = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
+  function csvToJson(text, opts) {
+    const o = opts || {};
+    const { rows, delim } = parseCsv(text, o.delim);
+    if (!rows.length) throw csvErr('emptyCsv');
+    const width = Math.max(...rows.map((r) => r.length));
+    const head = [], used = new Set();
+    for (let k = 0; k < width; k++) {
+      const base = (rows[0][k] || '').trim() || 'column' + (k + 1);
+      let name = base;
+      for (let m = 2; used.has(name); m++) name = base + '_' + m;
+      used.add(name); head.push(name);
+    }
+    // "a.b" columns become {"a": {"b": ...}}, unless that clashes with a column named "a".
+    const paths = head.map((h) => (o.nest !== false && /^[^.]+(?:\.[^.]+)+$/.test(h) ? h.split('.') : [h]));
+    const leaves = new Set(paths.map((p) => p.join('\u0000')));
+    paths.forEach((p, k) => {
+      for (let j = 1; j < p.length; j++) if (leaves.has(p.slice(0, j).join('\u0000'))) { paths[k] = [head[k]]; break; }
+    });
+    const shape = new Map();
+    paths.forEach((p, k) => {
+      let m = shape;
+      for (let j = 0; j < p.length - 1; j++) {
+        if (!(m.get(p[j]) instanceof Map)) m.set(p[j], new Map());
+        m = m.get(p[j]);
+      }
+      m.set(p[p.length - 1], k);
+    });
+    const val = (s) => {
+      if (o.types) {
+        if (CSV_NUM.test(s) || s === 'true' || s === 'false' || s === 'null') return s;
+        if (/^\s*[[{]/.test(s)) { try { validate(s); return minify(s); } catch (e) { /* not JSON: keep the text */ } }
+      }
+      return JSON.stringify(s);
+    };
+    const emit = (m, r) => '{' + [...m].map(([k, v]) => JSON.stringify(k) + ':' + (v instanceof Map ? emit(v, r) : val(r[v] ?? ''))).join(',') + '}';
+    const json = beautify('[' + rows.slice(1).map((r) => emit(shape, r)).join(',') + ']', '  ');
+    return { json, rows: rows.length - 1, cols: width, delim };
+  }
+
+  const CSV_SAMPLE_JSON = '[{"id":"ORD-20481","date":"2026-03-14","customer":{"name":"Ana Souza","country":"PT"},"total":129.95,"paid":true,"tags":["vip","newsletter"]},' +
+    '{"id":"ORD-20482","date":"2026-03-15","customer":{"name":"Lukas Weber","country":"DE"},"total":42.5,"paid":false,"tags":[]},' +
+    '{"id":"ORD-20483","date":"2026-03-15","customer":{"name":"Chen, Wei","country":"SG"},"total":1049,"paid":true,"tags":["b2b"],"note":"Leave at \\"reception\\""}]';
+  const CSV_SAMPLE_CSV = 'id,name,email,plan,seats,active,address.city,address.country\n' +
+    '1001,Ana Souza,ana@example.com,Pro,5,true,Lisbon,PT\n' +
+    '1002,Lukas Weber,lukas@example.com,Free,1,false,Berlin,DE\n' +
+    '1003,"Chen, Wei",chen@example.com,Team,25,true,Singapore,SG\n' +
+    '1004,Marie Dubois,marie@example.com,Pro,3,true,"Lyon, Rhône",FR';
+
+  function initCsv() {
+    const input = $('input'), output = $('output'), inGutter = $('inGutter'), outGutter = $('outGutter'), errLine = $('errLine');
+    const statusEl = $('status'), statusText = $('statusText'), delimSel = $('delim'), types = $('csvTypes');
+    const copyBtn = $('copyBtn'), downloadBtn = $('downloadBtn'), toCsvBtn = $('toCsvBtn'), toJsonBtn = $('toJsonBtn');
+    const autoOpt = delimSel.querySelector('option[value="auto"]');
+    const issueEl = document.createElement('div');
+    issueEl.className = 'issue'; issueEl.hidden = true;
+    issueEl.setAttribute('aria-live', 'polite');
+    statusEl.after(issueEl);
+    const DELIM = { ',': ',', ';': ';', tab: '\t', '|': '|', auto: 'auto' };
+    const NAME = { ',': 'dComma', ';': 'dSemicolon', '\t': 'dTab', '|': 'dPipe' };
+    let dir = store.get('sj-csv-dir') === 'json' ? 'json' : 'csv'; // what the input is converted to
+    let lastOutput = '', lastError = null, pendingFix = null;
+    // JSON input is shared with Beautify, Minify and Edit; CSV input is kept separately.
+    const draftKey = () => (dir === 'csv' ? 'sj-input' : 'sj-csv');
+
+    const setStatus = (kind, html) => { statusEl.className = 'status' + (kind ? ' ' + kind : ''); statusText.innerHTML = html; };
+    const hideIssue = () => { issueEl.hidden = true; issueEl.innerHTML = ''; pendingFix = null; };
+    function placeErrLine() {
+      if (!lastError) { errLine.hidden = true; return; }
+      const top = PAD + (lastError.line - 1) * LH - input.scrollTop;
+      errLine.hidden = top < 0 || top > input.clientHeight;
+      errLine.style.top = top + 'px';
+    }
+    function goToError() {
+      if (!lastError) return;
+      input.focus();
+      if (lastError.pos !== undefined) input.setSelectionRange(lastError.pos, Math.min(lastError.pos + 1, input.value.length));
+      input.scrollTop = Math.max(0, (lastError.line - 1) * LH - input.clientHeight / 3);
+      placeErrLine();
+    }
+    function clearOutput() {
+      lastOutput = ''; output.textContent = ''; setGutter(outGutter, 1);
+      copyBtn.disabled = downloadBtn.disabled = true;
+    }
+    function show(out) {
+      lastOutput = out;
+      if (dir === 'json' && out.length < 3e6) output.innerHTML = highlight(out); else output.textContent = out;
+      setGutter(outGutter, countLines(out));
+      output.scrollTop = 0; outGutter.scrollTop = 0;
+      copyBtn.disabled = downloadBtn.disabled = false;
+    }
+
+    function run() {
+      const text = input.value;
+      setGutter(inGutter, countLines(text));
+      $('inMeta').textContent = text ? fmtBytes(byteLength(text)) : '';
+      lastError = null; placeErrLine(); hideIssue();
+      drafts.set(draftKey(), text.length < 1e6 ? text : '');
+      if (!text.trim()) { clearOutput(); setStatus('', t(dir === 'csv' ? 'csv.start' : 'csv.startCsv')); return; }
+      const d = DELIM[delimSel.value] || ',';
+      try {
+        if (dir === 'csv') {
+          try { validate(text); } catch (e) {
+            clearOutput();
+            if (!e || !e.jsonError) { setStatus('bad', t('tooDeep')); return; }
+            const lc = lineCol(text, e.pos);
+            lastError = { pos: e.pos, line: lc.line };
+            placeErrLine();
+            setStatus('bad', t('statusErr', { line: N(lc.line), col: N(lc.col), msg: esc(e.msg) }));
+            const di = describeIssue(text, e);
+            pendingFix = di.fix;
+            issueEl.className = 'issue';
+            issueEl.innerHTML = issueHtml(text, e, di, { goto: true });
+            issueEl.hidden = false;
+            return;
+          }
+          const r = jsonToCsv(text, d);
+          show(r.csv);
+          setStatus('ok', '<strong>' + t('valid') + '</strong> ' + t('csv.toCsvDone', { rows: r.rows, cols: r.cols }) +
+            (r.from !== null ? ' ' + t('csv.from', { key: esc(r.from) }) : ''));
+        } else {
+          const r = csvToJson(text, { delim: d, types: types.checked });
+          show(r.json);
+          setStatus('ok', t('csv.toJsonDone', { rows: r.rows, cols: r.cols, delim: t('csv.' + NAME[r.delim]) }));
+        }
+      } catch (e) {
+        clearOutput();
+        if (e && e.csvError) {
+          if (e.vars.line) { lastError = { line: e.vars.line }; placeErrLine(); }
+          setStatus('bad', t('csv.e.' + e.key, e.vars));
+        } else setStatus('bad', t('csv.e.failed'));
+      }
+    }
+    const schedule = debounce(run, () => (input.value.length > 1e6 ? 400 : 120));
+
+    function setDir(next, carry) {
+      // Switching after a conversion carries the result over, so JSON -> CSV -> JSON is two clicks.
+      const carried = carry && lastOutput ? lastOutput : null;
+      dir = next;
+      store.set('sj-csv-dir', dir);
+      toCsvBtn.setAttribute('aria-checked', String(dir === 'csv'));
+      toJsonBtn.setAttribute('aria-checked', String(dir === 'json'));
+      $('inLabel').textContent = dir === 'csv' ? 'JSON' : 'CSV';
+      $('outLabel').textContent = dir === 'csv' ? 'CSV' : 'JSON';
+      input.placeholder = dir === 'csv' ? input.dataset.phJson : input.dataset.phCsv;
+      if (dir === 'csv') autoOpt.remove(); else if (!autoOpt.parentNode) delimSel.prepend(autoOpt);
+      const saved = store.get(dir === 'csv' ? 'sj-csv-out' : 'sj-csv-in');
+      delimSel.value = saved && DELIM[saved] && !(dir === 'csv' && saved === 'auto') ? saved : dir === 'csv' ? ',' : 'auto';
+      $('typesWrap').hidden = dir === 'csv';
+      input.value = carried !== null ? carried : drafts.get(draftKey()) || '';
+      input.scrollTop = 0;
+      run();
+    }
+
+    input.addEventListener('input', schedule);
+    input.addEventListener('scroll', () => { inGutter.scrollTop = input.scrollTop; placeErrLine(); });
+    output.addEventListener('scroll', () => { outGutter.scrollTop = output.scrollTop; });
+    enableTabKey(input, () => (dir === 'csv' ? '  ' : '\t'));
+    toCsvBtn.addEventListener('click', () => { if (dir !== 'csv') setDir('csv', true); });
+    toJsonBtn.addEventListener('click', () => { if (dir !== 'json') setDir('json', true); });
+    delimSel.addEventListener('change', () => { store.set(dir === 'csv' ? 'sj-csv-out' : 'sj-csv-in', delimSel.value); run(); });
+    types.addEventListener('change', () => { store.set('sj-csv-types', types.checked ? '' : '0'); run(); });
+    issueEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      if (btn.dataset.act === 'goto') goToError();
+      else if (btn.dataset.act === 'fix' && pendingFix) { replaceText(input, pendingFix.text); toast(t('fixedToast')); run(); }
+    });
+    copyBtn.addEventListener('click', async () => { toast(t((await copyText(lastOutput)) ? 'copied' : 'copyFail')); });
+    downloadBtn.addEventListener('click', () => {
+      // The byte order mark makes Excel read the CSV as UTF-8, so accents and other scripts show correctly.
+      const blob = dir === 'csv' ? new Blob(['﻿' + lastOutput], { type: 'text/csv;charset=utf-8' }) : new Blob([lastOutput], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = dir === 'csv' ? 'data.csv' : 'data.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    $('clearBtn').addEventListener('click', () => { input.value = ''; run(); input.focus(); });
+    $('sampleBtn').addEventListener('click', () => { input.value = dir === 'csv' ? beautify(CSV_SAMPLE_JSON, '  ') : CSV_SAMPLE_CSV; run(); });
+    $('fileInput').addEventListener('change', (e) => { readFileInto(e.target.files[0], input, run); e.target.value = ''; });
+    attachDrop(input, run);
+
+    types.checked = store.get('sj-csv-types') !== '0';
+    setDir(dir, false);
+  }
+
   /* ---------- opened from disk (file://): make folder links open the page inside ----------
    * Web servers turn "json-minifier/" into "json-minifier/index.html"; browsers reading local files don't. */
   const IS_FILE = location.protocol === 'file:';
@@ -2111,9 +2394,10 @@
   else if (tool === 'compare') initCompare();
   else if (tool === 'edit') initEdit();
   else if (tool === 'jwt') initJwt();
+  else if (tool === 'csv') initCsv();
 
   // Expose the pure functions for testing.
   const edit = (text, cmd) => runEdit(parseTree(text), cmd, true);
   const diff = (a, b) => { const rows = [], changes = []; merge(exactValue(a), exactValue(b), true, true, '$', 0, '', '', '', rows, changes); return changes; };
-  window.SecureJSON = { pickLanguage, diff, validate, minify, beautify, sortJSON, exactValue, numKey, toText, parseJSON, repair, classify, fixSummary, edit, decodeJwt };
+  window.SecureJSON = { pickLanguage, diff, validate, minify, beautify, sortJSON, exactValue, numKey, toText, parseJSON, repair, classify, fixSummary, edit, decodeJwt, jsonToCsv, csvToJson };
 })();

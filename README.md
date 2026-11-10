@@ -80,6 +80,7 @@ The build writes this site into `dist/` (every language has the same pages under
 /json-beautifier/   JSON formatter + validator (Beautify)
 /json-minifier/     JSON minifier
 /jwt-decoder/       JWT decoder: header, payload, claims, expiry (the token is never saved)
+/json-to-csv/       JSON to CSV and CSV to JSON converter
 /about/             about + contact
 /privacy/           privacy policy
 /fonts/             the two fonts, served from the site itself
@@ -87,10 +88,13 @@ sitemap.xml         generated: every page in every language, with alternates
 ```
 
 Each tool has its own URL, so Google can rank it for its own searches. The tool pages set
-`<body data-tool="compare|edit|beautify|minify|jwt">` and `app.js` starts the matching tool. Edit, Beautify
+`<body data-tool="compare|edit|beautify|minify|jwt|csv">` and `app.js` starts the matching tool. Edit, Beautify
 and Minify share the saved input, so switching between them keeps your JSON. The JWT decoder never
 stores the token, not even in `sessionStorage`: a token is a password while it is valid. It only
-decodes; it doesn't verify signatures.
+decodes; it doesn't verify signatures. The CSV converter's JSON input is the same saved input as
+Edit, Beautify and Minify; its CSV input is saved separately (`sj-csv`). JSON to CSV flattens nested
+objects into `a.b` columns and writes lists as JSON text in one cell; CSV to JSON reverses both, and
+reads numbers from the text so they stay exact.
 
 Every tool page lists the other four tools under its tool ("More free JSON tools", `cards` in
 `src/i18n/<lang>.mjs`; the home page also has them as an `ItemList` in its structured data), so
@@ -149,7 +153,7 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
   the id `validate` for old links. About and the other three tools link to `@/json-beautifier/`, with
   "JSON validator" (in each language) as the link text. Keep those links when you rewrite a page.
 - Each page has Open Graph and Twitter tags. Tool pages use their own preview image in
-  `src/static/og/` (`compare`, `edit`, `beautify`, `minify`, `jwt`), and every other page uses `site.png`.
+  `src/static/og/` (`compare`, `edit`, `beautify`, `minify`, `jwt`, `csv`), and every other page uses `site.png`.
   To change them, edit `tools/og-card.html` and run `powershell -File tools\og-images.ps1`, which
   renders 1200×630 PNGs with headless Chrome. The same script makes `icon-512.png` and
   `apple-touch-icon.png` from `tools/icon.html`.

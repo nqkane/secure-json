@@ -1,0 +1,49 @@
+<!--
+title: Conversor de JSON para CSV: converta JSON em CSV e CSV em JSON online | Secure JSON
+description: Converta JSON em CSV para Excel ou Google Sheets, e CSV de volta em JSON. Objetos aninhados viram colunas e os números ficam exatos. Funciona no seu navegador: seus dados nunca são enviados, registrados ou coletados. Grátis.
+h1: O conversor de JSON para CSV seguro. Transforme JSON numa planilha, e CSV de volta em JSON, sem enviar para lugar nenhum.
+appName: Conversor de JSON para CSV do Secure JSON
+using: Como funciona o conversor de JSON para CSV
+-->
+<h2>Como converter JSON em CSV</h2>
+<p>Escolha <em>JSON → CSV</em> e cole seu JSON, abra um arquivo <code>.json</code> ou arraste-o para a caixa. O CSV aparece à direita enquanto você digita. Copie-o ou baixe-o como um arquivo <code>.csv</code>, que abre no Excel, Google Sheets, LibreOffice ou Numbers.</p>
+<p>A melhor entrada é uma lista de objetos, como a resposta de uma API: cada objeto vira uma linha e cada campo vira uma coluna. Se o JSON for um objeto que contém uma lista, como <code>{"data": [...], "total": 120}</code>, o conversor usa essa lista e diz qual escolheu. Um único objeto vira uma linha.</p>
+<p>Seu JSON é verificado primeiro. Se tiver um erro, a barra de status mostra a linha e a coluna, explica o problema e oferece <em>Corrigir automaticamente</em> para os erros comuns. Para verificar só o JSON, use o <a href="@/json-beautifier/">validador de JSON</a>.</p>
+
+<h2>Como converter CSV em JSON</h2>
+<p>Escolha <em>CSV → JSON</em> e cole seu CSV ou abra um arquivo <code>.csv</code>. A primeira linha dá os nomes dos campos, e cada uma das outras linhas vira um objeto JSON. O separador (vírgula, ponto e vírgula, tabulação ou <code>|</code>) é detectado automaticamente, ou você pode escolhê-lo.</p>
+<p>Com <em>Reconhecer números e true/false</em> ativado, células como <code>42</code>, <code>3.5</code>, <code>true</code> e <code>null</code> viram números e valores JSON em vez de texto. Valores como <code>007</code> ou <code>+55 11 91234-5678</code> continuam como texto, então CEPs e telefones mantêm os zeros à esquerda e o sinal de mais.</p>
+<p>Depois de converter, clique no outro sentido para converter o resultado de volta. Assim é fácil conferir uma ida e volta.</p>
+
+<h2>JSON aninhado e listas</h2>
+<p>CSV é plano, então objetos aninhados viram colunas com um ponto no nome: <code>{"customer": {"name": "Ana", "city": "Lisbon"}}</code> vira as colunas <code>customer.name</code> e <code>customer.city</code>. Converter CSV em JSON faz o contrário, e essas colunas voltam a formar um objeto aninhado.</p>
+<p>Uma lista dentro de uma linha, como <code>"tags": ["vip", "newsletter"]</code>, é escrita como texto JSON numa célula: <code>["vip","newsletter"]</code>. Ela volta a ser uma lista quando você converte o CSV em JSON. Linhas sem um campo ficam com a célula vazia, e as colunas aparecem na ordem em que surgem pela primeira vez.</p>
+
+<h2>Abrir o CSV no Excel</h2>
+<p>O arquivo baixado é UTF-8 com marca de ordem de bytes, então o Excel mostra corretamente os acentos e outras escritas. Em português e em muitos outros idiomas, o Excel espera ponto e vírgula entre os valores em vez de vírgula. Se cada linha ficar numa única coluna, escolha <em>Ponto e vírgula</em> como separador e baixe de novo.</p>
+<p>Células que contêm o separador, aspas ou quebras de linha são colocadas entre aspas duplas, segundo o padrão CSV (<a href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</a>).</p>
+
+<h2>Por que converter no navegador</h2>
+<p>Exportações costumam ter listas de clientes, pedidos, e-mails e outros dados pessoais. Muitos conversores online enviam seu arquivo para o servidor deles para converter. O Secure JSON converte com JavaScript no seu próprio dispositivo, e não há servidor que possa recebê-lo.</p>
+
+<h2>Perguntas sobre o conversor de JSON para CSV</h2>
+<details>
+  <summary>Meus dados são enviados a um servidor?</summary>
+  <p>Não. A conversão acontece no seu navegador, e nada do que você cola é enviado, registrado ou coletado. O que você digita fica guardado só nesta aba, a menos que você ative <em>Manter meu JSON depois de fechar a aba</em>. Aí ele é salvo no armazenamento local do navegador, só neste dispositivo. Ainda assim ele nunca sai do seu navegador, e você pode apagá-lo quando quiser com <em>Limpar</em> ou desativando a opção. <a href="@/about/#privacy">Como o Secure JSON protege seus dados</a>.</p>
+</details>
+<details>
+  <summary>Números grandes continuam exatos?</summary>
+  <p>Sim. Os números são copiados caractere por caractere nos dois sentidos, então IDs longos como <code>9007199254740993</code> nunca são arredondados.</p>
+</details>
+<details>
+  <summary>Que JSON pode ser convertido em CSV?</summary>
+  <p>Uma lista de objetos funciona melhor. Uma lista de listas é escrita como linhas do jeito que está, uma lista de valores simples vira uma coluna, e um objeto vira uma linha, a menos que contenha uma lista de objetos. Um valor único como <code>42</code> não pode virar tabela.</p>
+</details>
+<details>
+  <summary>Por que meu CSV fica numa só coluna?</summary>
+  <p>O programa que o abre espera outro separador. Escolha o que ele espera (muitas vezes ponto e vírgula no Excel fora dos países de língua inglesa) e baixe de novo.</p>
+</details>
+<details>
+  <summary>Qual o tamanho máximo de arquivo?</summary>
+  <p>Arquivos de vários megabytes são convertidos num instante num computador moderno. O limite é a memória do seu dispositivo.</p>
+</details>

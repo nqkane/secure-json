@@ -1,0 +1,49 @@
+<!--
+title: JSON to CSV Converter: Convert JSON to CSV and CSV to JSON Online | Secure JSON
+description: Convert JSON to CSV for Excel or Google Sheets, and CSV back to JSON. Nested objects become columns and numbers stay exact. Runs in your browser: your data is never uploaded, logged or collected. Free.
+h1: The secure JSON to CSV converter. Turn JSON into a spreadsheet, and CSV back into JSON, without sending it anywhere.
+appName: Secure JSON to CSV Converter
+using: How the JSON to CSV converter works
+-->
+<h2>How to convert JSON to CSV</h2>
+<p>Choose <em>JSON → CSV</em>, then paste your JSON, open a <code>.json</code> file or drop one onto the box. The CSV appears on the right as you type. Copy it, or download it as a <code>.csv</code> file that opens in Excel, Google Sheets, LibreOffice or Numbers.</p>
+<p>The best input is a list of objects, such as an API response: each object becomes a row, and each field becomes a column. If the JSON is an object that holds a list, such as <code>{"data": [...], "total": 120}</code>, the converter uses that list and tells you which one it picked. A single object becomes one row.</p>
+<p>Your JSON is checked first. If it has a mistake, the status bar shows the line and column, explains what is wrong, and offers <em>Fix automatically</em> for common problems. To check JSON on its own, use the <a href="@/json-beautifier/">JSON validator</a>.</p>
+
+<h2>How to convert CSV to JSON</h2>
+<p>Choose <em>CSV → JSON</em> and paste your CSV or open a <code>.csv</code> file. The first row gives the field names, and every other row becomes a JSON object. The delimiter (comma, semicolon, tab or <code>|</code>) is detected automatically, or you can choose it.</p>
+<p>With <em>Detect numbers and true/false</em> on, cells like <code>42</code>, <code>3.5</code>, <code>true</code> and <code>null</code> become JSON numbers and values instead of text. Values such as <code>007</code> or <code>+351 912 345 678</code> stay text, so zip codes and phone numbers keep their leading zeros and plus signs.</p>
+<p>After converting, click the other direction to convert the result back. That makes it easy to check a round trip.</p>
+
+<h2>Nested JSON and lists</h2>
+<p>CSV is flat, so nested objects become columns named with a dot: <code>{"customer": {"name": "Ana", "city": "Lisbon"}}</code> becomes the columns <code>customer.name</code> and <code>customer.city</code>. Converting CSV to JSON does the opposite, so those columns become a nested object again.</p>
+<p>A list inside a row, such as <code>"tags": ["vip", "newsletter"]</code>, is written as JSON text in one cell: <code>["vip","newsletter"]</code>. It turns back into a list when you convert the CSV to JSON. Rows that are missing a field get an empty cell, and the columns appear in the order they first show up.</p>
+
+<h2>Opening the CSV in Excel</h2>
+<p>The downloaded file is UTF-8 with a byte order mark, so Excel shows accents and other scripts correctly. In many European languages, Excel expects a semicolon between values instead of a comma. If every row lands in a single column, choose <em>Semicolon</em> as the delimiter and download again.</p>
+<p>Cells that contain the delimiter, quotes or line breaks are put in double quotes, following the CSV standard (<a href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</a>).</p>
+
+<h2>Why convert in your browser</h2>
+<p>Exports often contain customer lists, orders, email addresses and other personal data. Many online converters upload your file to their server to convert it. Secure JSON converts it with JavaScript on your own device, and there is no server that could receive it.</p>
+
+<h2>JSON to CSV converter FAQ</h2>
+<details>
+  <summary>Is my data sent to a server?</summary>
+  <p>No. Converting happens in your browser, and nothing you paste is uploaded, logged or collected. Your input is kept only for this tab, unless you turn on <em>Keep my JSON after closing the tab</em>. Then it is saved in your browser’s local storage, on this device only. It still never leaves your browser, and you can remove it any time with <em>Clear</em> or by turning the option off. <a href="@/about/#privacy">How Secure JSON protects your data</a>.</p>
+</details>
+<details>
+  <summary>Will large numbers stay exact?</summary>
+  <p>Yes. Numbers are copied character for character in both directions, so long IDs such as <code>9007199254740993</code> are never rounded.</p>
+</details>
+<details>
+  <summary>What JSON can be converted to CSV?</summary>
+  <p>A list of objects works best. A list of lists is written as rows as it is, a list of plain values becomes one column, and an object becomes one row unless it holds a list of objects. A single value such as <code>42</code> can’t be made into a table.</p>
+</details>
+<details>
+  <summary>Why is my CSV in one column?</summary>
+  <p>The program opening it expects a different delimiter. Choose the one it expects (often a semicolon in Excel outside English-speaking countries) and download again.</p>
+</details>
+<details>
+  <summary>How large a file can I convert?</summary>
+  <p>Files of several megabytes convert in a moment on a modern computer. The limit is your device’s memory.</p>
+</details>

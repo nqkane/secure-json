@@ -197,3 +197,47 @@ test('decodeJwt shows a non-JSON payload as text, and accepts unsigned tokens', 
   assert.equal(r.signature, '');
   assert.equal(r.alg, 'none');
 });
+
+const csvErrorOf = (f) => { try { f(); return null; } catch (e) { return e.csvError ? e.key : e; } };
+
+test('jsonToCsv flattens nested objects, quotes cells and keeps numbers exact', () => {
+  const r = A.jsonToCsv(`[{"id":${BIG},"name":"Chen, Wei","customer":{"city":"Lisbon"},"tags":["a","b"],"note":"say \\"hi\\""},{"id":2,"extra":null}]`, ',');
+  assert.equal(r.csv, [
+    'id,name,customer.city,tags,note,extra',
+    `${BIG},"Chen, Wei",Lisbon,"[""a"",""b""]","say ""hi""",`,
+    '2,,,,,',
+  ].join('\n'));
+  assert.deepEqual([r.rows, r.cols, r.from], [2, 6, null]);
+});
+
+test('jsonToCsv converts the list inside an API response, a single object, and a list of lists', () => {
+  const r = A.jsonToCsv('{"total":2,"data":[{"a":1},{"a":2}]}', ';');
+  assert.deepEqual([r.csv, r.from], ['a\n1\n2', 'data']);
+  assert.equal(A.jsonToCsv('{"a":1,"b":"x;y"}', ';').csv, 'a;b\n1;"x;y"');
+  assert.equal(A.jsonToCsv('[["a","b"],[1,true]]', '\t').csv, 'a\tb\n1\ttrue');
+  assert.equal(csvErrorOf(() => A.jsonToCsv('42', ',')), 'notTable');
+  assert.equal(csvErrorOf(() => A.jsonToCsv('[]', ',')), 'emptyList');
+});
+
+test('csvToJson reads quotes, line breaks, delimiters and nested columns', () => {
+  const r = A.csvToJson('﻿id;name;address.city;zip\r\n1;"Chen; ""Wei""";Lisbon;007\r\n2;"two\nlines";;\r\n', { delim: 'auto', types: true });
+  assert.equal(r.delim, ';');
+  assert.deepEqual([r.rows, r.cols], [2, 4]);
+  assert.deepEqual(JSON.parse(r.json), [
+    { id: 1, name: 'Chen; "Wei"', address: { city: 'Lisbon' }, zip: '007' },
+    { id: 2, name: 'two\nlines', address: { city: '' }, zip: '' },
+  ]);
+});
+
+test('csvToJson keeps big numbers exact, and keeps text when type detection is off', () => {
+  assert.equal(A.minify(A.csvToJson(`id\n${BIG}`, { types: true }).json), `[{"id":${BIG}}]`);
+  assert.equal(A.minify(A.csvToJson('ok,list\ntrue,"[1,2]"', { types: true }).json), '[{"ok":true,"list":[1,2]}]');
+  assert.deepEqual(JSON.parse(A.csvToJson('ok,n\ntrue,5', { types: false }).json), [{ ok: 'true', n: '5' }]);
+  assert.equal(csvErrorOf(() => A.csvToJson('a,b\n1,"open', {})), 'unclosed');
+});
+
+test('JSON -> CSV -> JSON gives back the same data', () => {
+  const json = '[{"id":1,"user":{"name":"Ana","admin":true},"tags":["x"],"score":12.50}]';
+  const back = A.csvToJson(A.jsonToCsv(json, ',').csv, { types: true }).json;
+  assert.equal(A.minify(back), '[{"id":1,"user":{"name":"Ana","admin":true},"tags":["x"],"score":12.50}]');
+});
