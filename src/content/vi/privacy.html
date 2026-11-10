@@ -10,11 +10,11 @@ description: Cách Secure JSON xử lý dữ liệu và cookie của bạn.
 <h2>JSON bạn dán vào: không bao giờ bị thu thập</h2>
 <p>Mọi việc định dạng, rút gọn, chỉnh sửa, kiểm tra, sửa lỗi và so sánh đều diễn ra bên trong trình duyệt của bạn. JSON bạn dán hoặc mở không bao giờ được gửi đến máy chủ của chúng tôi hay bất kỳ ai khác, và chúng tôi không ghi log, lưu trữ hay phân tích nó. Không có mã phía máy chủ nào có thể nhận nó.</p>
 <p>Điều tương tự áp dụng cho token bạn dán vào công cụ <a href="@/jwt-decoder/">giải mã JWT</a>: token được giải mã trong trình duyệt và không bao giờ được gửi đi đâu. Token hoàn toàn không được lưu, kể cả trong tab hiện tại.</p>
-<p>Để bạn có thể chuyển qua lại giữa các công cụ mà không mất công việc, JSON của bạn được lưu trong session storage của trình duyệt, chỉ cho tab hiện tại. Nó sẽ bị xóa khi bạn đóng tab. Nếu bạn bật <em>Giữ JSON của tôi sau khi đóng tab</em>, nó cũng được lưu trong local storage của trình duyệt, chỉ trên thiết bị của bạn. Tắt tùy chọn này, nhấp Xóa, hoặc xóa dữ liệu trình duyệt sẽ loại bỏ nó.</p>
+<p>Để bạn không mất công việc khi tải lại trang, JSON của bạn được lưu trong session storage của trình duyệt, chỉ cho tab hiện tại. Nó sẽ bị xóa khi bạn đóng tab hoặc chuyển sang trang khác, nên mỗi công cụ đều bắt đầu trống. Nếu bạn bật <em>Giữ JSON của tôi sau khi đóng tab</em>, nó cũng được lưu trong local storage của trình duyệt, chỉ trên thiết bị của bạn. Tắt tùy chọn này, nhấp Xóa, hoặc xóa dữ liệu trình duyệt sẽ loại bỏ nó.</p>
 <p>Trang web cũng ghi nhớ các cài đặt của bạn (giao diện màu, thụt lề, sắp xếp khóa, ngôn ngữ và tùy chọn nêu trên) trong local storage trên thiết bị của bạn.</p>
 
 <h2>Cookie</h2>
-<p>Secure JSON không dùng cookie. Dữ liệu duy nhất được lưu trong trình duyệt của bạn là những gì mô tả ở trên (bộ nhớ phiên, bộ nhớ cục bộ cho cài đặt và, nếu bạn chọn, JSON của bạn). Khi bạn nhấp vào liên kết đến một trang khác của trang web, thời điểm nhấp cũng được lưu trong bộ nhớ phiên để JSON của bạn đi theo sang công cụ tiếp theo. Nó không chứa bất kỳ nội dung JSON nào của bạn.</p>
+<p>Secure JSON không dùng cookie. Dữ liệu duy nhất được lưu trong trình duyệt của bạn là những gì mô tả ở trên (bộ nhớ phiên, bộ nhớ cục bộ cho cài đặt và, nếu bạn chọn, JSON của bạn).</p>
 
 <h2>Log và phân tích</h2>
 <p>Như hầu hết các trang web, nhà cung cấp dịch vụ lưu trữ của chúng tôi có thể lưu log máy chủ tiêu chuẩn (như địa chỉ IP, loại trình duyệt và các trang được yêu cầu) vì mục đích bảo mật và để duy trì hoạt động của trang web. Chúng tôi không dùng bất kỳ công cụ phân tích hay theo dõi nào, và không bán thông tin cá nhân.</p>

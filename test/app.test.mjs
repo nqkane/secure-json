@@ -241,3 +241,4 @@ test('JSON -> CSV -> JSON gives back the same data', () => {
   const back = A.csvToJson(A.jsonToCsv(json, ',').csv, { types: true }).json;
   assert.equal(A.minify(back), '[{"id":1,"user":{"name":"Ana","admin":true},"tags":["x"],"score":12.50}]');
 });
+
