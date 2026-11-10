@@ -1,5 +1,10 @@
 // Русский
 export default {
+  langBar: {
+    text: 'Эта страница есть и на русском языке.',
+    open: 'Читать на русском',
+    close: 'Закрыть',
+  },
   html: {
     skip: 'Перейти к инструменту',
     homeAria: 'Secure JSON: главная',

@@ -1,5 +1,10 @@
 // 한국어
 export default {
+  langBar: {
+    text: '이 페이지는 한국어로도 볼 수 있습니다.',
+    open: '한국어로 보기',
+    close: '닫기',
+  },
   html: {
     skip: '도구로 건너뛰기',
     homeAria: 'Secure JSON 홈',

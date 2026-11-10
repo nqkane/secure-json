@@ -3,6 +3,13 @@
 // In `app`, {name} is replaced by a value. Functions may use plural(n, {one, few, many, other})
 // with # standing for the number, and N(n) to format a number for the language.
 export default {
+  // The bar suggesting this language to visitors whose browser is set to it, on pages in another
+  // language. Shown in this language, on every page, so every app.js carries all of them.
+  langBar: {
+    text: 'This page is also available in English.',
+    open: 'Read in English',
+    close: 'Close',
+  },
   html: {
     skip: 'Skip to the tool',
     homeAria: 'Secure JSON home',

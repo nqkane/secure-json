@@ -1,5 +1,10 @@
 // Español
 export default {
+  langBar: {
+    text: 'Esta página también está disponible en español.',
+    open: 'Leer en español',
+    close: 'Cerrar',
+  },
   html: {
     skip: 'Saltar a la herramienta',
     homeAria: 'Inicio de Secure JSON',

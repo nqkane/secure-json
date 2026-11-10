@@ -146,3 +146,15 @@ test('edit compares large integers exactly in conditions', () => {
   assert.equal(A.edit(doc, `[?id == ${BIG}]`).n, 1);
   assert.equal(A.edit(doc, '[?id == 9007199254740992]').n, 1);
 });
+
+test('pickLanguage picks the first browser language the site has', () => {
+  const codes = ['en', 'zh', 'ru', 'es', 'ja', 'ko', 'vi', 'de', 'fr', 'it', 'pt', 'pl'];
+  assert.equal(A.pickLanguage(['de-CH', 'en'], codes), 'de');
+  assert.equal(A.pickLanguage(['ar', 'fr-CA', 'en'], codes), 'fr', 'skips languages the site lacks');
+  assert.equal(A.pickLanguage(['pt-BR'], codes), 'pt');
+  assert.equal(A.pickLanguage(['zh-TW'], codes), 'zh');
+  assert.equal(A.pickLanguage(['EN-us'], codes), 'en');
+  assert.equal(A.pickLanguage(['ar', 'he'], codes), null);
+  assert.equal(A.pickLanguage([], codes), null);
+  assert.equal(A.pickLanguage([undefined], codes), null);
+});

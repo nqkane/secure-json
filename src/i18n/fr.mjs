@@ -1,5 +1,10 @@
 // Français
 export default {
+  langBar: {
+    text: 'Cette page existe aussi en français.',
+    open: 'Lire en français',
+    close: 'Fermer',
+  },
   html: {
     skip: 'Aller à l’outil',
     homeAria: 'Accueil Secure JSON',
