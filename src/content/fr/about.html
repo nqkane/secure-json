@@ -8,24 +8,21 @@ description: Secure JSON est un ensemble gratuit d’outils JSON qui fonctionnen
 
 <h2 id="privacy">La confidentialité dès la conception</h2>
 <ul>
-  <li><strong>Tout s’exécute dans votre navigateur.</strong> Le formatage, la validation, la correction et la comparaison sont réalisés par JavaScript sur votre propre appareil. Le site est un ensemble de fichiers statiques. Il n’existe aucun code côté serveur qui pourrait recevoir, traiter ou journaliser votre JSON.</li>
+  <li><strong>Tout s’exécute dans votre navigateur.</strong> Le formatage, la modification, la validation, la correction et la comparaison sont réalisés par JavaScript sur votre propre appareil. Le site est un ensemble de fichiers statiques. Il n’existe aucun code côté serveur qui pourrait recevoir, traiter ou journaliser votre JSON.</li>
   <li><strong>Rien de ce que vous collez n’est envoyé nulle part.</strong> Aucune requête ne transporte votre JSON : ni vers nous, ni vers un service d’analyse ou de journalisation.</li>
   <li><strong>Rien n’est enregistré sans votre accord.</strong> Votre JSON n’est conservé que dans l’onglet en cours, pour que vous puissiez passer d’un outil à l’autre, et il est effacé quand vous fermez l’onglet. Si vous activez <em>Conserver mon JSON après la fermeture de l’onglet</em>, il est enregistré uniquement sur votre appareil, et <em>Effacer</em> le supprime.</li>
   <li><strong>Fonctionne hors ligne.</strong> Une fois une page chargée, vous pouvez vous déconnecter d’internet et continuer à travailler.</li>
 </ul>
 <h3>Vérifiez par vous-même</h3>
-<p>Vous n’avez pas à nous croire sur parole. Ouvrez les outils de développement de votre navigateur (<kbd>F12</kbd>), allez dans l’onglet <em>Réseau</em>, puis collez, formatez et comparez du JSON : aucune requête ne le contient. Ou chargez la page, coupez votre Wi-Fi et constatez que chaque outil fonctionne toujours.</p>
+<p>Vous n’avez pas à nous croire sur parole. Ouvrez les outils de développement de votre navigateur (<kbd>F12</kbd>), allez dans l’onglet <em>Réseau</em>, puis collez, formatez et comparez du JSON : aucune requête ne le contient. Ou ouvrez un outil, coupez votre Wi-Fi et constatez qu’il fonctionne toujours.</p>
 <p>Le site est gratuit, sans inscription ni compte.</p>
 
 <h2>Ce qui le distingue</h2>
 <ul>
   <li><strong>Des messages d’erreur clairs.</strong> Au lieu de « Unexpected token », vous obtenez la ligne, la colonne et une explication simple, comme « Virgule finale avant ]. Supprimez la dernière virgule. »</li>
   <li><strong>Une réparation en un clic.</strong> Les virgules finales, les apostrophes, les commentaires, les valeurs Python et d’autres erreurs courantes peuvent être corrigés automatiquement, avec la liste exacte des modifications et un bouton Annuler.</li>
-  <li><strong>Des nombres exacts.</strong> Le formatage et la minification recopient les nombres caractère par caractère, donc les longs identifiants ne sont pas arrondis.</li>
+  <li><strong>Des nombres exacts.</strong> Le formatage et la minification recopient les nombres caractère par caractère, donc les longs identifiants ne sont pas arrondis (sauf si <em>Trier les clés de A à Z</em> est activé).</li>
   <li><strong>Une vraie comparaison des données.</strong> Le comparateur associe les clés par leur nom, donc des clés réordonnées ou une indentation différente n’apparaissent pas comme des modifications.</li>
-  <li><strong>Fonctionne hors ligne.</strong> Une fois la page chargée, vous pouvez vous déconnecter et continuer à travailler.</li>
 </ul>
-<p>Les <a href="@/guides/">guides</a> traitent des problèmes les plus fréquents avec JSON, des erreurs d’analyse aux grands nombres qui perdent en précision.</p>
-
 <h2 id="contact">Contact</h2>
 <p>Vous avez trouvé un bug ou vous avez une idée de fonctionnalité ? Écrivez à <a href="mailto:contact@securejson.com">contact@securejson.com</a>. Je lis chaque message.</p>

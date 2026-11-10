@@ -5,7 +5,6 @@ export default {
     homeAria: 'Secure JSON 首页',
     siteAria: '网站',
     home: '首页',
-    guides: '指南',
     about: '关于',
     themeAria: '切换配色主题',
     language: '语言',
@@ -72,7 +71,6 @@ export default {
     fEditor: 'JSON 编辑器',
     fContact: '联系我们',
     fPrivacy: '隐私政策',
-    updated: '更新于 {date}',
   },
 
   app: {
@@ -166,7 +164,6 @@ export default {
     howToFix: '修复方法：',
     fixBtn: '自动修复',
     gotoBtn: '在编辑器中查看',
-    moreErrors: '更多关于 JSON 错误的信息',
     willFix: '自动修复将会{summary}。请检查结果，如果不是你想要的，可以点击“撤销”。',
     cantFix: '自动修复无法安全地处理这个问题，需要手动修改。',
 

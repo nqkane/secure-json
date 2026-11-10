@@ -20,7 +20,7 @@ appName: Secure JSON Minifikator
 <p>Jeśli serwer WWW już kompresuje odpowiedzi za pomocą gzip lub Brotli, minifikacja oszczędza mniej, niż można by się spodziewać, bo kompresja dobrze radzi sobie z powtarzającymi się białymi znakami. Oba sposoby razem nadal dają najmniejszy wynik. Tam, gdzie nie ma kompresji, np. w danych zapisanych w bazie lub w localStorage, minifikacja robi większą różnicę.</p>
 
 <h2>Minifikacja JSON w kodzie</h2>
-<p>W JavaScripcie <code>JSON.stringify(JSON.parse(text))</code> daje najbardziej zwartą postać. W Pythonie użyj <code>json.dumps(data, separators=(",", ":"))</code>, bo domyślnie dodawana jest spacja po każdym przecinku i dwukropku. W wierszu poleceń to samo robi <code>jq -c . file.json</code>. Więcej przykładów znajdziesz w poradniku <a href="@/guides/pretty-print-json/">Jak formatować i minifikować JSON</a>.</p>
+<p>W JavaScripcie <code>JSON.stringify(JSON.parse(text))</code> daje najbardziej zwartą postać. W Pythonie użyj <code>json.dumps(data, separators=(",", ":"))</code>, bo domyślnie dodawana jest spacja po każdym przecinku i dwukropku. W wierszu poleceń to samo robi <code>jq -c . file.json</code>.</p>
 
 <h2>Pytania</h2>
 <details>

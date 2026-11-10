@@ -20,7 +20,7 @@ appName: Secure JSON 压缩工具
 <p>如果你的 Web 服务器已经用 gzip 或 Brotli 压缩响应，压缩 JSON 节省的空间会比你预想的少，因为压缩算法已经能很好地处理重复的空白。两者一起使用仍然能得到最小的结果。在没有压缩的地方，例如保存在数据库或 localStorage 中的数据，压缩 JSON 的效果会更明显。</p>
 
 <h2>在代码中压缩 JSON</h2>
-<p>在 JavaScript 中，<code>JSON.stringify(JSON.parse(text))</code> 会得到最紧凑的形式。在 Python 中，请使用 <code>json.dumps(data, separators=(",", ":"))</code>，因为默认会在每个逗号和冒号后加一个空格。在命令行中，<code>jq -c . file.json</code> 也能做到。更多示例请看<a href="@/guides/pretty-print-json/">如何美化输出和压缩 JSON</a>。</p>
+<p>在 JavaScript 中，<code>JSON.stringify(JSON.parse(text))</code> 会得到最紧凑的形式。在 Python 中，请使用 <code>json.dumps(data, separators=(",", ":"))</code>，因为默认会在每个逗号和冒号后加一个空格。在命令行中，<code>jq -c . file.json</code> 也能做到。</p>
 
 <h2>常见问题</h2>
 <details>

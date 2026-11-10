@@ -12,12 +12,8 @@ appName: Secure JSON Formater
 <h2>Automatyczna naprawa błędnego JSON</h2>
 <p>Gdy JSON ma błąd, narzędzie nie ogranicza się do komunikatu „niepoprawny”. Pokazuje wiersz z zaznaczonym problemem, wyjaśnia, co jest nie tak i dlaczego, oraz jak to naprawić ręcznie. Przy większości problemów jest też przycisk <em>Napraw automatycznie</em>, który jednym kliknięciem naprawia cały dokument i dokładnie opisuje, co zmienił. Cofnięcie zmiany to jedno kliknięcie, działa też <kbd>Ctrl+Z</kbd>.</p>
 <p>Automatyczna naprawa radzi sobie z najczęstszymi błędami: przecinkami na końcu i brakującymi przecinkami, pojedynczymi lub drukarskimi cudzysłowami, kluczami bez cudzysłowu, komentarzami, wartościami <code>True</code>/<code>False</code>/<code>None</code> z Pythona, <code>undefined</code> i <code>NaN</code>, złamaniami wiersza wewnątrz ciągów znaków, ścieżkami Windows z pojedynczymi ukośnikami odwrotnymi, liczbami takimi jak <code>.5</code> czy <code>007</code>, brakującymi nawiasami zamykającymi, formatem JSON Lines (jeden obiekt w wierszu) oraz kodem JavaScript, np. <code>const data =</code>, wokół JSON. Kliknij <em>Wypróbuj błędny JSON</em> powyżej, aby zobaczyć, jak to działa.</p>
-<p>Widzisz w swoim kodzie komunikat w rodzaju <em>Unexpected token</em> lub <em>Expecting value</em>? Poradnik <a href="@/guides/fix-json-errors/">Jak naprawić typowe błędy JSON</a> wyjaśnia, co oznacza każdy komunikat z JavaScriptu i Pythona.</p>
-
 <h2>Czym jest JSON?</h2>
 <p>JSON (JavaScript Object Notation) to tekstowy format danych strukturalnych. Niemal każde webowe API wysyła i odbiera JSON, a wiele narzędzi używa go w plikach konfiguracyjnych. Dokument JSON składa się z sześciu rodzajów wartości: obiektów (<code>{}</code>), tablic (<code>[]</code>), ciągów znaków, liczb, <code>true</code>/<code>false</code> i <code>null</code>. Format jest zdefiniowany w <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
-<p>Chcesz formatować JSON w kodzie lub w terminalu? Zobacz <a href="@/guides/pretty-print-json/">Jak formatować JSON w JavaScripcie, Pythonie i w wierszu poleceń</a>.</p>
-
 <h2>Pytania</h2>
 <details>
   <summary>Czy moje dane są wysyłane na serwer?</summary>
@@ -33,7 +29,7 @@ appName: Secure JSON Formater
 </details>
 <details>
   <summary>Czy bardzo duże liczby pozostaną dokładne?</summary>
-  <p>Tak, liczby są kopiowane znak po znaku. Tylko <em>Sortuj klucze</em> odczytuje dane jako liczby JavaScript, więc przy włączonym sortowaniu liczby całkowite większe niż 9 007 199 254 740 991 mogą stracić precyzję. <a href="@/guides/json-big-numbers/">Dlaczego tak się dzieje</a>.</p>
+  <p>Tak, liczby są kopiowane znak po znaku. Tylko <em>Sortuj klucze</em> odczytuje dane jako liczby JavaScript, więc przy włączonym sortowaniu liczby całkowite większe niż 9 007 199 254 740 991 mogą stracić precyzję.</p>
 </details>
 <details>
   <summary>Czy automatyczna naprawa jest bezpieczna?</summary>

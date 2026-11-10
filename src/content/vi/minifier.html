@@ -20,7 +20,7 @@ appName: Secure JSON – Rút gọn JSON
 <p>Nếu máy chủ web của bạn đã nén phản hồi bằng gzip hoặc Brotli, rút gọn sẽ tiết kiệm ít hơn bạn nghĩ, vì việc nén đã xử lý tốt khoảng trắng lặp lại. Dùng cả hai vẫn cho kết quả nhỏ nhất. Ở những nơi không có nén, như dữ liệu lưu trong cơ sở dữ liệu hay localStorage, rút gọn tạo ra khác biệt lớn hơn.</p>
 
 <h2>Rút gọn JSON bằng mã</h2>
-<p>Trong JavaScript, <code>JSON.stringify(JSON.parse(text))</code> cho ra dạng gọn nhất. Trong Python, dùng <code>json.dumps(data, separators=(",", ":"))</code>, vì mặc định nó thêm một dấu cách sau mỗi dấu phẩy và dấu hai chấm. Trên dòng lệnh, <code>jq -c . file.json</code> làm điều tương tự. Xem thêm ví dụ trong <a href="@/guides/pretty-print-json/">Cách định dạng và rút gọn JSON</a>.</p>
+<p>Trong JavaScript, <code>JSON.stringify(JSON.parse(text))</code> cho ra dạng gọn nhất. Trong Python, dùng <code>json.dumps(data, separators=(",", ":"))</code>, vì mặc định nó thêm một dấu cách sau mỗi dấu phẩy và dấu hai chấm. Trên dòng lệnh, <code>jq -c . file.json</code> làm điều tương tự.</p>
 
 <h2>Câu hỏi thường gặp</h2>
 <details>

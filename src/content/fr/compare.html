@@ -21,8 +21,6 @@ appName: Secure JSON – Comparateur
 
 <h2>Les tableaux sont comparés dans l’ordre</h2>
 <p>En JSON, l’ordre des éléments d’un tableau fait partie des données : l’élément 0 est donc comparé à l’élément 0, l’élément 1 à l’élément 1, et ainsi de suite. Si un élément a été inséré au début d’un tableau, tous les éléments suivants apparaîtront comme modifiés. Quand l’ordre n’a pas d’importance pour vos données, triez les deux tableaux de la même façon avant de les comparer.</p>
-<p>Vous voulez plutôt comparer du JSON dans un script ou une tâche CI ? Consultez <a href="@/guides/compare-json-files/">Comparer des fichiers JSON en ligne de commande, en Python et en JavaScript</a>.</p>
-
 <h2>Questions</h2>
 <details>
   <summary>Mes données sont-elles envoyées à un serveur ?</summary>
@@ -30,7 +28,7 @@ appName: Secure JSON – Comparateur
 </details>
 <details>
   <summary>Les grands nombres sont-ils comparés exactement ?</summary>
-  <p>Le comparateur lit les nombres comme des nombres JavaScript, donc les entiers supérieurs à 9 007 199 254 740 991 peuvent perdre en précision, et deux identifiants très longs qui ne diffèrent que par leurs derniers chiffres peuvent sembler égaux. <a href="@/guides/json-big-numbers/">Pourquoi cela arrive</a>.</p>
+  <p>Le comparateur lit les nombres comme des nombres JavaScript, donc les entiers supérieurs à 9 007 199 254 740 991 peuvent perdre en précision, et deux identifiants très longs qui ne diffèrent que par leurs derniers chiffres peuvent sembler égaux.</p>
 </details>
 <details>
   <summary>Et si un côté contient une erreur ?</summary>

@@ -5,7 +5,6 @@ export default {
     homeAria: 'Trang chủ Secure JSON',
     siteAria: 'Trang web',
     home: 'Trang chủ',
-    guides: 'Hướng dẫn',
     about: 'Giới thiệu',
     themeAria: 'Đổi giao diện màu',
     language: 'Ngôn ngữ',
@@ -72,7 +71,6 @@ export default {
     fEditor: 'Trình sửa JSON',
     fContact: 'Liên hệ',
     fPrivacy: 'Chính sách quyền riêng tư',
-    updated: 'Cập nhật {date}',
   },
 
   app: {
@@ -166,7 +164,6 @@ export default {
     howToFix: 'Cách sửa:',
     fixBtn: 'Tự động sửa',
     gotoBtn: 'Hiện trong trình soạn thảo',
-    moreErrors: 'Tìm hiểu thêm về lỗi JSON',
     willFix: 'Tự động sửa sẽ {summary}. Hãy kiểm tra kết quả, và dùng Hoàn tác nếu đó không phải điều bạn muốn.',
     cantFix: 'Tự động sửa không thể sửa lỗi này một cách an toàn, nên bạn cần sửa thủ công.',
 

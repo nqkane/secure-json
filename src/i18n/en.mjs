@@ -8,7 +8,6 @@ export default {
     homeAria: 'Secure JSON home',
     siteAria: 'Site',
     home: 'Home',
-    guides: 'Guides',
     about: 'About',
     themeAria: 'Switch color theme',
     language: 'Language',
@@ -75,7 +74,6 @@ export default {
     fEditor: 'JSON editor',
     fContact: 'Contact',
     fPrivacy: 'Privacy policy',
-    updated: 'Updated {date}',
   },
 
   app: {
@@ -172,7 +170,6 @@ export default {
     howToFix: 'How to fix it:',
     fixBtn: 'Fix automatically',
     gotoBtn: 'Show in editor',
-    moreErrors: 'More about JSON errors',
     willFix: 'Auto fix will {summary}. Check the result, and use Undo if it isn\'t what you meant.',
     cantFix: 'Auto fix can\'t repair this safely, so it needs a manual fix.',
 

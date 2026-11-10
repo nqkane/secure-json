@@ -5,7 +5,6 @@ export default {
     homeAria: 'Secure JSON Startseite',
     siteAria: 'Website',
     home: 'Startseite',
-    guides: 'Anleitungen',
     about: 'Über uns',
     themeAria: 'Farbschema wechseln',
     language: 'Sprache',
@@ -72,7 +71,6 @@ export default {
     fEditor: 'JSON-Editor',
     fContact: 'Kontakt',
     fPrivacy: 'Datenschutzerklärung',
-    updated: 'Aktualisiert am {date}',
   },
 
   app: {
@@ -166,7 +164,6 @@ export default {
     howToFix: 'So behebst du es:',
     fixBtn: 'Automatisch korrigieren',
     gotoBtn: 'Im Editor zeigen',
-    moreErrors: 'Mehr zu JSON-Fehlern',
     willFix: 'Die automatische Korrektur wird {summary}. Prüfe das Ergebnis und nutze „Rückgängig“, wenn es nicht das ist, was du wolltest.',
     cantFix: 'Die automatische Korrektur kann das nicht sicher reparieren, deshalb ist eine manuelle Korrektur nötig.',
 

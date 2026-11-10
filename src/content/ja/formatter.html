@@ -12,12 +12,8 @@ appName: Secure JSON 整形・検証ツール
 <h2>壊れた JSON を自動で修正</h2>
 <p>JSON に誤りがあっても、このツールは「無効」と言うだけではありません。問題のある行を印付きで示し、何がなぜ間違っているのかを説明し、手で直す方法を教えてくれます。ほとんどの問題には <em>自動で修正</em> ボタンもあり、ワンクリックでドキュメント全体を修復して、何を変更したかを正確に示します。元に戻すのもワンクリックで、<kbd>Ctrl+Z</kbd> も使えます。</p>
 <p>自動修正は、よくある誤りに対応しています：末尾のカンマやカンマの抜け、シングルクォートや曲がった引用符、引用符のないキー、コメント、Python の <code>True</code>/<code>False</code>/<code>None</code>、<code>undefined</code> と <code>NaN</code>、文字列内の改行、バックスラッシュが 1 つの Windows パス、<code>.5</code> や <code>007</code> のような数値、閉じ括弧の抜け、1 行に 1 オブジェクトの JSON Lines、そして JSON を囲む <code>const data =</code> のような JavaScript コードです。上の <em>壊れた JSON を試す</em> をクリックすると、動作を確認できます。</p>
-<p>自分のコードで <em>Unexpected token</em> や <em>Expecting value</em> のようなメッセージが出ていますか？ガイド <a href="@/guides/fix-json-errors/">よくある JSON エラーの直し方</a> では、JavaScript と Python の各メッセージの意味を説明しています。</p>
-
 <h2>JSON とは？</h2>
 <p>JSON（JavaScript Object Notation）は、構造化データを表すプレーンテキストの形式です。ほぼすべての Web API が JSON を送受信し、多くのツールが設定ファイルに使っています。JSON ドキュメントは 6 種類の値で構成されます：オブジェクト（<code>{}</code>）、配列（<code>[]</code>）、文字列、数値、<code>true</code>/<code>false</code>、<code>null</code> です。形式は <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a> で定義されています。</p>
-<p>コードやターミナルで JSON を整形したい場合は、<a href="@/guides/pretty-print-json/">JavaScript、Python、コマンドラインで JSON を整形する方法</a> をご覧ください。</p>
-
 <h2>よくある質問</h2>
 <details>
   <summary>データはサーバーに送信されますか？</summary>
@@ -33,7 +29,7 @@ appName: Secure JSON 整形・検証ツール
 </details>
 <details>
   <summary>非常に大きな数値も正確に保たれますか？</summary>
-  <p>はい。数値は 1 文字ずつそのままコピーされます。データを JavaScript の数値として読むのは <em>キーの並べ替え</em> だけなので、並べ替えがオンのときは 9,007,199,254,740,991 を超える整数の精度が失われることがあります。<a href="@/guides/json-big-numbers/">その理由</a>。</p>
+  <p>はい。数値は 1 文字ずつそのままコピーされます。データを JavaScript の数値として読むのは <em>キーの並べ替え</em> だけなので、並べ替えがオンのときは 9,007,199,254,740,991 を超える整数の精度が失われることがあります。</p>
 </details>
 <details>
   <summary>自動修正は安全ですか？</summary>

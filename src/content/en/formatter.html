@@ -12,12 +12,8 @@ appName: Secure JSON Beautifier and Formatter
 <h2>Fix broken JSON automatically</h2>
 <p>When your JSON has a mistake, the tool doesn't just say "invalid". It shows the line with the problem marked, explains what is wrong and why, and tells you how to fix it by hand. For most problems there is also a <em>Fix automatically</em> button that repairs the whole document in one click, and says exactly what it changed. Undo is one click away, and <kbd>Ctrl+Z</kbd> works too.</p>
 <p>Auto fix handles the mistakes people make most often: trailing and missing commas, single or curly quotes, keys without quotes, comments, Python's <code>True</code>/<code>False</code>/<code>None</code>, <code>undefined</code> and <code>NaN</code>, line breaks inside strings, Windows paths with single backslashes, numbers like <code>.5</code> or <code>007</code>, missing closing brackets, one-object-per-line JSON Lines, and JavaScript code such as <code>const data =</code> around the JSON. Click <em>Try broken JSON</em> above to see it work.</p>
-<p>Seeing a message like <em>Unexpected token</em> or <em>Expecting value</em> in your own code? The guide <a href="@/guides/fix-json-errors/">How to fix common JSON errors</a> explains what each message from JavaScript and Python means.</p>
-
 <h2>What is JSON?</h2>
 <p>JSON (JavaScript Object Notation) is a plain-text format for structured data. Almost every web API sends and receives JSON, and many tools use it for configuration files. A JSON document is built from six kinds of values: objects (<code>{}</code>), arrays (<code>[]</code>), strings, numbers, <code>true</code>/<code>false</code>, and <code>null</code>. The format is defined by <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
-<p>Need to format JSON from code or the terminal instead? See <a href="@/guides/pretty-print-json/">How to pretty-print JSON in JavaScript, Python and the command line</a>.</p>
-
 <h2>Questions</h2>
 <details>
   <summary>Is my data sent to a server?</summary>
@@ -33,7 +29,7 @@ appName: Secure JSON Beautifier and Formatter
 </details>
 <details>
   <summary>Will very large numbers stay exact?</summary>
-  <p>Yes, numbers are copied character for character. Only <em>Sort keys</em> reads the data as JavaScript numbers, so integers above 9,007,199,254,740,991 can lose precision when sorting is on. <a href="@/guides/json-big-numbers/">Why this happens</a>.</p>
+  <p>Yes, numbers are copied character for character. Only <em>Sort keys</em> reads the data as JavaScript numbers, so integers above 9,007,199,254,740,991 can lose precision when sorting is on.</p>
 </details>
 <details>
   <summary>Is auto fix safe to use?</summary>
