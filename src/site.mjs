@@ -69,8 +69,8 @@ export function parseContent(src) {
   return { meta, body: src.slice(m[0].length) };
 }
 
-const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232346D6'/%3E%3Cpath d='M16 5.5 8 8.6v6.3c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V8.6L16 5.5Z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='m12.3 15.6 2.6 2.6 4.8-5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
-const SHIELD = '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 2.5 4.5 5.3v5.9c0 4.7 3.2 8.9 7.5 10.3 4.3-1.4 7.5-5.6 7.5-10.3V5.3L12 2.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.6 12 2.4 2.4 4.4-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563EB'/%3E%3Cstop offset='1' stop-color='%2306B6D4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='url(%23g)'/%3E%3Cg transform='translate(3.2 3.2) scale(1.0667)'%3E%3Cpath d='M7.6 3.8c-2 0-3 1-3 3v2.7c0 1.3-.6 2.1-1.8 2.5 1.2.4 1.8 1.2 1.8 2.5v2.7c0 2 1 3 3 3M16.4 3.8c2 0 3 1 3 3v2.7c0 1.3.6 2.1 1.8 2.5-1.2.4-1.8 1.2-1.8 2.5v2.7c0 2-1 3-3 3' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='10.1' r='2.6' fill='%23fff'/%3E%3Cpath d='M10.7 11.4h2.6l.9 5.1h-4.4z' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E";
+const SHIELD = '<svg viewBox="0 0 24 24" width="23" height="23"><path d="M7.6 3.8c-2 0-3 1-3 3v2.7c0 1.3-.6 2.1-1.8 2.5 1.2.4 1.8 1.2 1.8 2.5v2.7c0 2 1 3 3 3M16.4 3.8c2 0 3 1 3 3v2.7c0 1.3.6 2.1 1.8 2.5-1.2.4-1.8 1.2-1.8 2.5v2.7c0 2-1 3-3 3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10.1" r="2.6" fill="currentColor"/><path d="M10.7 11.4h2.6l.9 5.1h-4.4z" fill="currentColor"/></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const NO_SIGN = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m6 6 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const MOON ='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>';
@@ -392,7 +392,7 @@ ${ld ? `<script type="application/ld+json">\n${JSON.stringify(ld)}\n</script>\n`
 ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 <header class="site-head wrap">
   <div class="brand-row">
-    <a class="brand" href="${to('')}" aria-label="${esc(h.homeAria)}"><span class="brand-mark" aria-hidden="true">${SHIELD}</span>Secure JSON</a>
+    <a class="brand" href="${to('')}" aria-label="${esc(h.homeAria)}"><span class="brand-mark" aria-hidden="true">${SHIELD}</span><span class="brand-name">Secure <span class="brand-json">JSON</span></span></a>
     <p class="tagline">${h.tagline}</p>
   </div>
   <nav class="site-nav" aria-label="${esc(h.siteAria)}">
