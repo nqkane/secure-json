@@ -15,6 +15,7 @@ export default {
     eyebrow: 'Private by design. Your JSON never leaves your browser.',
     noAds: 'No ads. Nothing you paste is collected.',
     usingTool: 'Using this tool',
+    tagline: 'All your JSON tools, built with privacy in mind',
     toolsAria: 'Tools',
     beautify: 'Beautify',
     minify: 'Minify',
