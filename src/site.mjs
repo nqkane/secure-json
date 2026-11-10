@@ -299,7 +299,7 @@ ${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editToo
 </main>
 
 <article class="prose wrap">
-${collapseSections(body.trim(), h.usingTool)}
+${collapseSections(body.trim(), meta.using)}
 </article>`;
   } else {
     main = `<main class="prose wrap page">

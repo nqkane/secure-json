@@ -3,6 +3,7 @@ title: JSON 整形ツール：JSON をオンラインで整形・検証 | Secure
 description: JSON をどこにも送らずに整形・検証・修正。Secure JSON はすべてブラウザー内で動作し、データがアップロード・記録・収集されることはありません。無料。
 h1: 安全な JSON 整形・検証ツール。JSON をどこにも送らずに、整形・チェック・修正できます。
 appName: Secure JSON 整形・検証ツール
+using: JSON を整形する方法
 -->
 <h2>JSON を整形する方法</h2>
 <p>入力欄に JSON を貼り付けるか、<code>.json</code> ファイルを開くか、入力欄にドロップしてください。入力に合わせて、整形結果が右側に表示されます。インデントはスペース 2 つ、スペース 4 つ、タブから選べます。結果はコピーするか、ファイルとしてダウンロードできます。</p>
@@ -14,7 +15,7 @@ appName: Secure JSON 整形・検証ツール
 <p>自動修正は、よくある誤りに対応しています：末尾のカンマやカンマの抜け、シングルクォートや曲がった引用符、引用符のないキー、コメント、Python の <code>True</code>/<code>False</code>/<code>None</code>、<code>undefined</code> と <code>NaN</code>、文字列内の改行、バックスラッシュが 1 つの Windows パス、<code>.5</code> や <code>007</code> のような数値、閉じ括弧の抜け、1 行に 1 オブジェクトの JSON Lines、そして JSON を囲む <code>const data =</code> のような JavaScript コードです。上の <em>壊れた JSON を試す</em> をクリックすると、動作を確認できます。</p>
 <h2>JSON とは？</h2>
 <p>JSON（JavaScript Object Notation）は、構造化データを表すプレーンテキストの形式です。ほぼすべての Web API が JSON を送受信し、多くのツールが設定ファイルに使っています。JSON ドキュメントは 6 種類の値で構成されます：オブジェクト（<code>{}</code>）、配列（<code>[]</code>）、文字列、数値、<code>true</code>/<code>false</code>、<code>null</code> です。形式は <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a> で定義されています。</p>
-<h2>よくある質問</h2>
+<h2>JSON 整形のよくある質問</h2>
 <details>
   <summary>データはサーバーに送信されますか？</summary>
   <p>いいえ。整形・検証・修正はブラウザー内の JavaScript で行われ、JSON を受け取れるサーバーは存在しません。ご自身で確認することもできます：ブラウザーの開発者ツールで「ネットワーク」タブを開いて何か貼り付けるか、ページの読み込み後にインターネット接続を切ってみてください。ツールはそのまま動き続けます。<a href="@/about/#privacy">Secure JSON がデータを守る仕組みの詳細</a>。</p>

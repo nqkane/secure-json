@@ -3,6 +3,7 @@ title: Định dạng JSON online: làm đẹp và kiểm tra JSON | Secure JSON
 description: Định dạng, kiểm tra và sửa JSON mà không gửi đi đâu cả. Secure JSON chạy hoàn toàn trong trình duyệt của bạn: dữ liệu không bao giờ bị tải lên, ghi log hay thu thập. Miễn phí.
 h1: Công cụ định dạng và kiểm tra JSON an toàn. Làm đẹp, kiểm tra và sửa JSON mà không gửi đi đâu cả.
 appName: Secure JSON – Định dạng và kiểm tra JSON
+using: Cách định dạng JSON
 -->
 <h2>Cách định dạng JSON</h2>
 <p>Dán JSON vào ô Đầu vào, mở một tệp <code>.json</code>, hoặc thả tệp vào ô. Kết quả đã định dạng hiện ở bên phải ngay khi bạn gõ. Chọn thụt lề 2 dấu cách, 4 dấu cách hoặc tab, rồi sao chép kết quả hoặc tải xuống dưới dạng tệp.</p>
@@ -14,7 +15,7 @@ appName: Secure JSON – Định dạng và kiểm tra JSON
 <p>Tự động sửa xử lý những lỗi mọi người hay mắc nhất: dấu phẩy thừa ở cuối và dấu phẩy bị thiếu, dấu nháy đơn hoặc dấu ngoặc cong, khóa không có dấu ngoặc kép, chú thích, <code>True</code>/<code>False</code>/<code>None</code> của Python, <code>undefined</code> và <code>NaN</code>, xuống dòng bên trong chuỗi, đường dẫn Windows với dấu gạch chéo ngược đơn, các số như <code>.5</code> hoặc <code>007</code>, thiếu dấu ngoặc đóng, JSON Lines mỗi dòng một đối tượng, và mã JavaScript như <code>const data =</code> bao quanh JSON. Nhấp <em>Thử JSON bị lỗi</em> ở trên để xem cách nó hoạt động.</p>
 <h2>JSON là gì?</h2>
 <p>JSON (JavaScript Object Notation) là một định dạng văn bản thuần cho dữ liệu có cấu trúc. Hầu như mọi web API đều gửi và nhận JSON, và nhiều công cụ dùng nó cho tệp cấu hình. Một tài liệu JSON được xây dựng từ sáu loại giá trị: đối tượng (<code>{}</code>), mảng (<code>[]</code>), chuỗi, số, <code>true</code>/<code>false</code> và <code>null</code>. Định dạng này được định nghĩa trong <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
-<h2>Câu hỏi thường gặp</h2>
+<h2>Câu hỏi về định dạng JSON</h2>
 <details>
   <summary>Dữ liệu của tôi có được gửi đến máy chủ không?</summary>
   <p>Không. Việc định dạng, kiểm tra và sửa đều diễn ra trong trình duyệt của bạn bằng JavaScript, và không có máy chủ nào có thể nhận JSON của bạn. Bạn có thể tự kiểm chứng: mở công cụ dành cho nhà phát triển của trình duyệt ở thẻ Network rồi dán thứ gì đó vào, hoặc ngắt kết nối internet sau khi trang tải xong. Công cụ vẫn tiếp tục hoạt động. <a href="@/about/#privacy">Tìm hiểu thêm về cách Secure JSON bảo vệ dữ liệu của bạn</a>.</p>

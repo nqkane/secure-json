@@ -106,6 +106,8 @@ for (const l of LANGS) {
 for (const l of LANGS) for (const p of PAGES) {
   const en = content.en[p.id], c = content[l.code][p.id];
   if (en && c) for (const k of Object.keys(en.meta)) if (!c.meta[k]) problems.push(`src/content/${l.code}/${p.id}.html: missing "${k}:" at the top`);
+  // Tool pages: "using:" is the heading over the closed guide sections (see collapseSections in site.mjs).
+  if (p.tool && c && !c.meta.using) problems.push(`src/content/${l.code}/${p.id}.html: missing "using:" at the top`);
 }
 if (problems.length) stop('Build stopped: some translations are incomplete.');
 

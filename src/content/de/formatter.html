@@ -3,6 +3,7 @@ title: JSON formatieren: JSON-Formatter und Validator online | Secure JSON
 description: JSON formatieren, validieren und reparieren, ohne es irgendwohin zu senden. Secure JSON läuft vollständig in deinem Browser: Deine Daten werden nie hochgeladen, protokolliert oder gesammelt. Kostenlos.
 h1: Der sichere JSON-Formatierer und -Validator. JSON verschönern, prüfen und reparieren, ohne es irgendwohin zu senden.
 appName: Secure JSON Formatierer und Validator
+using: So formatierst du JSON
 -->
 <h2>So formatierst du JSON</h2>
 <p>Füge dein JSON in das Eingabefeld ein, öffne eine <code>.json</code>-Datei oder ziehe sie auf das Feld. Das formatierte Ergebnis erscheint während der Eingabe rechts. Wähle 2 Leerzeichen, 4 Leerzeichen oder Tabs als Einrückung und kopiere das Ergebnis oder lade es als Datei herunter.</p>
@@ -14,7 +15,7 @@ appName: Secure JSON Formatierer und Validator
 <p>Die automatische Korrektur behebt die häufigsten Fehler: abschließende und fehlende Kommas, einfache oder typografische Anführungszeichen, Schlüssel ohne Anführungszeichen, Kommentare, Pythons <code>True</code>/<code>False</code>/<code>None</code>, <code>undefined</code> und <code>NaN</code>, Zeilenumbrüche in Strings, Windows-Pfade mit einfachen Backslashes, Zahlen wie <code>.5</code> oder <code>007</code>, fehlende schließende Klammern, JSON Lines mit einem Objekt pro Zeile sowie JavaScript-Code wie <code>const data =</code> um das JSON herum. Klicke oben auf <em>Fehlerhaftes JSON testen</em>, um es auszuprobieren.</p>
 <h2>Was ist JSON?</h2>
 <p>JSON (JavaScript Object Notation) ist ein Klartextformat für strukturierte Daten. Fast jede Web-API sendet und empfängt JSON, und viele Tools nutzen es für Konfigurationsdateien. Ein JSON-Dokument besteht aus sechs Arten von Werten: Objekten (<code>{}</code>), Arrays (<code>[]</code>), Strings, Zahlen, <code>true</code>/<code>false</code> und <code>null</code>. Das Format ist in <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a> definiert.</p>
-<h2>Fragen</h2>
+<h2>Fragen zum JSON-Formatter</h2>
 <details>
   <summary>Werden meine Daten an einen Server gesendet?</summary>
   <p>Nein. Formatieren, Validieren und Reparieren passieren in deinem Browser per JavaScript, und es gibt keinen Server, der dein JSON empfangen könnte. Du kannst das selbst prüfen: Öffne die Entwicklertools deines Browsers im Tab „Netzwerk“ und füge etwas ein, oder trenne nach dem Laden der Seite die Internetverbindung. Das Tool funktioniert weiter. <a href="@/about/#privacy">Mehr darüber, wie Secure JSON deine Daten schützt</a>.</p>

@@ -10,7 +10,6 @@ export default {
     language: 'Langue',
     eyebrow: 'Privé dès la conception. Votre JSON ne quitte jamais votre navigateur.',
     noAds: 'Sans publicité. Rien de ce que vous collez n’est collecté.',
-    usingTool: 'Utiliser cet outil',
     tagline: 'Tous vos outils JSON, conçus pour respecter votre vie privée',
     toolsAria: 'Outils',
     beautify: 'Formater',

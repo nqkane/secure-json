@@ -3,6 +3,7 @@ title: Éditeur JSON en ligne : modifier des champs en masse | Secure JSON
 description: Modifiez du JSON avec des commandes d’une ligne : changez une valeur dans chaque élément, ajoutez ou renommez des champs, supprimez des clés et trouvez des valeurs par chemin. Tout se passe dans votre navigateur, vos données ne sont jamais envoyées.
 h1: L’éditeur JSON sécurisé. Modifiez, ajoutez, renommez ou supprimez des champs dans tout un document en une ligne, sans rien envoyer nulle part.
 appName: Éditeur Secure JSON
+using: Comment modifier du JSON avec des commandes
 -->
 <h2>Comment utiliser l’éditeur JSON</h2>
 <p>Collez votre JSON dans la zone, ouvrez un fichier ou déposez-le dessus. Tapez ensuite une commande dans le champ <em>Commande</em>. Pendant la saisie, l’éditeur indique combien de valeurs la commande va modifier et où elles se trouvent. Appuyez sur Entrée ou sur <em>Appliquer</em> pour effectuer la modification. <em>Annuler</em> dans la barre d’état, ou Ctrl+Z dans la zone, revient en arrière.</p>
@@ -48,7 +49,7 @@ orders[?coupon]</code></pre>
 <h2>Votre mise en forme reste intacte</h2>
 <p>Seules les parties que vous modifiez sont réécrites. Tout le reste, y compris l’indentation, l’ordre des clés et les nombres, est recopié caractère par caractère. Les longs identifiants ne sont jamais arrondis, ce qui peut arriver quand on modifie du JSON avec <code>JSON.parse()</code> en JavaScript. Si la mise en forme est déjà désordonnée, le bouton <em>Formater</em> remet tout le document en ordre.</p>
 
-<h2>Questions</h2>
+<h2>Questions sur l’éditeur JSON</h2>
 <details>
   <summary>Mes données sont-elles envoyées à un serveur ?</summary>
   <p>Non. L’éditeur fonctionne dans votre navigateur en JavaScript, et rien de ce que vous collez n’est envoyé, journalisé ni collecté. Votre JSON n’est conservé que dans cet onglet, sauf si vous activez <em>Conserver mon JSON après la fermeture de l’onglet</em>. Dans ce cas, il est enregistré dans le stockage local (local storage) de votre navigateur, uniquement sur cet appareil. Il ne quitte pas votre navigateur pour autant, et vous pouvez le supprimer à tout moment avec <em>Effacer</em> ou en désactivant l’option. <a href="@/about/#privacy">Comment Secure JSON protège vos données</a>.</p>

@@ -10,7 +10,6 @@ export default {
     language: 'Ngôn ngữ',
     eyebrow: 'Riêng tư ngay từ thiết kế. JSON của bạn không bao giờ rời khỏi trình duyệt.',
     noAds: 'Không quảng cáo. Không thu thập bất cứ nội dung nào bạn dán vào.',
-    usingTool: 'Cách dùng công cụ này',
     tagline: 'Mọi công cụ JSON bạn cần, đặt quyền riêng tư lên hàng đầu',
     toolsAria: 'Công cụ',
     beautify: 'Định dạng',
