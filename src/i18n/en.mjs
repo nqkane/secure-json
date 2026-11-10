@@ -21,7 +21,6 @@ export default {
     minify: 'Minify',
     compare: 'Compare',
     edit: 'Edit',
-    trustAria: 'How your data is protected',
     trust: ['Processed 100% in your browser', 'Never uploaded, logged or collected', 'Not saved unless you choose to', 'Works offline once loaded'],
     howItWorks: 'How it works',
     formatAria: 'Format JSON',

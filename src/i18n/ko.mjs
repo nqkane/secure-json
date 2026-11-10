@@ -18,7 +18,6 @@ export default {
     minify: '압축',
     compare: '비교',
     edit: '편집',
-    trustAria: '데이터 보호 방식',
     trust: ['100% 브라우저에서 처리', '업로드·기록·수집 없음', '직접 선택하지 않으면 저장 안 함', '로드 후 오프라인에서도 작동'],
     howItWorks: '작동 방식',
     formatAria: 'JSON 포맷',
