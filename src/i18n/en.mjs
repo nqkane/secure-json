@@ -75,6 +75,7 @@ export default {
     copyright: '© 2026 Secure JSON. All rights reserved.',
     footerAria: 'Footer',
     fFormatter: 'JSON formatter',
+    fValidator: 'JSON validator',
     fMinifier: 'JSON minifier',
     fCompare: 'JSON compare',
     fEditor: 'JSON editor',

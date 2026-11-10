@@ -8,7 +8,10 @@ using: Comment formater du JSON
 <h2>Comment formater du JSON</h2>
 <p>Collez votre JSON dans la zone Entrée, ouvrez un fichier <code>.json</code> ou déposez-le sur la zone. Le résultat formaté s’affiche à droite au fil de la saisie. Choisissez une indentation de 2 espaces, de 4 espaces ou des tabulations, puis copiez le résultat ou téléchargez-le sous forme de fichier.</p>
 <p>Activez <em>Trier les clés de A à Z</em> pour classer les clés de chaque objet par ordre alphabétique, à tous les niveaux. Deux documents similaires deviennent ainsi beaucoup plus faciles à lire côte à côte, et vous obtenez un ordre stable pour votre gestionnaire de versions.</p>
-<p>Chaque modification est validée au fil de la saisie. Si votre JSON contient une erreur, la barre d’état indique la ligne et la colonne, et la ligne est mise en surbrillance dans l’éditeur.</p>
+
+<h2 id="validate">Comment valider du JSON</h2>
+<p>Le formateur est aussi un validateur JSON. Collez votre JSON : il est vérifié selon la norme JSON au fil de la saisie. S’il est valide, la barre d’état affiche <em>JSON valide.</em> Sinon, elle indique la ligne et la colonne de la première erreur, met cette ligne en surbrillance dans l’éditeur et explique simplement ce qui ne va pas.</p>
+<p>Comme rien n’est envoyé, vous pouvez valider sans risque du JSON contenant des mots de passe, des clés d’API, des jetons ou des données clients. Le <a href="@/json-minifier/">minificateur</a>, l’<a href="@/json-editor/">éditeur</a> et le <a href="@/">comparateur</a> vérifient votre JSON de la même façon.</p>
 
 <h2>Corriger automatiquement un JSON invalide</h2>
 <p>Quand votre JSON contient une erreur, l’outil ne se contente pas de dire « invalide ». Il affiche la ligne concernée avec le problème signalé, explique ce qui ne va pas et pourquoi, et vous dit comment le corriger à la main. Pour la plupart des problèmes, un bouton <em>Corriger automatiquement</em> répare aussi tout le document en un clic et indique précisément ce qu’il a modifié. L’annulation est à un clic, et <kbd>Ctrl+Z</kbd> fonctionne aussi.</p>

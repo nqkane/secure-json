@@ -7,6 +7,7 @@ using: Jak zminifikować JSON
 -->
 <h2>Co robi minifikacja JSON</h2>
 <p>Minifikacja usuwa białe znaki między wartościami: spacje, tabulatory i złamania wierszy, które istnieją tylko po to, aby JSON był czytelny dla ludzi. Białe znaki wewnątrz ciągów znaków zostają, bo są częścią Twoich danych. Wynik zawiera dokładnie te same dane co oryginał, jest po prostu mniejszy.</p>
+<p>Minifikator również waliduje Twój JSON. Poprawny JSON jest od razu minifikowany. Jeśli jest w nim błąd, pasek stanu pokazuje wiersz i kolumnę oraz wyjaśnia, jak go naprawić, więc nie skopiujesz przez przypadek uszkodzonego JSON. Aby sprawdzić dokument bez minifikacji, użyj <a href="@/json-beautifier/#validate">walidatora JSON</a>.</p>
 <p>O ile mniejszy, zależy od formatowania. Plik z wcięciem 4 spacji i głębokim zagnieżdżeniem często kurczy się o 30–50%. Plik, który już jest zwarty, prawie się nie zmienia. Pasek stanu pokazuje rozmiar przed i po, więc widać oszczędność.</p>
 
 <h2>Kiedy minifikować JSON</h2>

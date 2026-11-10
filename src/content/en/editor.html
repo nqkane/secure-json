@@ -7,6 +7,7 @@ using: How to edit JSON with commands
 -->
 <h2>How to use the JSON editor</h2>
 <p>Paste your JSON into the box, open a file or drop one on it. Then type a command in the <em>Command</em> field. As you type, the editor shows how many values the command will change and lists where they are. Press Enter or <em>Apply</em> to make the change. <em>Undo</em> in the status bar, or Ctrl+Z in the box, takes it back.</p>
+<p>The editor validates your JSON as you type. If there is a mistake, it shows the line and column and explains how to fix it; commands run once the JSON is valid. To check a document without changing it, use the <a href="@/json-beautifier/#validate">JSON validator</a>.</p>
 <p>A command with just a path, such as <code>items[*].name</code>, finds values without changing anything. Click a result to jump to it, or press Enter to go from one match to the next. This is the quickest way to move around a large file.</p>
 
 <h2>Commands</h2>

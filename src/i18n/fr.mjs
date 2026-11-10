@@ -70,6 +70,7 @@ export default {
     copyright: '© 2026 Secure JSON. Tous droits réservés.',
     footerAria: 'Pied de page',
     fFormatter: 'Formateur JSON',
+    fValidator: 'Validateur JSON',
     fMinifier: 'Minificateur JSON',
     fCompare: 'Comparateur JSON',
     fEditor: 'Éditeur JSON',

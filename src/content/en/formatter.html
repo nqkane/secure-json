@@ -1,14 +1,17 @@
 <!--
-title: JSON Beautifier & Formatter: Beautify and Validate JSON | Secure JSON
-description: Beautify, format and validate JSON online, and fix common errors automatically. Runs entirely in your browser: your data is never uploaded, logged or collected. Free.
-h1: The secure JSON beautifier and formatter. Beautify, validate and fix JSON without sending it anywhere.
-appName: Secure JSON Beautifier and Formatter
+title: JSON Beautifier & Validator: Format, Validate and Fix JSON | Secure JSON
+description: Beautify and validate JSON online: format it, find errors by line and column, and fix common mistakes automatically. Runs entirely in your browser: your data is never uploaded, logged or collected. Free.
+h1: The secure JSON beautifier and validator. Beautify, validate and fix JSON without sending it anywhere.
+appName: Secure JSON Beautifier and Validator
 using: How to beautify JSON
 -->
 <h2>How to format JSON</h2>
 <p>Paste your JSON into the Input box, open a <code>.json</code> file, or drop one onto the box. The formatted result appears on the right as you type. Choose 2 spaces, 4 spaces or tabs for indentation, then copy the result or download it as a file.</p>
 <p>Turn on <em>Sort keys A–Z</em> to put every object's keys in alphabetical order, at every level. This makes two similar documents much easier to read side by side, and gives you a stable order to commit to version control.</p>
-<p>Every change is validated as you type. If your JSON has a mistake, the status bar tells you the line and column, and the line is highlighted in the editor.</p>
+
+<h2 id="validate">How to validate JSON</h2>
+<p>The beautifier is also a JSON validator. Paste your JSON and it is checked against the JSON standard as you type. If it is valid, the status bar says <em>Valid JSON.</em> If not, it gives the line and column of the first mistake, highlights that line in the editor, and explains in plain words what is wrong.</p>
+<p>Because nothing is uploaded, you can safely validate JSON that contains passwords, API keys, tokens or customer data. The <a href="@/json-minifier/">minifier</a>, <a href="@/json-editor/">editor</a> and <a href="@/">compare</a> tools check your JSON the same way.</p>
 
 <h2>Fix broken JSON automatically</h2>
 <p>When your JSON has a mistake, the tool doesn't just say "invalid". It shows the line with the problem marked, explains what is wrong and why, and tells you how to fix it by hand. For most problems there is also a <em>Fix automatically</em> button that repairs the whole document in one click, and says exactly what it changed. Undo is one click away, and <kbd>Ctrl+Z</kbd> works too.</p>

@@ -70,6 +70,7 @@ export default {
     copyright: '© 2026 Secure JSON. Bảo lưu mọi quyền.',
     footerAria: 'Chân trang',
     fFormatter: 'Định dạng JSON',
+    fValidator: 'Kiểm tra JSON',
     fMinifier: 'Rút gọn JSON',
     fCompare: 'So sánh JSON',
     fEditor: 'Trình sửa JSON',

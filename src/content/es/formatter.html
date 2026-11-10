@@ -8,7 +8,10 @@ using: Cómo formatear JSON
 <h2>Cómo formatear JSON</h2>
 <p>Pega tu JSON en el cuadro Entrada, abre un archivo <code>.json</code> o suéltalo sobre el cuadro. El resultado formateado aparece a la derecha mientras escribes. Elige una sangría de 2 espacios, 4 espacios o tabulaciones y luego copia el resultado o descárgalo como archivo.</p>
 <p>Activa <em>Ordenar claves A–Z</em> para poner las claves de cada objeto en orden alfabético, en todos los niveles. Así es mucho más fácil leer dos documentos parecidos uno al lado del otro, y obtienes un orden estable para guardar en el control de versiones.</p>
-<p>Cada cambio se valida mientras escribes. Si tu JSON tiene un error, la barra de estado te indica la línea y la columna, y la línea se resalta en el editor.</p>
+
+<h2 id="validate">Cómo validar JSON</h2>
+<p>El formateador también es un validador de JSON. Pega tu JSON y se comprueba según el estándar JSON mientras escribes. Si es válido, la barra de estado muestra <em>JSON válido.</em> Si no, te indica la línea y la columna del primer error, resalta esa línea en el editor y explica con palabras sencillas qué está mal.</p>
+<p>Como no se sube nada, puedes validar sin riesgo JSON con contraseñas, claves de API, tokens o datos de clientes. El <a href="@/json-minifier/">minificador</a>, el <a href="@/json-editor/">editor</a> y el <a href="@/">comparador</a> revisan tu JSON de la misma forma.</p>
 
 <h2>Corrige JSON con errores automáticamente</h2>
 <p>Cuando tu JSON tiene un error, la herramienta no se limita a decir «no válido». Muestra la línea con el problema marcado, explica qué está mal y por qué, y te dice cómo corregirlo a mano. Para la mayoría de los problemas también hay un botón <em>Corregir automáticamente</em> que repara todo el documento con un clic e indica exactamente qué ha cambiado. Deshacer está a un clic, y <kbd>Ctrl+Z</kbd> también funciona.</p>

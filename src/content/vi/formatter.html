@@ -8,7 +8,10 @@ using: Cách định dạng JSON
 <h2>Cách định dạng JSON</h2>
 <p>Dán JSON vào ô Đầu vào, mở một tệp <code>.json</code>, hoặc thả tệp vào ô. Kết quả đã định dạng hiện ở bên phải ngay khi bạn gõ. Chọn thụt lề 2 dấu cách, 4 dấu cách hoặc tab, rồi sao chép kết quả hoặc tải xuống dưới dạng tệp.</p>
 <p>Bật <em>Sắp xếp khóa A–Z</em> để xếp khóa của mọi đối tượng theo thứ tự bảng chữ cái, ở mọi cấp. Nhờ vậy, hai tài liệu tương tự nhau sẽ dễ đọc song song hơn nhiều, và bạn có một thứ tự ổn định để commit vào hệ thống quản lý phiên bản.</p>
-<p>Mọi thay đổi đều được kiểm tra ngay khi bạn gõ. Nếu JSON có lỗi, thanh trạng thái sẽ cho bạn biết dòng và cột, và dòng đó được tô sáng trong trình soạn thảo.</p>
+
+<h2 id="validate">Cách kiểm tra JSON hợp lệ</h2>
+<p>Công cụ định dạng này cũng là trình kiểm tra JSON (JSON validator). Dán JSON vào và nó được kiểm tra theo chuẩn JSON ngay khi bạn gõ. Nếu hợp lệ, thanh trạng thái hiện <em>JSON hợp lệ.</em> Nếu không, nó cho biết dòng và cột của lỗi đầu tiên, tô sáng dòng đó trong trình soạn thảo và giải thích dễ hiểu điều gì sai.</p>
+<p>Vì không có gì bị tải lên, bạn có thể yên tâm kiểm tra JSON chứa mật khẩu, khóa API, token hay dữ liệu khách hàng. Công cụ <a href="@/json-minifier/">rút gọn</a>, <a href="@/json-editor/">trình sửa</a> và <a href="@/">so sánh</a> cũng kiểm tra JSON theo cùng cách đó.</p>
 
 <h2>Tự động sửa JSON bị lỗi</h2>
 <p>Khi JSON có lỗi, công cụ không chỉ báo "không hợp lệ". Nó hiển thị dòng có vấn đề kèm đánh dấu, giải thích sai ở đâu và vì sao, và hướng dẫn bạn cách sửa thủ công. Với hầu hết các lỗi, còn có nút <em>Tự động sửa</em> để sửa toàn bộ tài liệu chỉ bằng một cú nhấp, và cho biết chính xác những gì đã thay đổi. Hoàn tác cũng chỉ cần một cú nhấp, và <kbd>Ctrl+Z</kbd> cũng dùng được.</p>

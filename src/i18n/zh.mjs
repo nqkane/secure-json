@@ -70,6 +70,7 @@ export default {
     copyright: '© 2026 Secure JSON。保留所有权利。',
     footerAria: '页脚',
     fFormatter: 'JSON 格式化',
+    fValidator: 'JSON 校验',
     fMinifier: 'JSON 压缩',
     fCompare: 'JSON 对比',
     fEditor: 'JSON 编辑器',
