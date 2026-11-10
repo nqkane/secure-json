@@ -122,10 +122,13 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
 
 ### Search and sharing
 
-- Tool titles put the search term first and the brand last (`JSON Minifier: … | Secure JSON`).
-  The home page is the exception: it leads with the brand and names all four tools
-  (`Secure JSON - All JSON tools: Compare, Edit, Beautify, Minify`), so its search result covers the
-  whole site.
+- Titles put the search term first and the brand last (`JSON Minifier: … | Secure JSON`), in each
+  language's own wording (`JSON vergleichen`, `JSON 对比`). The home page is the compare tool, so its
+  title targets "JSON compare" too (`JSON Compare: Diff Two JSON Files Online | Secure JSON`): one
+  focused title ranks better than one that names every tool.
+- Headings carry the search terms as well. On tool pages, `using:` (top of the content file) is the
+  heading over the guide sections, such as "How to minify JSON", and the questions heading names the
+  tool ("JSON minifier FAQ"), not just "Questions".
 - Each page has Open Graph and Twitter tags. Tool pages use their own preview image in
   `src/static/og/` (`compare`, `edit`, `beautify`, `minify`), and every other page uses `site.png`.
   To change them, edit `tools/og-card.html` and run `powershell -File tools\og-images.ps1`, which

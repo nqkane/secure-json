@@ -3,6 +3,7 @@ title: JSON Minifier: Minify and Compress JSON Online | Secure JSON
 description: Minify JSON online: remove unneeded whitespace, check it for errors and see how many bytes you saved. Runs in your browser, so your data is never uploaded, logged or collected.
 h1: The secure JSON minifier. Strip every space JSON doesn't need and check it for errors, without sending it anywhere.
 appName: Secure JSON Minifier
+using: How to minify JSON
 -->
 <h2>What minifying JSON does</h2>
 <p>Minifying removes the whitespace between values: spaces, tabs and line breaks that only exist to make JSON readable for people. Whitespace inside strings is kept, because it is part of your data. The result parses to exactly the same data as the original, it is just smaller.</p>
@@ -22,7 +23,7 @@ appName: Secure JSON Minifier
 <h2>Minify JSON from code</h2>
 <p>In JavaScript, <code>JSON.stringify(JSON.parse(text))</code> gives the most compact form. In Python, use <code>json.dumps(data, separators=(",", ":"))</code>, since the default adds a space after every comma and colon. On the command line, <code>jq -c . file.json</code> does the same.</p>
 
-<h2>Questions</h2>
+<h2>JSON minifier FAQ</h2>
 <details>
   <summary>Does minifying change my data?</summary>
   <p>No. Only whitespace outside strings is removed. Numbers are copied character for character, so long IDs are not rounded.</p>

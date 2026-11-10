@@ -3,6 +3,7 @@ title: JSON 压缩工具：在线压缩和精简 JSON | Secure JSON
 description: 压缩并校验 JSON，无需把它发送到任何地方。删除不需要的空白，看看节省了多少字节。你的数据从不被上传、记录或收集。
 h1: 安全的 JSON 压缩工具。删除 JSON 不需要的所有空白并检查错误，无需把它发送到任何地方。
 appName: Secure JSON 压缩工具
+using: 如何压缩 JSON
 -->
 <h2>压缩 JSON 会做什么</h2>
 <p>压缩会删除值之间的空白：那些只是为了让人更容易阅读 JSON 而存在的空格、制表符和换行。字符串中的空白会保留，因为它们是数据的一部分。压缩结果解析后得到的数据与原文完全相同，只是体积更小。</p>
@@ -22,7 +23,7 @@ appName: Secure JSON 压缩工具
 <h2>在代码中压缩 JSON</h2>
 <p>在 JavaScript 中，<code>JSON.stringify(JSON.parse(text))</code> 会得到最紧凑的形式。在 Python 中，请使用 <code>json.dumps(data, separators=(",", ":"))</code>，因为默认会在每个逗号和冒号后加一个空格。在命令行中，<code>jq -c . file.json</code> 也能做到。</p>
 
-<h2>常见问题</h2>
+<h2>JSON 压缩常见问题</h2>
 <details>
   <summary>压缩会改变我的数据吗？</summary>
   <p>不会。只会删除字符串以外的空白。数字会逐字符原样复制，所以很长的 ID 不会被四舍五入。</p>

@@ -3,6 +3,7 @@ title: Editor JSON online: modifica campi in blocco | Secure JSON
 description: Modifica JSON con comandi di una riga: cambia un valore in ogni elemento, aggiungi o rinomina campi, elimina chiavi e trova valori tramite percorso. Funziona nel tuo browser, quindi i tuoi dati non vengono mai caricati.
 h1: L’editor JSON sicuro. Cambia, aggiungi, rinomina o elimina campi in tutto un documento con una sola riga, senza inviarlo da nessuna parte.
 appName: Editor Secure JSON
+using: Come modificare JSON con i comandi
 -->
 <h2>Come usare l’editor JSON</h2>
 <p>Incolla il tuo JSON nella casella, apri un file o trascinalo sopra. Poi scrivi un comando nel campo <em>Comando</em>. Mentre scrivi, l’editor mostra quanti valori cambierà il comando e dove si trovano. Premi Invio o <em>Applica</em> per fare la modifica. <em>Annulla</em> nella barra di stato, o Ctrl+Z nella casella, la annulla.</p>
@@ -48,7 +49,7 @@ orders[?coupon]</code></pre>
 <h2>La tua formattazione resta com’è</h2>
 <p>Vengono riscritte solo le parti che cambi. Tutto il resto, compresi rientri, ordine delle chiavi e numeri, viene copiato carattere per carattere. Gli ID lunghi non vengono mai arrotondati, cosa che può succedere quando si modifica JSON con <code>JSON.parse()</code> di JavaScript. Se la formattazione è disordinata già in partenza, il pulsante <em>Formatta</em> sistema tutto il documento.</p>
 
-<h2>Domande</h2>
+<h2>Domande sull’editor JSON</h2>
 <details>
   <summary>I miei dati vengono inviati a un server?</summary>
   <p>No. L’editor funziona nel tuo browser con JavaScript, e nulla di ciò che incolli viene caricato, registrato o raccolto. Il tuo JSON resta solo in questa scheda, a meno che tu non attivi <em>Conserva il mio JSON dopo la chiusura della scheda</em>. In quel caso viene salvato nel local storage del browser, solo su questo dispositivo. Non lascia comunque mai il tuo browser, e puoi eliminarlo in qualsiasi momento con <em>Cancella</em> o disattivando l’opzione. <a href="@/about/#privacy">Come Secure JSON protegge i tuoi dati</a>.</p>

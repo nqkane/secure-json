@@ -3,6 +3,7 @@ title: Minificare JSON online: comprimi il tuo JSON | Secure JSON
 description: Minifica e valida JSON senza inviarlo da nessuna parte. Rimuovi gli spazi superflui e scopri quanti byte hai risparmiato. I tuoi dati non vengono mai caricati, registrati o raccolti.
 h1: Il minificatore JSON sicuro. Rimuovi ogni spazio di cui JSON non ha bisogno e controlla gli errori, senza inviare nulla da nessuna parte.
 appName: Secure JSON – Minificatore
+using: Come minificare JSON
 -->
 <h2>Cosa fa la minificazione del JSON</h2>
 <p>La minificazione rimuove gli spazi tra i valori: spazi, tabulazioni e a capo che servono solo a rendere il JSON leggibile per le persone. Gli spazi all’interno delle stringhe vengono mantenuti, perché fanno parte dei tuoi dati. Una volta analizzato, il risultato produce esattamente gli stessi dati dell’originale: è solo più piccolo.</p>
@@ -22,7 +23,7 @@ appName: Secure JSON – Minificatore
 <h2>Minificare JSON dal codice</h2>
 <p>In JavaScript, <code>JSON.stringify(JSON.parse(text))</code> produce la forma più compatta. In Python usa <code>json.dumps(data, separators=(",", ":"))</code>, perché l’impostazione predefinita aggiunge uno spazio dopo ogni virgola e ogni due punti. Da riga di comando, <code>jq -c . file.json</code> fa la stessa cosa.</p>
 
-<h2>Domande</h2>
+<h2>Domande sulla minificazione JSON</h2>
 <details>
   <summary>La minificazione modifica i miei dati?</summary>
   <p>No. Vengono rimossi solo gli spazi al di fuori delle stringhe. I numeri vengono copiati carattere per carattere, quindi gli ID lunghi non vengono arrotondati.</p>

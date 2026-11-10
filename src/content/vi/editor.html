@@ -3,6 +3,7 @@ title: Trình sửa JSON online: đổi trường hàng loạt | Secure JSON
 description: Sửa JSON bằng lệnh một dòng: đổi giá trị trong mọi mục, thêm hoặc đổi tên trường, xóa khóa và tìm giá trị theo đường dẫn. Chạy trong trình duyệt, nên dữ liệu của bạn không bao giờ bị tải lên.
 h1: Trình sửa JSON an toàn. Đổi, thêm, đổi tên hoặc xóa trường trong toàn bộ tài liệu chỉ với một dòng, không gửi dữ liệu đi đâu cả.
 appName: Trình sửa Secure JSON
+using: Cách sửa JSON bằng lệnh
 -->
 <h2>Cách dùng trình sửa JSON</h2>
 <p>Dán JSON vào ô, mở tệp hoặc kéo thả tệp vào. Sau đó nhập lệnh vào ô <em>Lệnh</em>. Trong khi bạn gõ, trình sửa cho biết lệnh sẽ thay đổi bao nhiêu giá trị và liệt kê vị trí của chúng. Nhấn Enter hoặc <em>Áp dụng</em> để thực hiện. <em>Hoàn tác</em> trên thanh trạng thái, hoặc Ctrl+Z trong ô, sẽ hoàn lại thay đổi.</p>
@@ -48,7 +49,7 @@ orders[?coupon]</code></pre>
 <h2>Định dạng của bạn được giữ nguyên</h2>
 <p>Chỉ những phần bạn thay đổi mới được ghi lại. Mọi thứ khác, kể cả thụt lề, thứ tự khóa và số, đều được sao chép nguyên từng ký tự. ID dài không bao giờ bị làm tròn, điều có thể xảy ra khi sửa JSON bằng <code>JSON.parse()</code> của JavaScript. Nếu định dạng vốn đã lộn xộn, nút <em>Định dạng</em> sẽ sắp xếp gọn toàn bộ tài liệu.</p>
 
-<h2>Câu hỏi thường gặp</h2>
+<h2>Câu hỏi về trình sửa JSON</h2>
 <details>
   <summary>Dữ liệu của tôi có bị gửi lên máy chủ không?</summary>
   <p>Không. Trình sửa chạy trong trình duyệt của bạn bằng JavaScript, và những gì bạn dán vào không bao giờ bị tải lên, ghi log hay thu thập. JSON của bạn chỉ được giữ trong tab này, trừ khi bạn bật <em>Giữ JSON của tôi sau khi đóng tab</em>. Khi bật, JSON được lưu trong bộ nhớ cục bộ (local storage) của trình duyệt, chỉ trên thiết bị này. Nó vẫn không bao giờ rời khỏi trình duyệt của bạn, và bạn có thể xóa nó bất cứ lúc nào bằng nút <em>Xóa</em> hoặc tắt tùy chọn. <a href="@/about/#privacy">Cách Secure JSON bảo vệ dữ liệu của bạn</a>.</p>

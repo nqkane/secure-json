@@ -1,8 +1,9 @@
 <!--
-title: Online JSON Editor: Bulk Find, Change and Add Fields | Secure JSON
+title: JSON Editor Online: Edit JSON Fields in Bulk | Secure JSON
 description: Edit JSON with one-line commands: change a value in every item, add or rename fields, delete keys, and find values by path. Runs in your browser, so your data is never uploaded.
 h1: The secure JSON editor. Change, add, rename or delete fields across a whole document with one line, without sending it anywhere.
 appName: Secure JSON Editor
+using: How to edit JSON with commands
 -->
 <h2>How to use the JSON editor</h2>
 <p>Paste your JSON into the box, open a file or drop one on it. Then type a command in the <em>Command</em> field. As you type, the editor shows how many values the command will change and lists where they are. Press Enter or <em>Apply</em> to make the change. <em>Undo</em> in the status bar, or Ctrl+Z in the box, takes it back.</p>
@@ -48,7 +49,7 @@ orders[?coupon]</code></pre>
 <h2>Your formatting stays as it is</h2>
 <p>Only the parts you change are written again. Everything else, including indentation, key order and numbers, is copied character for character. Long IDs are never rounded, which can happen when JSON is edited with JavaScript's <code>JSON.parse()</code>. If the formatting is messy to begin with, the <em>Beautify</em> button tidies the whole document.</p>
 
-<h2>Questions</h2>
+<h2>JSON editor FAQ</h2>
 <details>
   <summary>Is my data sent to a server?</summary>
   <p>No. The editor runs in your browser with JavaScript, and nothing you paste is uploaded, logged or collected. Your JSON is kept only in this tab unless you turn on <em>Keep my JSON after closing the tab</em>. If you do, it is saved in your browser's local storage, on this device only. It still never leaves your browser, and you can remove it at any time with <em>Clear</em> or by turning the option off. <a href="@/about/#privacy">How Secure JSON protects your data</a>.</p>

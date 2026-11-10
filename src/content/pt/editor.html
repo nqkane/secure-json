@@ -3,6 +3,7 @@ title: Editor de JSON online: altere campos em massa | Secure JSON
 description: Edite JSON com comandos de uma linha: mude um valor em todos os itens, adicione ou renomeie campos, exclua chaves e encontre valores pelo caminho. Roda no seu navegador, então seus dados nunca são enviados.
 h1: O editor de JSON seguro. Mude, adicione, renomeie ou exclua campos em um documento inteiro com uma linha, sem enviá-lo para lugar nenhum.
 appName: Secure JSON – Editor
+using: Como editar JSON com comandos
 -->
 <h2>Como usar o editor de JSON</h2>
 <p>Cole seu JSON na caixa, abra um arquivo ou solte um arquivo nela. Depois digite um comando no campo <em>Comando</em>. Enquanto você digita, o editor mostra quantos valores o comando vai alterar e lista onde eles estão. Pressione Enter ou <em>Aplicar</em> para fazer a mudança. <em>Desfazer</em> na barra de status, ou Ctrl+Z na caixa, volta atrás.</p>
@@ -48,7 +49,7 @@ orders[?coupon]</code></pre>
 <h2>Sua formatação continua igual</h2>
 <p>Só as partes que você muda são reescritas. Todo o resto, incluindo recuo, ordem das chaves e números, é copiado caractere por caractere. IDs longos nunca são arredondados, o que pode acontecer quando o JSON é editado com o <code>JSON.parse()</code> do JavaScript. Se a formatação já estiver bagunçada, o botão <em>Formatar</em> arruma o documento inteiro.</p>
 
-<h2>Perguntas</h2>
+<h2>Perguntas sobre o editor de JSON</h2>
 <details>
   <summary>Meus dados são enviados para um servidor?</summary>
   <p>Não. O editor roda no seu navegador com JavaScript, e nada do que você cola é enviado, registrado ou coletado. Seu JSON fica guardado só nesta aba, a menos que você ative <em>Manter meu JSON depois de fechar a aba</em>. Nesse caso, ele é salvo no armazenamento local (local storage) do seu navegador, só neste dispositivo. Mesmo assim ele nunca sai do seu navegador, e você pode removê-lo a qualquer momento com <em>Limpar</em> ou desligando a opção. <a href="@/about/#privacy">Como o Secure JSON protege seus dados</a>.</p>

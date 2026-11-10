@@ -3,6 +3,7 @@ title: Minifikator JSON: minifikacja i kompresja JSON online | Secure JSON
 description: Minifikuj JSON online: usuń zbędne białe znaki, sprawdź błędy i zobacz, ile bajtów udało się zaoszczędzić. Działa w przeglądarce, więc Twoje dane nigdy nie są wysyłane, logowane ani zbierane.
 h1: Bezpieczny minifikator JSON. Usuń każdą spację, której JSON nie potrzebuje, i sprawdź błędy, bez wysyłania danych gdziekolwiek.
 appName: Secure JSON Minifikator
+using: Jak zminifikować JSON
 -->
 <h2>Co robi minifikacja JSON</h2>
 <p>Minifikacja usuwa białe znaki między wartościami: spacje, tabulatory i złamania wierszy, które istnieją tylko po to, aby JSON był czytelny dla ludzi. Białe znaki wewnątrz ciągów znaków zostają, bo są częścią Twoich danych. Wynik zawiera dokładnie te same dane co oryginał, jest po prostu mniejszy.</p>
@@ -22,7 +23,7 @@ appName: Secure JSON Minifikator
 <h2>Minifikacja JSON w kodzie</h2>
 <p>W JavaScripcie <code>JSON.stringify(JSON.parse(text))</code> daje najbardziej zwartą postać. W Pythonie użyj <code>json.dumps(data, separators=(",", ":"))</code>, bo domyślnie dodawana jest spacja po każdym przecinku i dwukropku. W wierszu poleceń to samo robi <code>jq -c . file.json</code>.</p>
 
-<h2>Pytania</h2>
+<h2>Pytania o minifikację JSON</h2>
 <details>
   <summary>Czy minifikacja zmienia moje dane?</summary>
   <p>Nie. Usuwane są tylko białe znaki poza ciągami znaków. Liczby są kopiowane znak po znaku, więc długie identyfikatory nie są zaokrąglane.</p>

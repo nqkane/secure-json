@@ -3,6 +3,7 @@ title: JSON minifizieren: JSON online komprimieren | Secure JSON
 description: JSON minifizieren und validieren, ohne es irgendwohin zu senden. Entferne überflüssigen Leerraum und sieh, wie viele Bytes du gespart hast. Deine Daten werden nie hochgeladen, protokolliert oder gesammelt.
 h1: Der sichere JSON-Minifizierer. Entfernt jedes Leerzeichen, das JSON nicht braucht, und prüft auf Fehler, ohne etwas irgendwohin zu senden.
 appName: Secure JSON Minifizierer
+using: So minifizierst du JSON
 -->
 <h2>Was das Minifizieren von JSON bewirkt</h2>
 <p>Beim Minifizieren wird der Leerraum zwischen den Werten entfernt: Leerzeichen, Tabs und Zeilenumbrüche, die nur dazu da sind, JSON für Menschen lesbar zu machen. Leerraum innerhalb von Strings bleibt erhalten, weil er zu deinen Daten gehört. Das Ergebnis ergibt beim Parsen genau dieselben Daten wie das Original, es ist nur kleiner.</p>
@@ -22,7 +23,7 @@ appName: Secure JSON Minifizierer
 <h2>JSON im Code minifizieren</h2>
 <p>In JavaScript liefert <code>JSON.stringify(JSON.parse(text))</code> die kompakteste Form. In Python verwendest du <code>json.dumps(data, separators=(",", ":"))</code>, da die Standardeinstellung nach jedem Komma und Doppelpunkt ein Leerzeichen einfügt. Auf der Kommandozeile erledigt <code>jq -c . file.json</code> dasselbe.</p>
 
-<h2>Fragen</h2>
+<h2>Fragen zum Minifizieren von JSON</h2>
 <details>
   <summary>Verändert das Minifizieren meine Daten?</summary>
   <p>Nein. Entfernt wird nur Leerraum außerhalb von Strings. Zahlen werden Zeichen für Zeichen übernommen, lange IDs werden also nicht gerundet.</p>

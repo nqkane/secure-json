@@ -3,6 +3,7 @@ title: Rút gọn JSON online: nén JSON | Secure JSON
 description: Rút gọn và kiểm tra JSON mà không gửi đi đâu cả. Loại bỏ khoảng trắng không cần thiết và xem bạn đã tiết kiệm bao nhiêu byte. Dữ liệu không bao giờ bị tải lên, ghi log hay thu thập.
 h1: Công cụ rút gọn JSON an toàn. Loại bỏ mọi khoảng trắng JSON không cần và kiểm tra lỗi, mà không gửi đi đâu cả.
 appName: Secure JSON – Rút gọn JSON
+using: Cách rút gọn JSON
 -->
 <h2>Rút gọn JSON là gì</h2>
 <p>Rút gọn (minify) là loại bỏ khoảng trắng giữa các giá trị: dấu cách, tab và xuống dòng chỉ tồn tại để JSON dễ đọc với con người. Khoảng trắng bên trong chuỗi được giữ lại, vì đó là một phần dữ liệu của bạn. Kết quả khi phân tích cho ra đúng dữ liệu như bản gốc, chỉ là nhỏ hơn.</p>
@@ -22,7 +23,7 @@ appName: Secure JSON – Rút gọn JSON
 <h2>Rút gọn JSON bằng mã</h2>
 <p>Trong JavaScript, <code>JSON.stringify(JSON.parse(text))</code> cho ra dạng gọn nhất. Trong Python, dùng <code>json.dumps(data, separators=(",", ":"))</code>, vì mặc định nó thêm một dấu cách sau mỗi dấu phẩy và dấu hai chấm. Trên dòng lệnh, <code>jq -c . file.json</code> làm điều tương tự.</p>
 
-<h2>Câu hỏi thường gặp</h2>
+<h2>Câu hỏi về rút gọn JSON</h2>
 <details>
   <summary>Rút gọn có làm thay đổi dữ liệu của tôi không?</summary>
   <p>Không. Chỉ khoảng trắng bên ngoài chuỗi bị loại bỏ. Các số được sao chép nguyên văn từng ký tự, nên ID dài không bị làm tròn.</p>

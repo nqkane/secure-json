@@ -3,6 +3,7 @@ title: JSON-Editor online: Felder gesammelt ändern | Secure JSON
 description: JSON mit einzeiligen Befehlen bearbeiten: einen Wert in jedem Element ändern, Felder hinzufügen oder umbenennen, Schlüssel löschen und Werte per Pfad finden. Läuft in deinem Browser, deine Daten werden also nie hochgeladen.
 h1: Der sichere JSON-Editor. Felder im ganzen Dokument mit einer Zeile ändern, hinzufügen, umbenennen oder löschen, ohne etwas irgendwohin zu senden.
 appName: Secure JSON Editor
+using: So bearbeitest du JSON mit Befehlen
 -->
 <h2>So benutzt du den JSON-Editor</h2>
 <p>Füge dein JSON in das Feld ein, öffne eine Datei oder zieh sie hinein. Gib dann im Feld <em>Befehl</em> einen Befehl ein. Schon beim Tippen zeigt der Editor, wie viele Werte der Befehl ändert und wo sie stehen. Drück Enter oder <em>Anwenden</em>, um die Änderung durchzuführen. <em>Rückgängig</em> in der Statusleiste oder Strg+Z im Feld macht sie wieder rückgängig.</p>
@@ -48,7 +49,7 @@ orders[?coupon]</code></pre>
 <h2>Deine Formatierung bleibt, wie sie ist</h2>
 <p>Nur die Teile, die du änderst, werden neu geschrieben. Alles andere, einschließlich Einrückung, Reihenfolge der Schlüssel und Zahlen, wird Zeichen für Zeichen übernommen. Lange IDs werden nie gerundet, was passieren kann, wenn JSON mit JavaScripts <code>JSON.parse()</code> bearbeitet wird. Ist die Formatierung schon vorher unordentlich, räumt der Button <em>Formatieren</em> das ganze Dokument auf.</p>
 
-<h2>Fragen</h2>
+<h2>Fragen zum JSON-Editor</h2>
 <details>
   <summary>Werden meine Daten an einen Server gesendet?</summary>
   <p>Nein. Der Editor läuft in deinem Browser per JavaScript, und nichts, was du einfügst, wird hochgeladen, protokolliert oder gesammelt. Dein JSON bleibt nur in diesem Tab, es sei denn, du schaltest <em>JSON nach dem Schließen des Tabs behalten</em> ein. Wenn du die Option einschaltest, wird dein JSON im lokalen Speicher deines Browsers (Local Storage) gespeichert, nur auf diesem Gerät. Es verlässt deinen Browser trotzdem nie, und du kannst es jederzeit mit <em>Leeren</em> oder durch Ausschalten der Option entfernen. <a href="@/about/#privacy">Wie Secure JSON deine Daten schützt</a>.</p>

@@ -3,6 +3,7 @@ title: Edytor JSON online: hurtowe wyszukiwanie, zmiana i dodawanie pól | Secur
 description: Edytuj JSON jednowierszowymi poleceniami: zmień wartość w każdym elemencie, dodawaj pola lub zmieniaj ich nazwy, usuwaj klucze i wyszukuj wartości po ścieżce. Działa w przeglądarce, więc Twoje dane nigdy nie są wysyłane.
 h1: Bezpieczny edytor JSON. Zmieniaj, dodawaj, przemianowuj lub usuwaj pola w całym dokumencie jednym wierszem, bez wysyłania go gdziekolwiek.
 appName: Secure JSON Edytor
+using: Jak edytować JSON poleceniami
 -->
 <h2>Jak korzystać z edytora JSON</h2>
 <p>Wklej JSON do pola, otwórz plik lub upuść go na pole. Następnie wpisz polecenie w polu <em>Polecenie</em>. Podczas pisania edytor pokazuje, ile wartości polecenie zmieni, i wymienia, gdzie się znajdują. Naciśnij Enter lub <em>Zastosuj</em>, aby wprowadzić zmianę. <em>Cofnij</em> na pasku stanu albo Ctrl+Z w polu ją wycofuje.</p>
@@ -48,7 +49,7 @@ orders[?coupon]</code></pre>
 <h2>Twoje formatowanie zostaje bez zmian</h2>
 <p>Zapisywane są ponownie tylko zmieniane fragmenty. Cała reszta, w tym wcięcia, kolejność kluczy i liczby, jest kopiowana znak po znaku. Długie identyfikatory nigdy nie są zaokrąglane, co może się zdarzyć przy edycji JSON za pomocą <code>JSON.parse()</code> w JavaScripcie. Jeśli formatowanie od początku jest nieuporządkowane, przycisk <em>Formatuj</em> porządkuje cały dokument.</p>
 
-<h2>Pytania</h2>
+<h2>Pytania o edytor JSON</h2>
 <details>
   <summary>Czy moje dane są wysyłane na serwer?</summary>
   <p>Nie. Edytor działa w Twojej przeglądarce dzięki JavaScriptowi, a nic, co wklejasz, nie jest wysyłane, logowane ani zbierane. Twój JSON jest przechowywany tylko w tej karcie, chyba że włączysz <em>Zachowaj mój JSON po zamknięciu karty</em>. Wtedy jest zapisywany w pamięci lokalnej przeglądarki (local storage), tylko na tym urządzeniu. Nadal nigdy nie opuszcza przeglądarki i w każdej chwili możesz go usunąć przyciskiem <em>Wyczyść</em> lub wyłączając tę opcję. <a href="@/about/#privacy">Jak Secure JSON chroni Twoje dane</a>.</p>
