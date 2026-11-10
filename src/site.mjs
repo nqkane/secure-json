@@ -57,6 +57,7 @@ const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewB
 const SHIELD = '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 2.5 4.5 5.3v5.9c0 4.7 3.2 8.9 7.5 10.3 4.3-1.4 7.5-5.6 7.5-10.3V5.3L12 2.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.6 12 2.4 2.4 4.4-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const NO_SIGN = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m6 6 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const OFFLINE = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.8 12.5a9 9 0 0 1 12.4 0M9.2 16a4 4 0 0 1 5.6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor"/><path d="m3.5 3.5 17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const MOON ='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>';
 const GLOBE = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
@@ -295,15 +296,13 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
   <div class="eyebrows">
     <p class="eyebrow">${LOCK}${h.eyebrow}</p>
     <p class="eyebrow">${NO_SIGN}${h.noAds}</p>
+    <p class="eyebrow">${OFFLINE}${h.trust[3]}</p>
+    <a class="eyebrow eyebrow-link" href="${to('about/')}#privacy">${h.howItWorks}</a>
   </div>
   <nav class="modes" aria-label="${esc(h.toolsAria)}">
     ${modes}
   </nav>
   <h1 class="lede">${meta.h1}</h1>
-  <ul class="trust" aria-label="${esc(h.trustAria)}">
-${h.trust.map((x) => `    <li>${x}</li>`).join('\n')}
-    <li class="trust-link"><a href="${to('about/')}#privacy">${h.howItWorks}</a></li>
-  </ul>
 ${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editTool(h, app) : formatTool(h, app, page.tool)}
 </main>
 

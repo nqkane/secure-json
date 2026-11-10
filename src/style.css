@@ -101,9 +101,9 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .modes a:hover { color: var(--muted); }
 .modes a[aria-current="page"] { color: var(--ink); }
 .modes a[aria-current="page"]::after { content: "{}"; font: 400 .32em/1 var(--mono); letter-spacing: 0; color: var(--cobalt); vertical-align: super; margin-left: .15em; }
-.lede { font-size: 1.05rem; font-weight: 400; color: var(--muted); margin: .4rem 0 .9rem; }
+.lede { font-size: 1.05rem; font-weight: 400; color: var(--muted); margin: .4rem 0 1.5rem; }
 
-/* Privacy first impression: badge above the tool names, list of guarantees under the headline */
+/* Privacy first impression: badges above the tool names, with a link to how it works */
 .eyebrows { display: flex; flex-wrap: wrap; gap: .5rem; margin: clamp(1.3rem, 3.5vw, 2.4rem) 0 0; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: .45rem; margin: 0;
@@ -112,10 +112,8 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 }
 .eyebrow svg { flex: none; }
 .eyebrows + .modes { margin-top: .9rem; }
-.trust { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; margin: 0 0 1.5rem; padding: 0; font-size: .9rem; color: var(--ink); }
-.trust li { display: inline-flex; align-items: center; gap: .4rem; }
-.trust li:not(.trust-link)::before { content: "✓"; color: var(--ok); font-weight: 700; }
-.trust-link a { color: var(--cobalt); font-weight: 600; }
+.eyebrow-link { color: var(--cobalt); padding-left: .8rem; text-decoration: none; }
+.eyebrow-link:hover { text-decoration: underline; }
 
 /* Toolbar */
 .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }

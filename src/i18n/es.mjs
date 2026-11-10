@@ -18,7 +18,6 @@ export default {
     minify: 'Minificar',
     compare: 'Comparar',
     edit: 'Editar',
-    trustAria: 'Cómo se protegen tus datos',
     trust: ['Procesado al 100% en tu navegador', 'Nunca se sube, se registra ni se recopila', 'No se guarda salvo que tú lo elijas', 'Funciona sin conexión una vez cargado'],
     howItWorks: 'Cómo funciona',
     formatAria: 'Formatear JSON',

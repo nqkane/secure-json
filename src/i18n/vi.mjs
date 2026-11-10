@@ -18,7 +18,6 @@ export default {
     minify: 'Rút gọn',
     compare: 'So sánh',
     edit: 'Chỉnh sửa',
-    trustAria: 'Cách dữ liệu của bạn được bảo vệ',
     trust: ['Xử lý 100% trong trình duyệt của bạn', 'Không bao giờ tải lên, ghi log hay thu thập', 'Không lưu trừ khi bạn chọn', 'Hoạt động ngoại tuyến sau khi tải xong'],
     howItWorks: 'Cách hoạt động',
     formatAria: 'Định dạng JSON',

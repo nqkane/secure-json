@@ -18,7 +18,6 @@ export default {
     minify: '压缩',
     compare: '对比',
     edit: '编辑',
-    trustAria: '我们如何保护你的数据',
     trust: ['100% 在浏览器中处理', '从不上传、记录或收集', '除非你选择，否则不会保存', '页面加载后可离线使用'],
     howItWorks: '工作原理',
     formatAria: '格式化 JSON',
