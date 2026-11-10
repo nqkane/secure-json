@@ -19,6 +19,7 @@ export const LANGS = [
   { code: 'it', dir: 'it/', hreflang: 'it', og: 'it_IT', name: 'Italiano' },
   { code: 'pt', dir: 'pt/', hreflang: 'pt', og: 'pt_BR', name: 'Português' },
   { code: 'pl', dir: 'pl/', hreflang: 'pl', og: 'pl_PL', name: 'Polski' },
+  { code: 'nl', dir: 'nl/', hreflang: 'nl', og: 'nl_NL', name: 'Nederlands' },
 ];
 
 // `id` names the content file. A page with `canonical` is a second address for another page: it works

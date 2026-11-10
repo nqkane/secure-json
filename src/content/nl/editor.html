@@ -1,0 +1,69 @@
+<!--
+title: JSON-editor online: JSON-velden in bulk bewerken | Secure JSON
+description: Bewerk JSON met opdrachten van één regel: wijzig een waarde in elk item, voeg velden toe of hernoem ze, verwijder sleutels en vind waarden via een pad. Werkt in je browser, dus je gegevens worden nooit geüpload.
+h1: De veilige JSON-editor. Wijzig, voeg toe, hernoem of verwijder velden in een heel document met één regel, zonder het ergens heen te sturen.
+appName: Secure JSON-editor
+using: JSON bewerken met opdrachten
+-->
+<h2>Zo gebruik je de JSON-editor</h2>
+<p>Plak je JSON in het vak, open een bestand of sleep er een op. Typ dan een opdracht in het veld <em>Opdracht</em>. Terwijl je typt, laat de editor zien hoeveel waarden de opdracht gaat wijzigen en waar die staan. Druk op Enter of <em>Toepassen</em> om de wijziging door te voeren. <em>Ongedaan maken</em> in de statusbalk, of Ctrl+Z in het vak, draait haar terug.</p>
+<p>De editor valideert je JSON terwijl je typt. Staat er een fout in, dan toont hij de regel en kolom en legt hij uit hoe je die oplost; opdrachten werken zodra de JSON geldig is. Om een document te controleren zonder het te wijzigen, gebruik je de <a href="@/json-beautifier/#validate">JSON-validator</a>.</p>
+<p>Een opdracht met alleen een pad, zoals <code>items[*].name</code>, vindt waarden zonder iets te wijzigen. Klik op een resultaat om ernaartoe te springen, of druk op Enter om van de ene treffer naar de volgende te gaan. Zo beweeg je het snelst door een groot bestand.</p>
+
+<h2>Opdrachten</h2>
+<table>
+  <thead><tr><th>Opdracht</th><th>Wat het doet</th></tr></thead>
+  <tbody>
+    <tr><td><code>items[*].name = "Black"</code></td><td>Zet <code>name</code> in elk item van de lijst <code>items</code>. Items zonder <code>name</code> krijgen er een.</td></tr>
+    <tr><td><code>items[0].qty = 5</code></td><td>Wijzigt alleen het eerste item. <code>[-1]</code> is het laatste.</td></tr>
+    <tr><td><code>shipping.gift = true</code></td><td>Voegt een nieuw veld toe, of wijzigt het als het al bestaat.</td></tr>
+    <tr><td><code>items[] = {"sku": "CB-001"}</code></td><td>Voegt een item toe aan het eind van een lijst.</td></tr>
+    <tr><td><code>delete items[*].price</code></td><td>Verwijdert het veld uit elk item.</td></tr>
+    <tr><td><code>rename items[*].qty to quantity</code></td><td>Hernoemt het veld en behoudt de waarde en de plaats.</td></tr>
+    <tr><td><code>items[*].sku</code></td><td>Vindt waarden zonder ze te wijzigen.</td></tr>
+  </tbody>
+</table>
+
+<h2>Paden schrijven</h2>
+<ul>
+  <li><strong><code>.name</code></strong> gaat een veld in. Zet namen met spaties of punten tussen haken: <code>["first name"]</code>.</li>
+  <li><strong><code>[2]</code></strong> kiest één item uit een lijst, geteld vanaf 0.</li>
+  <li><strong><code>[*]</code></strong> of <code>.*</code> kiest elk item van een lijst, of elk veld van een object.</li>
+  <li><strong><code>..email</code></strong> zoekt door het hele document, op elke diepte.</li>
+  <li><strong><code>[?qty &gt; 1]</code></strong> houdt alleen de items over waarvoor een voorwaarde klopt.</li>
+</ul>
+<p>Een pad mag met <code>$</code> beginnen, zoals in JSONPath (<code>$.items[*].name</code>), maar dat hoeft niet.</p>
+
+<h2>Voorwaarden</h2>
+<p>Een voorwaarde kiest items op basis van wat ze bevatten. Je schrijft haar als <code>[?veld operator waarde]</code>, en ze controleert elk item van een lijst:</p>
+<pre><code>items[?sku == "MS-220"].qty = 3
+items[?price &gt;= 50].discount = 10
+items[?name ~ "mouse"].color = "Black"
+delete items[?qty == 0]
+users[?address.country == "PT"].region = "EU"
+orders[?coupon]</code></pre>
+<p>De operators zijn <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code> en <code>~</code>, dat "bevat" betekent, zonder op hoofdletters te letten. Een veld op zichzelf, zoals <code>[?coupon]</code>, past bij items die dat veld hebben. Voor een lijst met losse waarden gebruik je <code>@</code> voor de waarde zelf: <code>tags[?@ == "vip"]</code>. Tekst wordt alfabetisch vergeleken, dus datums die geschreven zijn als <code>"2026-03-14"</code> worden goed vergeleken.</p>
+
+<h2>Waarden</h2>
+<p>Na <code>=</code> schrijf je een willekeurige JSON-waarde: <code>"tekst"</code>, <code>42</code>, <code>true</code>, <code>null</code>, een object of een lijst. De editor is vergevingsgezind: <code>{size: 'M'}</code> wordt gelezen als <code>{"size": "M"}</code>, en een woord dat geen JSON is, zoals <code>= Black</code>, wordt ingesteld als de tekst <code>"Black"</code>. De voorbeeldweergave toont altijd de exacte waarde die wordt geschreven.</p>
+
+<h2>Je opmaak blijft zoals die is</h2>
+<p>Alleen de delen die je wijzigt worden opnieuw geschreven. Al het andere, waaronder inspringing, volgorde van sleutels en getallen, wordt teken voor teken overgenomen. Lange ID's worden nooit afgerond, wat wel kan gebeuren als JSON wordt bewerkt met <code>JSON.parse()</code> in JavaScript. Is de opmaak vanaf het begin rommelig, dan maakt de knop <em>Opmaken</em> het hele document netjes.</p>
+
+<h2>Vragen over de JSON-editor</h2>
+<details>
+  <summary>Worden mijn gegevens naar een server gestuurd?</summary>
+  <p>Nee. De editor draait met JavaScript in je browser, en niets wat je plakt wordt geüpload, gelogd of verzameld. Je JSON wordt alleen in dit tabblad bewaard, tenzij je <em>Mijn JSON bewaren na het sluiten van het tabblad</em> aanzet. Dan wordt hij opgeslagen in de lokale opslag van je browser, alleen op dit apparaat. Hij verlaat je browser nog steeds nooit, en je kunt hem op elk moment verwijderen met <em>Wissen</em> of door de optie uit te zetten. <a href="@/about/#privacy">Hoe Secure JSON je gegevens beschermt</a>.</p>
+</details>
+<details>
+  <summary>Hoe groot mag een bestand zijn?</summary>
+  <p>Bestanden van meerdere megabytes werken goed, omdat alleen de delen die je wijzigt opnieuw worden geschreven. De grens is het geheugen van je browser.</p>
+</details>
+<details>
+  <summary>Is dit JSONPath of jq?</summary>
+  <p>De paden lijken sterk op JSONPath, dus <code>$.items[*].name</code> en <code>$..email</code> werken zoals je verwacht. Opdrachten zijn eenvoudiger dan jq: één wijziging per regel, geen programmeren.</p>
+</details>
+<details>
+  <summary>Wat als mijn JSON een fout bevat?</summary>
+  <p>De editor markeert het probleem en legt uit hoe je het oplost. Voor veelvoorkomende fouten, zoals een komma aan het eind, enkele aanhalingstekens of opmerkingen, is er een knop <em>Automatisch herstellen</em>. Opdrachten werken zodra de JSON geldig is.</p>
+</details>

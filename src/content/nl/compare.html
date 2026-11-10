@@ -1,0 +1,38 @@
+<!--
+title: JSON vergelijken: verschillen tussen twee JSON-bestanden online | Secure JSON
+description: Vergelijk twee JSON-bestanden online en zie precies wat er is toegevoegd, verwijderd en gewijzigd. Sleutels worden op naam gekoppeld, dus de volgorde maakt niet uit. Werkt in je browser: je gegevens worden nooit geüpload.
+h1: De veilige tool om JSON te vergelijken. Zie wat er is toegevoegd, verwijderd en gewijzigd tussen twee documenten, zonder een van beide ergens heen te sturen.
+appName: Secure JSON vergelijken
+using: Hoe JSON vergelijken werkt
+-->
+<h2>Zo vergelijk je twee JSON-documenten</h2>
+<p>Plak de originele JSON links en de gewijzigde versie rechts, of sleep een bestand op elk vak. De verschillen verschijnen eronder terwijl je typt: toegevoegde waarden in groen, verwijderde in rood en gewijzigde in geel. Zet <em>Alleen verschillen tonen</em> aan om lange ongewijzigde stukken te verbergen, en klik op een pad in de lijst met wijzigingen om ernaartoe te springen.</p>
+<p>Beide documenten worden gevalideerd terwijl je typt. Is een ervan geen geldige JSON, dan zegt de tool aan welke kant, en op welke regel en kolom de fout staat. Om één document te controleren, gebruik je de <a href="@/json-beautifier/#validate">JSON-validator</a>.</p>
+
+<h2>Waarom een vergelijking van gegevens beter is dan een tekstvergelijking</h2>
+<p>Een gewone tekstvergelijking, zoals <code>git diff</code>, vergelijkt regels. Bij JSON levert dat ruis op: als een tool het bestand met andere inspringing heeft herschreven, of de sleutels in een andere volgorde heeft gezet, lijkt elke regel gewijzigd terwijl de gegevens hetzelfde zijn.</p>
+<p>Deze tool leest eerst beide documenten in en vergelijkt dan de waarden. Sleutels worden op naam gekoppeld, dus <code>{"a":1,"b":2}</code> en <code>{"b":2,"a":1}</code> zijn gelijk. Getallen worden op waarde vergeleken, dus <code>1.0</code> en <code>1</code> zijn ook gelijk. Wat overblijft zijn alleen de wijzigingen die ertoe doen.</p>
+
+<h2>Hoe wijzigingen worden getoond</h2>
+<ul>
+  <li><strong>Toegevoegd</strong>: een sleutel of array-item bestaat alleen in het gewijzigde document.</li>
+  <li><strong>Verwijderd</strong>: het bestaat alleen in het origineel.</li>
+  <li><strong>Gewijzigd</strong>: het bestaat in beide, maar de waarde verschilt, ook bij een ander type, zoals <code>"8080"</code> naar <code>8080</code>.</li>
+</ul>
+<p>Elke wijziging staat in de lijst met haar pad, zoals <code>$.database.pool</code> of <code>$.items[2].price</code>, waarbij <code>$</code> het begin van het document is. Dit zijn dezelfde paden als in JSONPath-tools.</p>
+
+<h2>Arrays worden op volgorde vergeleken</h2>
+<p>In JSON hoort de volgorde van array-items bij de gegevens, dus item 0 wordt vergeleken met item 0, item 1 met item 1, enzovoort. Is er een item aan het begin van een array ingevoegd, dan wordt elk item daarna als gewijzigd getoond. Maakt de volgorde voor jouw gegevens niet uit, sorteer dan beide arrays op dezelfde manier voordat je vergelijkt.</p>
+<h2>Vragen over JSON vergelijken</h2>
+<details>
+  <summary>Worden mijn gegevens naar een server gestuurd?</summary>
+  <p>Nee. Beide documenten worden in je browser ingelezen en vergeleken, en niets wordt geüpload, gelogd of verzameld. Daardoor kun je veilig productieconfiguraties, API-antwoorden met klantgegevens of bestanden met geheimen vergelijken. <a href="@/about/#privacy">Hoe Secure JSON je gegevens beschermt</a>.</p>
+</details>
+<details>
+  <summary>Worden grote getallen exact vergeleken?</summary>
+  <p>Ja. Vergelijken leest elk getal precies zoals het geschreven is, dus twee heel lange ID's die alleen in het laatste cijfer verschillen, worden als gewijzigd getoond. Hetzelfde getal op twee manieren geschreven, zoals <code>1.0</code> en <code>1</code>, telt als gelijk.</p>
+</details>
+<details>
+  <summary>Wat als een van de kanten een fout bevat?</summary>
+  <p>De tool zegt aan welke kant, en op welke regel en kolom het probleem zit. Herstel het, of plak het in de <a href="@/json-beautifier/">JSON formatter</a> om het beter te bekijken.</p>
+</details>
