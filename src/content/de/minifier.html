@@ -7,6 +7,7 @@ using: So minifizierst du JSON
 -->
 <h2>Was das Minifizieren von JSON bewirkt</h2>
 <p>Beim Minifizieren wird der Leerraum zwischen den Werten entfernt: Leerzeichen, Tabs und Zeilenumbrüche, die nur dazu da sind, JSON für Menschen lesbar zu machen. Leerraum innerhalb von Strings bleibt erhalten, weil er zu deinen Daten gehört. Das Ergebnis ergibt beim Parsen genau dieselben Daten wie das Original, es ist nur kleiner.</p>
+<p>Der Minifizierer validiert dein JSON ebenfalls. Gültiges JSON wird sofort minifiziert. Enthält es einen Fehler, zeigt die Statusleiste Zeile und Spalte und erklärt, wie du ihn behebst, damit du nicht versehentlich fehlerhaftes JSON kopierst. Um ein Dokument nur zu prüfen, ohne es zu minifizieren, nutze den <a href="@/json-beautifier/#validate">JSON-Validator</a>.</p>
 <p>Wie viel kleiner, hängt von der Formatierung ab. Eine mit 4 Leerzeichen eingerückte, tief verschachtelte Datei schrumpft oft um 30 bis 50 %. Eine bereits kompakte Datei ändert sich kaum. Die Statusleiste zeigt die Größe vorher und nachher, sodass du die Ersparnis siehst.</p>
 
 <h2>Wann du JSON minifizieren solltest</h2>

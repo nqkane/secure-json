@@ -10,7 +10,7 @@ Each tool is available in English, 简体中文, Русский, Español, 日�
 
 - [JSON Compare & Diff](https://securejson.com/): compare two JSON documents and list what was added, removed and changed, ignoring key order and formatting. Short link: https://compare.securejson.com
 - [JSON Editor](https://securejson.com/json-editor/): change many values at once with one-line commands, keeping the rest of the file's formatting exactly as it was. Short link: https://edit.securejson.com
-- [JSON Beautifier & Formatter](https://securejson.com/json-beautifier/): pretty-print and validate JSON, with line numbers, collapsible objects and lists, plain-language error messages and an automatic fix for common mistakes (trailing commas, single quotes, comments, unquoted keys, Python True/False/None). Short link: https://beautify.securejson.com
+- [JSON Beautifier & Validator](https://securejson.com/json-beautifier/): pretty-print and validate JSON (a JSON validator that reports the line and column of each error), with line numbers, collapsible objects and lists, plain-language error messages and an automatic fix for common mistakes (trailing commas, single quotes, comments, unquoted keys, Python True/False/None). Short link: https://beautify.securejson.com
 - [JSON Minifier](https://securejson.com/json-minifier/): remove all whitespace JSON doesn't need, validate it, and show how many bytes were saved. Short link: https://minify.securejson.com
 
 ## JSON Editor commands

@@ -365,7 +365,7 @@ ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 ${main}
 <footer class="site-foot wrap">
   <p>${h.copyright}</p>
-  <nav aria-label="${esc(h.footerAria)}"><a href="${to('json-beautifier/')}">${h.fFormatter}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('')}">${h.fCompare}</a><a href="${to('json-editor/')}">${h.fEditor}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
+  <nav aria-label="${esc(h.footerAria)}"><a href="${to('json-beautifier/')}">${h.fFormatter}</a><a href="${to('json-beautifier/')}#validate">${h.fValidator}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('')}">${h.fCompare}</a><a href="${to('json-editor/')}">${h.fEditor}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
 </footer>
 
 <script src="${rel(here, lang.dir) === './' ? '' : rel(here, lang.dir)}app.js"></script>

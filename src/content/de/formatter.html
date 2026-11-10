@@ -8,7 +8,10 @@ using: So formatierst du JSON
 <h2>So formatierst du JSON</h2>
 <p>Füge dein JSON in das Eingabefeld ein, öffne eine <code>.json</code>-Datei oder ziehe sie auf das Feld. Das formatierte Ergebnis erscheint während der Eingabe rechts. Wähle 2 Leerzeichen, 4 Leerzeichen oder Tabs als Einrückung und kopiere das Ergebnis oder lade es als Datei herunter.</p>
 <p>Schalte <em>Schlüssel A–Z sortieren</em> ein, um die Schlüssel jedes Objekts auf allen Ebenen alphabetisch zu ordnen. So lassen sich zwei ähnliche Dokumente viel leichter nebeneinander lesen, und du bekommst eine stabile Reihenfolge für die Versionsverwaltung.</p>
-<p>Jede Änderung wird während der Eingabe validiert. Enthält dein JSON einen Fehler, nennt die Statusleiste Zeile und Spalte, und die Zeile wird im Editor hervorgehoben.</p>
+
+<h2 id="validate">So validierst du JSON</h2>
+<p>Der Formatierer ist auch ein JSON-Validator. Füge dein JSON ein, und es wird während der Eingabe nach dem JSON-Standard geprüft. Ist es gültig, zeigt die Statusleiste <em>Gültiges JSON.</em> Wenn nicht, nennt sie Zeile und Spalte des ersten Fehlers, hebt die Zeile im Editor hervor und erklärt in einfachen Worten, was falsch ist.</p>
+<p>Da nichts hochgeladen wird, kannst du auch JSON mit Passwörtern, API-Schlüsseln, Tokens oder Kundendaten bedenkenlos validieren. Der <a href="@/json-minifier/">Minifizierer</a>, der <a href="@/json-editor/">Editor</a> und der <a href="@/">JSON-Vergleich</a> prüfen dein JSON auf dieselbe Weise.</p>
 
 <h2>Fehlerhaftes JSON automatisch reparieren</h2>
 <p>Wenn dein JSON einen Fehler hat, sagt das Tool nicht nur „ungültig“. Es zeigt die betroffene Zeile mit markierter Stelle, erklärt, was falsch ist und warum, und sagt dir, wie du es von Hand behebst. Für die meisten Probleme gibt es außerdem eine Schaltfläche <em>Automatisch korrigieren</em>, die das ganze Dokument mit einem Klick repariert und genau angibt, was sie geändert hat. Rückgängig machen ist nur einen Klick entfernt, und <kbd>Strg+Z</kbd> funktioniert auch.</p>

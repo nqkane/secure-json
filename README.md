@@ -136,6 +136,9 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
 - Headings carry the search terms as well. On tool pages, `using:` (top of the content file) is the
   heading over the guide sections, such as "How to minify JSON", and the questions heading names the
   tool ("JSON minifier FAQ"), not just "Questions".
+- The beautifier page is also the JSON validator. Its "How to validate JSON" section has the id
+  `validate`. The footer, About and the other three tools link to `@/json-beautifier/#validate`, with
+  "JSON validator" (in each language) as the link text. Keep those links when you rewrite a page.
 - Each page has Open Graph and Twitter tags. Tool pages use their own preview image in
   `src/static/og/` (`compare`, `edit`, `beautify`, `minify`), and every other page uses `site.png`.
   To change them, edit `tools/og-card.html` and run `powershell -File tools\og-images.ps1`, which

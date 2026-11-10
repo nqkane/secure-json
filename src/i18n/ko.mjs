@@ -70,6 +70,7 @@ export default {
     copyright: '© 2026 Secure JSON. All rights reserved.',
     footerAria: '푸터',
     fFormatter: 'JSON 포맷터',
+    fValidator: 'JSON 검사기',
     fMinifier: 'JSON 압축기',
     fCompare: 'JSON 비교',
     fEditor: 'JSON 편집기',

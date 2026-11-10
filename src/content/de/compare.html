@@ -7,6 +7,7 @@ using: So funktioniert der JSON-Vergleich
 -->
 <h2>So vergleichst du zwei JSON-Dokumente</h2>
 <p>Füge links das ursprüngliche JSON und rechts die geänderte Fassung ein oder ziehe je eine Datei auf die Felder. Die Unterschiede erscheinen während der Eingabe darunter: hinzugefügte Werte in Grün, entfernte in Rot und geänderte in Gelb. Schalte <em>Nur Unterschiede anzeigen</em> ein, um lange unveränderte Abschnitte auszublenden, und klicke auf einen Pfad in der Liste der Änderungen, um dorthin zu springen.</p>
+<p>Beide Dokumente werden während der Eingabe validiert. Ist eines davon kein gültiges JSON, nennt das Tool die Seite sowie Zeile und Spalte des Fehlers. Um ein einzelnes Dokument zu prüfen, nutze den <a href="@/json-beautifier/#validate">JSON-Validator</a>.</p>
 
 <h2>Warum ein Datenvergleich besser ist als ein Textvergleich</h2>
 <p>Ein normaler Textvergleich wie <code>git diff</code> vergleicht Zeilen. Bei JSON erzeugt das Rauschen: Hat ein Tool die Datei mit anderer Einrückung neu geschrieben oder die Schlüssel umsortiert, sieht jede Zeile geändert aus, obwohl die Daten gleich sind.</p>

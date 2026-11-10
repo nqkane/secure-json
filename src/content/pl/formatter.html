@@ -1,14 +1,17 @@
 <!--
 title: Formater JSON: formatowanie i walidacja JSON online | Secure JSON
 description: Formatuj i sprawdzaj JSON online oraz automatycznie naprawiaj typowe błędy. Działa w całości w przeglądarce: Twoje dane nigdy nie są wysyłane, logowane ani zbierane. Za darmo.
-h1: Bezpieczny formater JSON. Formatuj, sprawdzaj i naprawiaj JSON bez wysyłania go gdziekolwiek.
-appName: Secure JSON Formater
+h1: Bezpieczny formater i walidator JSON. Formatuj, sprawdzaj i naprawiaj JSON bez wysyłania go gdziekolwiek.
+appName: Secure JSON Formater i walidator
 using: Jak sformatować JSON
 -->
 <h2>Jak sformatować JSON</h2>
 <p>Wklej JSON do pola Wejście, otwórz plik <code>.json</code> lub upuść go na pole. Sformatowany wynik pojawia się po prawej stronie na bieżąco. Wybierz wcięcie: 2 spacje, 4 spacje lub tabulatory, a potem skopiuj wynik albo pobierz go jako plik.</p>
 <p>Włącz <em>Sortuj klucze A–Z</em>, aby ułożyć klucze każdego obiektu alfabetycznie, na wszystkich poziomach. Dzięki temu dwa podobne dokumenty łatwiej czytać obok siebie, a do systemu kontroli wersji trafia stała kolejność.</p>
-<p>Każda zmiana jest sprawdzana na bieżąco. Jeśli JSON zawiera błąd, pasek stanu podaje wiersz i kolumnę, a wiersz jest wyróżniony w edytorze.</p>
+
+<h2 id="validate">Jak zwalidować JSON</h2>
+<p>Formater jest też walidatorem JSON. Wklej swój JSON, a zostanie sprawdzony pod kątem zgodności ze standardem JSON już podczas pisania. Jeśli jest poprawny, pasek stanu pokaże <em>Poprawny JSON.</em> Jeśli nie, poda wiersz i kolumnę pierwszego błędu, wyróżni ten wiersz w edytorze i prostymi słowami wyjaśni, co jest nie tak.</p>
+<p>Ponieważ nic nie jest wysyłane, możesz bezpiecznie walidować JSON z hasłami, kluczami API, tokenami czy danymi klientów. <a href="@/json-minifier/">Minifikator</a>, <a href="@/json-editor/">edytor</a> i <a href="@/">porównywanie JSON</a> sprawdzają Twój JSON w ten sam sposób.</p>
 
 <h2>Automatyczna naprawa błędnego JSON</h2>
 <p>Gdy JSON ma błąd, narzędzie nie ogranicza się do komunikatu „niepoprawny”. Pokazuje wiersz z zaznaczonym problemem, wyjaśnia, co jest nie tak i dlaczego, oraz jak to naprawić ręcznie. Przy większości problemów jest też przycisk <em>Napraw automatycznie</em>, który jednym kliknięciem naprawia cały dokument i dokładnie opisuje, co zmienił. Cofnięcie zmiany to jedno kliknięcie, działa też <kbd>Ctrl+Z</kbd>.</p>

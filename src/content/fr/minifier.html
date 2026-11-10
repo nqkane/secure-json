@@ -7,6 +7,7 @@ using: Comment minifier du JSON
 -->
 <h2>Ce que fait la minification du JSON</h2>
 <p>La minification supprime les espaces entre les valeurs : espaces, tabulations et sauts de ligne qui ne servent qu’à rendre le JSON lisible par des humains. Les espaces à l’intérieur des chaînes sont conservées, car elles font partie de vos données. Une fois analysé, le résultat donne exactement les mêmes données que l’original ; il est simplement plus petit.</p>
+<p>Le minificateur valide aussi votre JSON. Un JSON valide est minifié aussitôt. En cas d’erreur, la barre d’état indique la ligne et la colonne et explique comment la corriger, pour que vous ne copiiez pas un JSON invalide par mégarde. Pour vérifier un document sans le minifier, utilisez le <a href="@/json-beautifier/#validate">validateur JSON</a>.</p>
 <p>Le gain dépend de la mise en forme. Un fichier indenté avec 4 espaces et profondément imbriqué réduit souvent de 30 à 50 %. Un fichier déjà compact change à peine. La barre d’état affiche la taille avant et après, pour que vous voyiez l’économie réalisée.</p>
 
 <h2>Quand minifier du JSON</h2>
