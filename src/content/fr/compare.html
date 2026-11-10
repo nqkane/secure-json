@@ -28,7 +28,7 @@ appName: Secure JSON – Comparateur
 </details>
 <details>
   <summary>Les grands nombres sont-ils comparés exactement ?</summary>
-  <p>Le comparateur lit les nombres comme des nombres JavaScript, donc les entiers supérieurs à 9 007 199 254 740 991 peuvent perdre en précision, et deux identifiants très longs qui ne diffèrent que par leurs derniers chiffres peuvent sembler égaux.</p>
+  <p>Oui. Le comparateur lit chaque nombre exactement tel qu’il est écrit, donc deux identifiants très longs qui ne diffèrent que par leur dernier chiffre apparaissent comme modifiés. Un même nombre écrit de deux façons, comme <code>1.0</code> et <code>1</code>, est considéré comme égal.</p>
 </details>
 <details>
   <summary>Et si un côté contient une erreur ?</summary>

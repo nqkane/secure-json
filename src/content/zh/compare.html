@@ -28,7 +28,7 @@ appName: Secure JSON 对比工具
 </details>
 <details>
   <summary>能精确对比很大的数字吗？</summary>
-  <p>对比功能会把数字读取为 JavaScript 数字，所以大于 9,007,199,254,740,991 的整数可能会丢失精度，两个只有最后几位不同的超长 ID 可能会被视为相等。</p>
+  <p>可以。对比功能会按原样精确读取每个数字，所以两个只有最后一位不同的超长 ID 会显示为已更改。同一个数字的不同写法（例如 <code>1.0</code> 和 <code>1</code>）视为相等。</p>
 </details>
 <details>
   <summary>如果其中一侧有错误怎么办？</summary>

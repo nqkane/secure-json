@@ -29,7 +29,7 @@ appName: Secure JSON – Formateur et validateur
 </details>
 <details>
   <summary>Les très grands nombres restent-ils exacts ?</summary>
-  <p>Oui, les nombres sont recopiés caractère par caractère. Seul <em>Trier les clés</em> lit les données comme des nombres JavaScript, donc les entiers supérieurs à 9 007 199 254 740 991 peuvent perdre en précision quand le tri est activé.</p>
+  <p>Oui, les nombres sont recopiés caractère par caractère, y compris quand <em>Trier les clés</em> est activé, donc les longs identifiants ne sont jamais arrondis.</p>
 </details>
 <details>
   <summary>La correction automatique est-elle sûre ?</summary>

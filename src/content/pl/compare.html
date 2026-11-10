@@ -28,7 +28,7 @@ appName: Secure JSON Porównywanie
 </details>
 <details>
   <summary>Czy duże liczby są porównywane dokładnie?</summary>
-  <p>Porównywanie odczytuje liczby jako liczby JavaScript, więc liczby całkowite większe niż 9 007 199 254 740 991 mogą stracić precyzję, a dwa bardzo długie identyfikatory różniące się tylko ostatnimi cyframi mogą wyglądać na równe.</p>
+  <p>Tak. Porównywanie odczytuje każdą liczbę dokładnie tak, jak została zapisana, więc dwa bardzo długie identyfikatory różniące się tylko ostatnią cyfrą są pokazywane jako zmienione. Ta sama liczba zapisana na dwa sposoby, na przykład <code>1.0</code> i <code>1</code>, jest traktowana jako równa.</p>
 </details>
 <details>
   <summary>Co, jeśli jedna strona ma błąd?</summary>

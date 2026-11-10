@@ -29,7 +29,7 @@ appName: Secure JSON 格式化和美化工具
 </details>
 <details>
   <summary>非常大的数字能保持精确吗？</summary>
-  <p>可以，数字会逐字符原样复制。只有<em>键名排序</em>会把数据读取为 JavaScript 数字，所以开启排序时，大于 9,007,199,254,740,991 的整数可能会丢失精度。</p>
+  <p>可以，数字会逐字符原样复制，开启<em>键名排序</em>时也是如此，所以很长的 ID 不会被四舍五入。</p>
 </details>
 <details>
   <summary>自动修复安全吗？</summary>

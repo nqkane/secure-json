@@ -107,8 +107,10 @@
   // conversion. Safari doesn't set isComposing on that Enter, only keyCode 229.
   const composing = (e) => e.isComposing || e.keyCode === 229;
   const esc = (s) => s.replace(/[&<>"]/g, (c) => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;'));
-  const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
+  // A JSON number kept as its exact text (see exactValue), so large or precise numbers are never rounded.
+  function JNum(raw) { this.raw = raw; }
+  const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && !(v instanceof JNum);
+  const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : v instanceof JNum ? 'number' : typeof v);
   // validate() accepts a leading byte order mark, JSON.parse() does not, so strip it first.
   const parseJSON = (t) => JSON.parse(t.charCodeAt(0) === 0xfeff ? t.slice(1) : t);
   // Characters that look like spaces (or nothing) but are not JSON whitespace.
@@ -545,15 +547,15 @@
     }
     return out.join('');
   }
-  function sortDeep(v) {
-    if (Array.isArray(v)) return v.map(sortDeep);
-    if (isObj(v)) {
-      // A prototype-less object, so a key named "__proto__" is stored as a normal key instead of being dropped.
-      const o = Object.create(null);
-      Object.keys(v).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).forEach((k) => { o[k] = sortDeep(v[k]); });
-      return o;
-    }
-    return v;
+  // Valid JSON text -> minified JSON text with every object's keys sorted. Works on the text (like the
+  // formatters), so numbers and escapes are copied exactly and duplicate keys are kept, in their order.
+  function sortJSON(text) {
+    const tree = parseTree(text), src = tree.src;
+    const byKey = (a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : 0); // Array sort is stable
+    const emit = (nd) => (nd.t === 'v' ? src.slice(nd.p, nd.q)
+      : nd.t === 'a' ? '[' + nd.e.map(emit).join(',') + ']'
+      : '{' + nd.e.slice().sort(byKey).map((x) => src.slice(x.kp, x.kq) + ':' + emit(x.v)).join(',') + '}');
+    return emit(tree.root);
   }
 
   /* ---------- syntax highlighting ---------- */
@@ -600,6 +602,7 @@
   }
 
   function primHtml(v) {
+    if (v instanceof JNum) return '<span class="n">' + esc(v.raw) + '</span>';
     const t = JSON.stringify(v);
     if (typeof v === 'string') return '<span class="s">' + esc(t) + '</span>';
     if (typeof v === 'number') return '<span class="n">' + t + '</span>';
@@ -863,8 +866,8 @@
       let out;
       try {
         if (sortKeys && sortKeys.checked) {
-          const v = sortDeep(parseJSON(text));
-          out = mode === 'minify' ? JSON.stringify(v) : JSON.stringify(v, null, unit());
+          const sorted = sortJSON(text);
+          out = mode === 'minify' ? sorted : beautify(sorted, unit());
         } else {
           out = mode === 'minify' ? minify(text) : beautify(text, unit());
         }
@@ -966,8 +969,42 @@
     } else out.push(ind + prefix + primHtml(v) + suffix);
     return out;
   }
+  // Valid JSON text -> a value like JSON.parse gives, except that numbers are JNum (their exact text)
+  // and objects have no prototype (so a "__proto__" key is an ordinary key). Duplicate keys: the last wins.
+  function exactValue(text) {
+    const tree = parseTree(text), src = tree.src;
+    const build = (nd) => {
+      if (nd.t === 'a') return nd.e.map(build);
+      if (nd.t === 'o') { const o = Object.create(null); nd.e.forEach((x) => { o[x.k] = build(x.v); }); return o; }
+      const raw = src.slice(nd.p, nd.q), c = raw[0];
+      return c === '"' ? JSON.parse(raw) : c === 't' ? true : c === 'f' ? false : c === 'n' ? null : new JNum(raw);
+    };
+    return build(tree.root);
+  }
+  // The same number written differently (1, 1.0, 1e0, 10e-1) gives the same key; different numbers never do,
+  // however many digits they have.
+  function numKey(raw) {
+    const m = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(raw);
+    if (!m) return raw;
+    const frac = m[3] || '';
+    let digits = (m[2] + frac).replace(/^0+/, ''), exp = (+m[4] || 0) - frac.length;
+    if (!digits) return '0';
+    const z = /0*$/.exec(digits)[0].length;
+    digits = digits.slice(0, digits.length - z); exp += z;
+    return m[1] + digits + 'e' + exp;
+  }
+  function samePrim(a, b) {
+    return a instanceof JNum && b instanceof JNum ? numKey(a.raw) === numKey(b.raw) : a === b;
+  }
+  // JSON.stringify that writes JNum numbers as their exact text.
+  function toText(v) {
+    if (v instanceof JNum) return v.raw;
+    if (Array.isArray(v)) return '[' + v.map(toText).join(',') + ']';
+    if (isObj(v)) return '{' + Object.keys(v).map((k) => JSON.stringify(k) + ':' + toText(v[k])).join(',') + '}';
+    return JSON.stringify(v);
+  }
   function short(v) {
-    const t = JSON.stringify(v);
+    const t = toText(v);
     return t.length > 40 ? t.slice(0, 37) + '…' : t;
   }
 
@@ -1010,7 +1047,7 @@
       rows.push({ kind: 'same', l: ind + P(close) + sufA, r: ind + P(close) + sufB });
       return;
     }
-    if (ta === tb && a === b) {
+    if (ta === tb && samePrim(a, b)) {
       rows.push({ kind: 'same', l: ind + prefix + primHtml(a) + sufA, r: ind + prefix + primHtml(b) + sufB });
       return;
     }
@@ -1022,7 +1059,7 @@
 
   function parseSide(text, label) {
     if (!text.trim()) return { empty: true };
-    try { validate(text); return { value: parseJSON(text) }; }
+    try { validate(text); return { value: exactValue(text) }; }
     catch (e) {
       if (e && e.jsonError) {
         const lc = lineCol(text, e.pos);
@@ -1039,7 +1076,7 @@
       rows.forEach((r, x) => { if (r.kind !== 'same') for (let k = Math.max(0, x - C); k <= Math.min(rows.length - 1, x + C); k++) keep[k] = 1; });
     } else keep.fill(1);
     let ln = 0, rn = 0, skipped = 0;
-    const html = ['<table><colgroup><col style="width:3.4rem"><col><col style="width:3.4rem"><col></colgroup><tbody>'];
+    const html = ['<table><colgroup><col class="ln-col"><col><col class="ln-col"><col></colgroup><tbody>'];
     const flushGap = () => {
       if (skipped) { html.push('<tr class="gap"><td colspan="4">' + t('unchangedLines', { n: skipped }) + '</td></tr>'); skipped = 0; }
     };
@@ -1595,14 +1632,19 @@
       if (!marked) { marksEl.innerHTML = ''; return; }
       marksEl.style.left = gutter.offsetWidth + 'px'; // keep the line numbers readable
       const first = Math.floor((input.scrollTop - PAD) / LH) + 1, last = first + Math.ceil(input.clientHeight / LH) + 1;
-      const html = [];
+      // Built as elements with .style set from script: the Content-Security-Policy blocks style="" in markup.
+      const els = [];
       for (const r of marked.ranges) {
         if (r.a > last) break;
         if (r.b < first) continue;
         const a = Math.max(r.a, first - 1), b = Math.min(r.b, last);
-        html.push('<div class="mark-line ' + r.kind + '" style="top:' + (PAD + (a - 1) * LH - input.scrollTop) + 'px;height:' + ((b - a + 1) * LH) + 'px"></div>');
+        const d = document.createElement('div');
+        d.className = 'mark-line ' + r.kind;
+        d.style.top = (PAD + (a - 1) * LH - input.scrollTop) + 'px';
+        d.style.height = ((b - a + 1) * LH) + 'px';
+        els.push(d);
       }
-      marksEl.innerHTML = html.join('');
+      marksEl.replaceChildren(...els);
     }
     const hitLine = $('hitLine');
     const history = [];
@@ -1896,5 +1938,6 @@
 
   // Expose the pure functions for testing.
   const edit = (text, cmd) => runEdit(parseTree(text), cmd, true);
-  window.SecureJSON = { validate, minify, beautify, sortDeep, parseJSON, repair, classify, fixSummary, edit };
+  const diff = (a, b) => { const rows = [], changes = []; merge(exactValue(a), exactValue(b), true, true, '$', 0, '', '', '', rows, changes); return changes; };
+  window.SecureJSON = { diff, validate, minify, beautify, sortJSON, exactValue, numKey, toText, parseJSON, repair, classify, fixSummary, edit };
 })();

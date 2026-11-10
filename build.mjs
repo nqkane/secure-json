@@ -3,9 +3,10 @@
 //   npm run build        minified, for publishing
 //   npm run dev          readable, rebuilt on every change, served at http://localhost:8000
 import { transform } from 'esbuild';
+import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { LANGS as ALL_LANGS, PAGES, SITE, UPDATED, parseContent, renderPage } from './src/site.mjs';
+import { LANGS as ALL_LANGS, PAGES, SITE, UPDATED, parseContent, renderPage, toSource, STRINGS_MARK } from './src/site.mjs';
 
 const OUT = 'dist';
 const DEV = process.argv.includes('--dev');
@@ -21,7 +22,9 @@ const FORBIDDEN = [
   [/\bfetch\s*\(/, 'fetch()'], [/\bXMLHttpRequest\b/, 'XMLHttpRequest'], [/\bsendBeacon\b/, 'navigator.sendBeacon'],
   [/\bWebSocket\b/, 'WebSocket'], [/\bEventSource\b/, 'EventSource'], [/\bRTCPeerConnection\b/, 'WebRTC'],
   [/\bimportScripts\b/, 'importScripts'], [/\bimport\s*\(/, 'dynamic import()'], [/\bnew\s+(Image|Worker|SharedWorker)\s*\(/, 'new Image/Worker'],
-  [/\.(src|action|ping)\s*=/, 'setting .src/.action/.ping'], [/\bserviceWorker\b/, 'service worker'],
+  [/\.(src|srcset|action|formAction|ping|poster)\s*=/, 'setting .src/.srcset/.action/.ping/.poster'], [/\bserviceWorker\b/, 'service worker'],
+  [/\bsetAttribute\s*\(\s*['"`](src|srcset|action|formaction|ping|poster|data)['"`]/i, 'setAttribute() of an address that loads'],
+  [/\bcreateElement\s*\(\s*['"`](img|image|script|iframe|frame|link|style|audio|video|source|track|embed|object|form)['"`]/i, 'createElement() of an element that loads'],
 ];
 const checkJs = (code, where) => FORBIDDEN.forEach(([re, name]) => { if (re.test(code)) problems.push(`${where}: uses ${name}`); });
 // Pages may not load anything (scripts, styles, fonts, images, frames, media) from another server:
@@ -34,11 +37,15 @@ function checkCss(css, where) {
   if (/@import\b/i.test(css)) problems.push(`${where}: uses @import`);
   for (const m of css.matchAll(/url\(\s*["']?([^"')\s]+)/gi)) if (isExternal(m[1])) problems.push(`${where}: loads ${m[1]}`);
 }
+// Hashes of the inline scripts: the Content-Security-Policy in dist/_headers allows exactly these.
+const scriptHashes = new Set();
 function checkHtml(page, where) {
-  // Comments are ignored (commented-out code doesn't run).
-  // Code examples in <pre> blocks are text, not code that runs.
-  const html = page.replace(/<!--[\s\S]*?-->/g, '').replace(/<pre[\s\S]*?<\/pre>/g, '');
+  // Comments are ignored (commented-out code doesn't run). <pre> blocks are checked too: a tag inside
+  // <pre> still loads or runs; code examples there must be written with &lt; so they stay text.
+  const html = page.replace(/<!--[\s\S]*?-->/g, '');
   if (/<form\b/i.test(html)) problems.push(`${where}: has a <form>`);
+  if (/<[a-z][^>]*\sping\s*=/i.test(html)) problems.push(`${where}: has a ping="" attribute`);
+  if (/<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i.test(html)) problems.push(`${where}: has a <meta http-equiv="refresh">`);
   // canonical and alternate links only name addresses; the browser doesn't fetch them.
   for (const m of html.matchAll(/<(link|img|iframe|frame|source|video|audio|track|embed|object|input)\b([^>]*)>/gi)) {
     if (/\brel\s*=\s*["'](canonical|alternate)["']/i.test(m[2])) continue;
@@ -46,14 +53,25 @@ function checkHtml(page, where) {
       if (isExternal(a[2].trim().split(/\s/)[0])) problems.push(`${where}: <${m[1]}> loads ${a[2]}`);
     }
   }
-  for (const m of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>|\bstyle\s*=\s*"([^"]*)"/gi)) checkCss(m[1] ?? m[2], `${where} (inline style)`);
+  // The Content-Security-Policy (style-src 'self') blocks inline styles, so they would silently not apply.
+  if (/<style\b|<[a-z][^>]*\sstyle\s*=/i.test(html)) problems.push(`${where}: has an inline style (the Content-Security-Policy blocks it; use a class in style.css)`);
+  if (/<[a-z][^>]*\son[a-z]+\s*=/i.test(html)) problems.push(`${where}: has an inline event handler such as onclick="" (the Content-Security-Policy blocks it)`);
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     const src = /\bsrc\s*=\s*["']([^"']+)/i.exec(m[1]);
     if (src) {
       if (isExternal(src[1])) problems.push(`${where}: loads a script from ${new URL(src[1], SITE).host}`);
-    } else if (!/application\/ld\+json/i.test(m[1])) checkJs(m[2], `${where} (inline script)`);
+    } else if (!/application\/ld\+json/i.test(m[1])) {
+      checkJs(m[2], `${where} (inline script)`);
+      scriptHashes.add(`'sha256-${createHash('sha256').update(m[2], 'utf8').digest('base64')}'`);
+    }
   }
 }
+// Content-Security-Policy, the browser's own guard: even if code slipped past the checks above, the
+// browser refuses every connection and loads nothing except this site's own files.
+const csp = () => [
+  "default-src 'none'", `script-src 'self' ${[...scriptHashes].sort().join(' ')}`, "style-src 'self'", "font-src 'self'",
+  "img-src 'self' data:", "connect-src 'none'", "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'",
+].join('; ');
 
 // ---- Load the languages and check every translation is complete ----
 const strings = {};
@@ -91,18 +109,11 @@ for (const l of LANGS) for (const p of PAGES) {
 }
 if (problems.length) stop('Build stopped: some translations are incomplete.');
 
-// The language's `app` strings as JavaScript source, to put into app.js.
-function toSource(v) {
-  if (typeof v === 'function') return v.toString();
-  if (Array.isArray(v)) return '[' + v.map(toSource).join(',') + ']';
-  if (v && typeof v === 'object') return '{' + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ':' + toSource(x)).join(',') + '}';
-  return JSON.stringify(v);
-}
 
 // ---- Render everything in memory, check it, then write it ----
 const files = new Map(); // path in dist -> content
 const appSrc = await readFile('src/app.js', 'utf8');
-const MARK = /\/\*@STRINGS\*\/\{\}\/\*@END\*\//;
+const MARK = STRINGS_MARK;
 if (!MARK.test(appSrc)) stop('Build stopped: the /*@STRINGS*/{}/*@END*/ marker is missing from src/app.js.');
 for (const l of LANGS) {
   const code = appSrc.replace(MARK, () => toSource(strings[l.code].app));
@@ -140,6 +151,10 @@ if (!DEV) {
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT);
 for (const name of await readdir('src/static')) await cp(`src/static/${name}`, `${OUT}/${name}`, { recursive: true });
+const headers = await readFile('src/static/_headers', 'utf8');
+const CSP_LINE = /^(\s*Content-Security-Policy:).*$/m;
+if (!CSP_LINE.test(headers)) stop('Build stopped: src/static/_headers has no Content-Security-Policy line for the build to fill in.');
+await writeFile(`${OUT}/_headers`, headers.replace(CSP_LINE, (m, k) => `${k} ${csp()}`));
 for (const [path, data] of files) {
   const full = `${OUT}/${path}`;
   await mkdir(full.slice(0, full.lastIndexOf('/')), { recursive: true });

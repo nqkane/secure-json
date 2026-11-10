@@ -1,9 +1,12 @@
 # HTTP response headers for Cloudflare Pages and Netlify (GitHub Pages ignores this file).
-# - frame-ancestors / X-Frame-Options: no other site may embed these pages in an iframe
-#   (stops "wrapper" clones that show the real site inside their own page, and clickjacking).
+# - Content-Security-Policy: build.mjs writes the full policy into dist/_headers (the line below is
+#   replaced). It lets the browser connect to nothing and load only this site's own files, and allows the
+#   inline scripts by their hashes. It also forbids other sites from embedding these pages (frame-ancestors).
+# - X-Frame-Options: the same embedding rule for older browsers (stops "wrapper" clones that show the
+#   real site inside their own page, and clickjacking).
 # - The rest are standard hardening headers.
 /*
-  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Content-Security-Policy: (written by build.mjs)
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
