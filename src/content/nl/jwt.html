@@ -1,0 +1,59 @@
+<!--
+title: JWT-decoder: JSON Web Tokens online decoderen | Secure JSON
+description: Decodeer een JWT online en lees de header, payload en claims, met vervaltijden in je eigen tijdzone. De token wordt in je browser gedecodeerd: nooit geüpload, gelogd of bewaard.
+h1: De veilige JWT-decoder. Lees de header, payload en vervaltijd van een token zonder hem ergens heen te sturen.
+appName: Secure JSON JWT-decoder
+using: Hoe de JWT-decoder werkt
+-->
+<h2>Zo decodeer je een JWT</h2>
+<p>Plak de token in het vak. Het voorvoegsel <code>Bearer </code>, aanhalingstekens en regeleinden worden voor je verwijderd. De header en payload verschijnen als opgemaakte JSON terwijl je typt, met de standaardclaims eronder. Tijden zoals <code>exp</code> en <code>iat</code> worden getoond als datums in je eigen tijdzone, en de statusregel vertelt je of de token is verlopen.</p>
+<p>De token wordt nooit bewaard, ook niet voor dit tabblad, en er wordt niets ergens heen gestuurd. Sluit of herlaad de pagina en hij is weg.</p>
+
+<h2>Wat er in een JWT zit</h2>
+<p>Een JSON Web Token (<a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519</a>) bestaat uit drie delen, gescheiden door punten: <code>header.payload.signature</code>. De header en payload zijn JSON, gecodeerd met base64url zodat ze in een URL of een HTTP-header passen. Ze zijn gecodeerd, niet versleuteld: iedereen die de token heeft, kan ze lezen.</p>
+<ul>
+  <li><strong>Header</strong>: hoe de token is ondertekend, zoals <code>"alg": "HS256"</code> of <code>"RS256"</code>, en vaak een sleutel-ID (<code>kid</code>).</li>
+  <li><strong>Payload</strong>: de claims, zoals wie de gebruiker is, wie de token heeft uitgegeven en wanneer hij verloopt.</li>
+  <li><strong>Handtekening</strong>: bewijst dat de header en payload niet zijn gewijzigd. Alleen wie het geheim of de privésleutel heeft, kan haar maken.</li>
+</ul>
+
+<h2>Standaardclaims</h2>
+<table>
+  <thead><tr><th>Claim</th><th>Betekenis</th></tr></thead>
+  <tbody>
+    <tr><td><code>iss</code></td><td>Uitgever: wie de token heeft gemaakt, meestal de URL van de inlogserver.</td></tr>
+    <tr><td><code>sub</code></td><td>Onderwerp: over wie de token gaat, meestal een gebruikers-ID.</td></tr>
+    <tr><td><code>aud</code></td><td>Doelgroep: de dienst waarvoor de token bedoeld is.</td></tr>
+    <tr><td><code>exp</code></td><td>Verloopt: na dit tijdstip moet de token worden geweigerd.</td></tr>
+    <tr><td><code>nbf</code></td><td>Niet vóór: vóór dit tijdstip moet de token worden geweigerd.</td></tr>
+    <tr><td><code>iat</code></td><td>Uitgegeven op: wanneer de token is gemaakt.</td></tr>
+    <tr><td><code>jti</code></td><td>Token-ID: een unieke ID, waarmee je voorkomt dat een token opnieuw wordt gebruikt.</td></tr>
+  </tbody>
+</table>
+<p>Tijden staan in seconden sinds 1 januari 1970 (UTC). De decoder toont ze als datums en vertelt je hoe lang geleden of hoe snel elk tijdstip is.</p>
+
+<h2>Waarom tokens in je browser decoderen</h2>
+<p>Een JWT is een wachtwoord zolang hij geldig is: wie hem heeft, kan de API aanroepen als die gebruiker. Wie een actieve token plakt in een online decoder die hem naar een server stuurt, geeft die toegang aan iemand anders. Secure JSON decodeert de token met JavaScript op je eigen apparaat. Er is geen server die hem zou kunnen ontvangen, en je kunt dat controleren in de ontwikkelaarstools van je browser (tabblad Netwerk).</p>
+<p>Heb je de payload gelezen, dan kun je hem in de <a href="@/json-beautifier/">JSON formatter</a> plakken of <a href="@/">vergelijken</a> met de payload van een andere token.</p>
+
+<h2>Vragen over de JWT-decoder</h2>
+<details>
+  <summary>Wordt mijn token naar een server gestuurd?</summary>
+  <p>Nee. De token wordt in je browser gedecodeerd en nooit geüpload, gelogd of bewaard, ook niet in de opslag van dit tabblad. <a href="@/about/#privacy">Hoe Secure JSON je gegevens beschermt</a>.</p>
+</details>
+<details>
+  <summary>Controleert hij de handtekening?</summary>
+  <p>Nee. Decoderen leest alleen de header en payload, en dat kan iedereen. Of je een token kunt vertrouwen, hangt af van de handtekening, die je server moet controleren met het geheim of de publieke sleutel. Vertrouw een token nooit alleen omdat hij te decoderen is.</p>
+</details>
+<details>
+  <summary>Waarom staat er dat de token is verlopen?</summary>
+  <p>De claim <code>exp</code> ligt vóór de tijd op je apparaat. Toegangstokens zijn vaak maar 5 tot 60 minuten geldig. Zou de token nog geldig moeten zijn, controleer dan de datum en tijd van je computer.</p>
+</details>
+<details>
+  <summary>Kan hij versleutelde tokens (JWE) decoderen?</summary>
+  <p>Nee. Een versleutelde token heeft vijf delen in plaats van drie, en alleen wie de sleutel heeft, kan de inhoud lezen. De decoder laat het je weten als een token versleuteld is.</p>
+</details>
+<details>
+  <summary>Wat betekent alg "none"?</summary>
+  <p>De token heeft geen handtekening, dus iedereen kan hem hebben geschreven. Servers horen zulke tokens te weigeren, en de decoder waarschuwt je als hij er een ziet.</p>
+</details>

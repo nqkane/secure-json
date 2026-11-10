@@ -1,0 +1,29 @@
+<!--
+title: Over Secure JSON
+description: Secure JSON is een gratis set JSON-tools die volledig in je browser werken. Je JSON wordt nooit geüpload, gelogd of verzameld. Zo werkt dat, en zo controleer je het.
+-->
+<h1>Over Secure JSON</h1>
+<p>Secure JSON is een set gratis JSON-tools, gebouwd rond één belofte: <strong>de JSON die je plakt verlaat nooit je browser.</strong> Het maakt JSON leesbaar (<a href="@/json-beautifier/">opmaken</a>), maakt het klein (<a href="@/json-minifier/">verkleinen</a>), vertelt precies waar het kapot is en herstelt het (<a href="@/json-beautifier/#validate">valideren</a>), wijzigt veel waarden tegelijk met opdrachten van één regel (<a href="@/json-editor/">bewerken</a>), en laat zien wat er tussen twee versies is veranderd (<a href="@/">vergelijken</a>).</p>
+<p>Het decodeert ook JSON Web Tokens (<a href="@/jwt-decoder/">JWT-decoder</a>), zodat je de header, payload en vervaltijd van een token kunt lezen zonder hem te plakken op een site die hem zou kunnen bewaren.</p>
+<p>In JSON zitten gevoelige gegevens: API-antwoorden met klantgegevens, configuratiebestanden met sleutels en wachtwoorden, tokens, logs. Veel online JSON-tools sturen wat je plakt naar hun server om het te verwerken, en sommige bewaren het. Secure JSON is gebouwd zodat je je daar nooit zorgen over hoeft te maken.</p>
+
+<h2 id="privacy">Privacy vanaf de basis</h2>
+<ul>
+  <li><strong>Alles draait in je browser.</strong> Opmaken, bewerken, valideren, herstellen en vergelijken gebeurt met JavaScript op je eigen apparaat. De site bestaat uit statische bestanden. Er is geen code op een server die je JSON zou kunnen ontvangen, verwerken of loggen.</li>
+  <li><strong>Niets wat je plakt wordt ergens heen gestuurd.</strong> Geen enkel verzoek bevat ooit je JSON: niet naar ons, en niet naar een analyse- of logdienst.</li>
+  <li><strong>Niet bewaard tenzij je dat vraagt.</strong> Je JSON wordt alleen in het huidige tabblad van je browser bewaard, zodat je tussen tools kunt wisselen, en hij wordt gewist als je het tabblad sluit. Zet je <em>Mijn JSON bewaren na het sluiten van het tabblad</em> aan, dan wordt hij alleen op je eigen apparaat opgeslagen, en <em>Wissen</em> verwijdert hem.</li>
+  <li><strong>Werkt offline.</strong> Zodra een pagina is geladen, kun je de internetverbinding verbreken en gewoon doorwerken.</li>
+</ul>
+<h3>Controleer het zelf</h3>
+<p>Je hoeft ons niet op ons woord te geloven. Open de ontwikkelaarstools van je browser (<kbd>F12</kbd>), ga naar het tabblad <em>Netwerk</em>, en plak, maak op en vergelijk wat JSON: geen enkel verzoek bevat het. Of open een tool, zet je wifi uit en zie dat hij blijft werken.</p>
+<p>De site is gratis, zonder registratie en zonder account.</p>
+
+<h2>Wat het anders maakt</h2>
+<ul>
+  <li><strong>Duidelijke foutmeldingen.</strong> In plaats van "Unexpected token" krijg je de regel, de kolom en een gewone uitleg, zoals "Komma vóór ]. Verwijder de laatste komma."</li>
+  <li><strong>Herstel met één klik.</strong> Komma's aan het eind, enkele aanhalingstekens, opmerkingen, Python-waarden en andere veelvoorkomende fouten kunnen automatisch worden hersteld, met een lijst van precies wat er is veranderd en een knop Ongedaan maken.</li>
+  <li><strong>Exacte getallen.</strong> Opmaken, Verkleinen en Vergelijken lezen getallen teken voor teken, dus lange ID's worden nooit afgerond, ook niet met <em>Sleutels sorteren A–Z</em> aan.</li>
+  <li><strong>Een echte vergelijking van gegevens.</strong> Vergelijken koppelt sleutels op naam, dus een andere volgorde van sleutels of andere inspringing verschijnt niet als wijziging.</li>
+</ul>
+<h2 id="contact">Contact</h2>
+<p>Een bug gevonden, of een idee voor een functie? Mail naar <a href="mailto:contact@securejson.com">contact@securejson.com</a>. Ik lees elk bericht.</p>

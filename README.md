@@ -28,7 +28,7 @@ refuses them: use a class in `style.css`, or set `element.style` from `app.js`.
 
 ### Languages
 
-The site is available in 12 languages. English is the default and lives at the site root; the others
+The site is available in 13 languages. English is the default and lives at the site root; the others
 have their own folder:
 
 ```
@@ -36,6 +36,7 @@ have their own folder:
 /zh/   简体中文        /ko/   한국어          /it/   Italiano
 /ru/   Русский        /vi/   Tiếng Việt      /pt/   Português (Brazilian, hreflang "pt")
 /es/   Español        /de/   Deutsch         /pl/   Polski
+                                             /nl/   Nederlands
 ```
 
 Every page has a language menu (globe button in the header). Choosing a language saves it in the

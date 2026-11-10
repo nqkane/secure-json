@@ -1,0 +1,43 @@
+<!--
+title: JSON minifier: JSON online verkleinen, comprimeren en valideren | Secure JSON
+description: JSON online verkleinen en valideren: verwijder overbodige witruimte, vind fouten en zie hoeveel bytes je bespaart. Werkt in je browser, dus je gegevens worden nooit geüpload, gelogd of verzameld.
+h1: De veilige JSON minifier. Verwijder elke spatie die JSON niet nodig heeft en valideer het, zonder het ergens heen te sturen.
+appName: Secure JSON minifier
+using: Zo verklein je JSON
+-->
+<h2>Wat JSON verkleinen doet</h2>
+<p>Verkleinen haalt de witruimte tussen waarden weg: spaties, tabs en regeleinden die er alleen zijn om JSON leesbaar te maken voor mensen. Witruimte binnen strings blijft staan, omdat die bij je gegevens hoort. Het resultaat levert precies dezelfde gegevens op als het origineel, alleen kleiner.</p>
+<p>De minifier valideert je JSON ook. Geldige JSON wordt meteen verkleind. Staat er een fout in, dan toont de statusbalk de regel en kolom en legt hij uit hoe je die oplost, zodat je niet per ongeluk kapotte JSON kopieert. Om een document te controleren zonder het te verkleinen, gebruik je de <a href="@/json-beautifier/#validate">JSON-validator</a>.</p>
+<p>Hoeveel kleiner het wordt, hangt af van de opmaak. Een diep genest bestand met 4 spaties inspringing krimpt vaak 30 tot 50%. Een bestand dat al compact is, verandert nauwelijks. De statusbalk toont de grootte voor en na, zodat je de besparing ziet.</p>
+
+<h2>Wanneer verklein je JSON?</h2>
+<ul>
+  <li><strong>JSON over een netwerk versturen.</strong> API-antwoorden, webhooks en berichten in een wachtrij zijn kleiner en sneller verstuurd.</li>
+  <li><strong>JSON opslaan.</strong> Databasekolommen, cache-items en logregels nemen minder ruimte in.</li>
+  <li><strong>JSON insluiten.</strong> Eén regel past makkelijker in een omgevingsvariabele, een argument op de opdrachtregel of een HTML-attribuut.</li>
+</ul>
+<p>Houd de leesbare versie voor alles wat mensen met de hand bewerken, zoals configuratiebestanden in een repository. Je kunt verkleinde JSON altijd weer <a href="@/json-beautifier/">opmaken</a>.</p>
+
+<h2>Verkleinen of gzip?</h2>
+<p>Comprimeert je webserver antwoorden al met gzip of Brotli, dan levert verkleinen minder op dan je zou verwachten, omdat compressie herhaalde witruimte al goed aanpakt. Samen geven ze nog steeds het kleinste resultaat. Waar geen compressie is, zoals bij gegevens in een database of localStorage, maakt verkleinen een groter verschil.</p>
+
+<h2>JSON verkleinen vanuit code</h2>
+<p>In JavaScript geeft <code>JSON.stringify(JSON.parse(text))</code> de meest compacte vorm. Gebruik in Python <code>json.dumps(data, separators=(",", ":"))</code>, want standaard komt er een spatie na elke komma en dubbele punt. Op de opdrachtregel doet <code>jq -c . file.json</code> hetzelfde.</p>
+
+<h2>Vragen over de JSON minifier</h2>
+<details>
+  <summary>Verandert verkleinen mijn gegevens?</summary>
+  <p>Nee. Alleen witruimte buiten strings wordt verwijderd. Getallen worden teken voor teken overgenomen, dus lange ID's worden niet afgerond.</p>
+</details>
+<details>
+  <summary>Worden mijn gegevens naar een server gestuurd?</summary>
+  <p>Nee. Verkleinen gebeurt met JavaScript in je browser, en niets wat je plakt wordt geüpload, gelogd of verzameld. Je JSON wordt alleen in dit tabblad bewaard, tenzij je <em>Mijn JSON bewaren na het sluiten van het tabblad</em> aanzet. Dan wordt hij opgeslagen in de lokale opslag van je browser, alleen op dit apparaat. Hij verlaat je browser nog steeds nooit, en je kunt hem op elk moment verwijderen met <em>Wissen</em> of door de optie uit te zetten. <a href="@/about/#privacy">Hoe Secure JSON je gegevens beschermt</a>.</p>
+</details>
+<details>
+  <summary>Wat als mijn JSON een fout bevat?</summary>
+  <p>De tool markeert het probleem, legt uit hoe je het oplost en biedt voor veelvoorkomende fouten, zoals een komma aan het eind, enkele aanhalingstekens of opmerkingen, een knop <em>Automatisch herstellen</em>. Het resultaat verschijnt zodra de JSON geldig is.</p>
+</details>
+<details>
+  <summary>Wat doet "Sleutels sorteren" hier?</summary>
+  <p>Het zet de sleutels van elk object op alfabetische volgorde voordat er wordt verkleind. Twee documenten met dezelfde gegevens leveren dan precies dezelfde uitvoer op, wat handig is voor caching en om te controleren of gegevens zijn veranderd.</p>
+</details>

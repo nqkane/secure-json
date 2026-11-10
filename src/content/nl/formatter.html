@@ -1,0 +1,45 @@
+<!--
+title: JSON formatter en validator: JSON opmaken, valideren en herstellen | Secure JSON
+description: JSON online opmaken en valideren: maak het leesbaar, vind fouten op regel en kolom, en herstel veelvoorkomende fouten automatisch. Werkt volledig in je browser: je gegevens worden nooit geüpload, gelogd of verzameld. Gratis.
+h1: De veilige JSON formatter en validator. Maak JSON op, valideer en herstel het, zonder het ergens heen te sturen.
+appName: Secure JSON formatter en validator
+using: Zo maak je JSON op
+-->
+<h2>JSON opmaken</h2>
+<p>Plak je JSON in het vak Invoer, open een <code>.json</code>-bestand of sleep er een op het vak. Het opgemaakte resultaat verschijnt rechts terwijl je typt. Kies 2 spaties, 4 spaties of tabs als inspringing, en kopieer het resultaat of download het als bestand.</p>
+<p>Zet <em>Sleutels sorteren A–Z</em> aan om de sleutels van elk object op alfabetische volgorde te zetten, op elk niveau. Zo zijn twee vergelijkbare documenten veel makkelijker naast elkaar te lezen, en heb je een vaste volgorde om in versiebeheer op te slaan.</p>
+
+<h2 id="validate">Zo valideer je JSON</h2>
+<p>De formatter is ook een JSON-validator. Plak je JSON en hij wordt tijdens het typen gecontroleerd volgens de JSON-standaard. Is hij geldig, dan staat er in de statusbalk <em>Geldige JSON.</em> Zo niet, dan krijg je de regel en kolom van de eerste fout, wordt die regel in de editor gemarkeerd en lees je in gewone woorden wat er mis is.</p>
+<p>Omdat er niets wordt geüpload, kun je veilig JSON valideren met wachtwoorden, API-sleutels, tokens of klantgegevens. De <a href="@/json-minifier/">minifier</a>, de <a href="@/json-editor/">editor</a> en <a href="@/">vergelijken</a> controleren je JSON op dezelfde manier.</p>
+
+<h2>Kapotte JSON automatisch herstellen</h2>
+<p>Bevat je JSON een fout, dan zegt de tool niet alleen "ongeldig". Hij toont de regel met het probleem gemarkeerd, legt uit wat er mis is en waarom, en vertelt hoe je het met de hand oplost. Voor de meeste problemen is er ook een knop <em>Automatisch herstellen</em> die het hele document met één klik repareert en precies zegt wat er is veranderd. Ongedaan maken is één klik, en <kbd>Ctrl+Z</kbd> werkt ook.</p>
+<p>Automatisch herstellen pakt de fouten aan die mensen het vaakst maken: komma's aan het eind of komma's die ontbreken, enkele of krul-aanhalingstekens, sleutels zonder aanhalingstekens, opmerkingen, <code>True</code>/<code>False</code>/<code>None</code> uit Python, <code>undefined</code> en <code>NaN</code>, regeleinden binnen strings, Windows-paden met enkele backslashes, getallen zoals <code>.5</code> of <code>007</code>, ontbrekende sluithaken, JSON Lines met één object per regel, en JavaScript-code zoals <code>const data =</code> rond de JSON. Klik hierboven op <em>Probeer kapotte JSON</em> om het te zien werken.</p>
+<h2>Wat is JSON?</h2>
+<p>JSON (JavaScript Object Notation) is een tekstformaat voor gestructureerde gegevens. Bijna elke web-API verstuurt en ontvangt JSON, en veel tools gebruiken het voor configuratiebestanden. Een JSON-document bestaat uit zes soorten waarden: objecten (<code>{}</code>), arrays (<code>[]</code>), strings, getallen, <code>true</code>/<code>false</code> en <code>null</code>. Het formaat is vastgelegd in <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
+<h2>Vragen over de JSON formatter</h2>
+<details>
+  <summary>Worden mijn gegevens naar een server gestuurd?</summary>
+  <p>Nee. Opmaken, valideren en herstellen gebeuren met JavaScript in je browser, en er is geen server die je JSON zou kunnen ontvangen. Je kunt het zelf nagaan: open de ontwikkelaarstools van je browser op het tabblad Netwerk en plak iets, of verbreek de internetverbinding nadat de pagina is geladen. De tool blijft werken. <a href="@/about/#privacy">Meer over hoe Secure JSON je gegevens beschermt</a>.</p>
+</details>
+<details>
+  <summary>Wordt mijn JSON ergens bewaard?</summary>
+  <p>Nooit op een server. In je browser wordt hij alleen voor het huidige tabblad bewaard, zodat je tussen tools kunt wisselen, en hij wordt gewist als je het tabblad sluit. Zet <em>Mijn JSON bewaren na het sluiten van het tabblad</em> aan als je hem de volgende keer terug wilt zien; hij wordt dan alleen op je eigen apparaat opgeslagen, en <em>Wissen</em> verwijdert hem.</p>
+</details>
+<details>
+  <summary>Hoe groot mag een bestand zijn?</summary>
+  <p>Bestanden van meerdere megabytes werken goed op een moderne computer. Heel grote bestanden (50 MB en meer) hangen af van het geheugen van je apparaat. Boven 3 MB gaan de syntaxkleuren uit, zodat alles snel blijft.</p>
+</details>
+<details>
+  <summary>Blijven heel grote getallen exact?</summary>
+  <p>Ja, getallen worden teken voor teken overgenomen, ook als <em>Sleutels sorteren</em> aanstaat, dus lange ID's worden nooit afgerond.</p>
+</details>
+<details>
+  <summary>Is automatisch herstellen veilig?</summary>
+  <p>Het biedt alleen een herstel aan als het resultaat geldige JSON is, en het noemt elke wijziging voordat je klikt. Als het zou moeten gokken, bijvoorbeeld waar een string zonder afsluitend aanhalingsteken hoort te eindigen, biedt het geen herstel aan en legt het uit hoe je het met de hand oplost. Controleer altijd het resultaat, vooral getallen zoals <code>007</code>, die <code>7</code> worden.</p>
+</details>
+<details>
+  <summary>Verschilt een opgemaakt bestand van het origineel?</summary>
+  <p>Alleen in witruimte. Opmaken voegt regeleinden en inspringing toe, maar de gegevens zijn precies hetzelfde. Gebruik de <a href="@/json-minifier/">JSON minifier</a> om de witruimte weer te verwijderen.</p>
+</details>
