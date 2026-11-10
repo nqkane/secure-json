@@ -10,6 +10,7 @@ export default {
     themeAria: 'カラーテーマを切り替える',
     language: '言語',
     eyebrow: 'プライバシーを最優先に設計。JSON がブラウザーの外に出ることはありません。',
+    noAds: '広告なし。貼り付けた内容は一切収集しません。',
     toolsAria: 'ツール',
     beautify: '整形',
     minify: '圧縮',

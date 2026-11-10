@@ -10,6 +10,7 @@ export default {
     themeAria: 'Farbschema wechseln',
     language: 'Sprache',
     eyebrow: 'Privat von Grund auf. Dein JSON verlässt nie deinen Browser.',
+    noAds: 'Keine Werbung. Nichts, was du einfügst, wird gesammelt.',
     toolsAria: 'Tools',
     beautify: 'Formatieren',
     minify: 'Minifizieren',
