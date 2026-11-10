@@ -11,6 +11,7 @@ export default {
     language: '言語',
     eyebrow: 'プライバシーを最優先に設計。JSON がブラウザーの外に出ることはありません。',
     noAds: '広告なし。貼り付けた内容は一切収集しません。',
+    usingTool: 'このツールの使い方',
     toolsAria: 'ツール',
     beautify: '整形',
     minify: '圧縮',

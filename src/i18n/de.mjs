@@ -11,6 +11,7 @@ export default {
     language: 'Sprache',
     eyebrow: 'Privat von Grund auf. Dein JSON verlässt nie deinen Browser.',
     noAds: 'Keine Werbung. Nichts, was du einfügst, wird gesammelt.',
+    usingTool: 'So nutzt du das Tool',
     toolsAria: 'Tools',
     beautify: 'Formatieren',
     minify: 'Minifizieren',

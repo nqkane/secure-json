@@ -317,11 +317,9 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .prose summary { cursor: pointer; font-weight: 600; }
 .prose details p { margin: .6rem 0 0; color: var(--muted); }
 /* Tool pages: collapsible sections of text under the tool, styled like the questions */
-.prose details.section { padding: .9rem 0; }
 .prose details.section:not(:has(+ details)) { border-bottom: 1px solid var(--line); }
-.prose details.section > summary h2 { display: inline; font: 700 1.15rem/1.3 var(--sans); letter-spacing: -.01em; margin: 0; }
-.prose details.section > :not(summary) { margin-top: .8rem; }
-.prose details.section p { color: var(--ink); }
+.prose details.section > summary h3 { display: inline; font: inherit; margin: 0; }
+.prose details.section > :not(summary) { margin-top: .6rem; }
 
 .site-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 2rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
 .site-foot p { margin: 0; }
