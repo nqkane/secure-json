@@ -29,7 +29,7 @@ appName: Secure JSON Formatierer und Validator
 </details>
 <details>
   <summary>Bleiben sehr große Zahlen exakt?</summary>
-  <p>Ja, Zahlen werden Zeichen für Zeichen übernommen. Nur <em>Schlüssel sortieren</em> liest die Daten als JavaScript-Zahlen, daher können Ganzzahlen über 9.007.199.254.740.991 bei aktivierter Sortierung an Genauigkeit verlieren.</p>
+  <p>Ja, Zahlen werden Zeichen für Zeichen übernommen, auch wenn <em>Schlüssel sortieren</em> aktiviert ist. Lange IDs werden also nie gerundet.</p>
 </details>
 <details>
   <summary>Ist die automatische Korrektur sicher?</summary>

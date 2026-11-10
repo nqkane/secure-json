@@ -28,7 +28,7 @@ appName: Secure JSON Compare
 </details>
 <details>
   <summary>Does it compare large numbers exactly?</summary>
-  <p>Compare reads numbers as JavaScript numbers, so integers above 9,007,199,254,740,991 can lose precision, and two very long IDs that differ only in the last digits can look equal.</p>
+  <p>Yes. Compare reads every number exactly as written, so two very long IDs that differ only in the last digit show as changed. The same number written in two ways, such as <code>1.0</code> and <code>1</code>, counts as equal.</p>
 </details>
 <details>
   <summary>What if one side has an error?</summary>

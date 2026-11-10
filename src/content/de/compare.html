@@ -28,7 +28,7 @@ appName: Secure JSON Vergleich
 </details>
 <details>
   <summary>Werden große Zahlen exakt verglichen?</summary>
-  <p>Der Vergleich liest Zahlen als JavaScript-Zahlen, daher können Ganzzahlen über 9.007.199.254.740.991 an Genauigkeit verlieren, und zwei sehr lange IDs, die sich nur in den letzten Ziffern unterscheiden, können gleich aussehen.</p>
+  <p>Ja. Der Vergleich liest jede Zahl genau so, wie sie geschrieben ist, daher werden zwei sehr lange IDs, die sich nur in der letzten Ziffer unterscheiden, als geändert angezeigt. Dieselbe Zahl in zwei Schreibweisen, etwa <code>1.0</code> und <code>1</code>, gilt als gleich.</p>
 </details>
 <details>
   <summary>Was, wenn eine Seite einen Fehler hat?</summary>

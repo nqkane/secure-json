@@ -236,6 +236,7 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .chip.err { background: var(--del-bg); color: var(--del-fg); }
 .diff { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: auto; max-height: 75vh; }
 .diff:empty { display: none; }
+.diff col.ln-col { width: 3.4rem; }
 .diff table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 13px/var(--lh-code) var(--mono); }
 .diff td { padding: 0 .6rem; white-space: pre; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
 .diff td.ln { width: 3.4rem; text-align: right; color: var(--faint); user-select: none; border-right: 1px solid var(--line); font-variant-numeric: tabular-nums; }
@@ -291,6 +292,7 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 
 /* Article / content pages */
 .prose { margin-top: 4.5rem; margin-bottom: 3rem; }
+.prose.page { margin-top: 1rem; }
 .prose > * { max-width: 70ch; }
 .prose h1 { font: 800 clamp(2rem, 5vw, 3.2rem)/1.05 var(--sans); letter-spacing: -.035em; margin: 2.5rem 0 1rem; }
 .prose h2 { font: 700 1.6rem/1.2 var(--sans); letter-spacing: -.02em; margin: 2.8rem 0 .8rem; }

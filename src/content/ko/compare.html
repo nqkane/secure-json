@@ -28,7 +28,7 @@ appName: Secure JSON 비교
 </details>
 <details>
   <summary>큰 숫자도 정확하게 비교하나요?</summary>
-  <p>비교 도구는 숫자를 JavaScript 숫자로 읽기 때문에 9,007,199,254,740,991보다 큰 정수는 정밀도를 잃을 수 있고, 마지막 몇 자리만 다른 아주 긴 두 ID가 같게 보일 수 있습니다.</p>
+  <p>네. 비교 도구는 모든 숫자를 쓰인 그대로 정확하게 읽으므로, 마지막 한 자리만 다른 아주 긴 두 ID도 변경된 것으로 표시됩니다. <code>1.0</code>과 <code>1</code>처럼 같은 숫자를 다르게 쓴 경우는 같은 것으로 봅니다.</p>
 </details>
 <details>
   <summary>한쪽에 오류가 있으면 어떻게 되나요?</summary>

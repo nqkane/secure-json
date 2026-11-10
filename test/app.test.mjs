@@ -1,0 +1,148 @@
+// Unit tests for the pure functions in src/app.js. Run with: npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadApp } from './load-app.mjs';
+
+const A = await loadApp();
+const BIG = '9007199254740993'; // 2^53 + 1: JSON.parse rounds it to ...992
+
+// validate() throws { jsonError, msg, pos, code }; returns nothing for valid JSON.
+const errorOf = (text) => { try { A.validate(text); return null; } catch (e) { return e; } };
+
+test('validate accepts valid JSON, including a byte order mark', () => {
+  for (const ok of ['{}', '[]', '0', '-1.5e+10', '"x"', 'true', 'null', ' {"a": [1, {"b": null}]} ', '﻿{"a":1}', '"\\u00e9\\n"']) {
+    assert.equal(errorOf(ok), null, ok);
+  }
+});
+
+test('validate reports the position and kind of common mistakes', () => {
+  const cases = [
+    ['{"a":1,}', 'trailing comma'],
+    ["{'a':1}", 'single quotes'],
+    ['{a:1}', 'unquoted key'],
+    ['{"a":tru}', 'unquoted value'],
+    ['{"a":1 "b":2}', 'missing comma'],
+    ['{"a":NaN}', 'NaN'],
+    ['{"a":True}', 'Python literal'],
+    ['{"a":“x”}', 'smart quotes'],
+    ['{"a":1} # note', 'comment'],
+    ['{"a":"\\q"}', 'bad escape'],
+    ['{"a":1', 'unclosed object'],
+    ['', 'empty'],
+  ];
+  for (const [text, what] of cases) {
+    const e = errorOf(text);
+    assert.ok(e && e.jsonError, `${what}: should be an error`);
+    assert.ok(e.pos >= 0 && e.pos <= text.length, `${what}: position in range`);
+    assert.equal(typeof e.msg, 'string', `${what}: has a message`);
+  }
+  assert.equal(errorOf('{"a":tru}').pos, 5);
+  assert.equal(errorOf('{"a":“x”}').code, 'smartQuote');
+  assert.equal(errorOf('{"a":1} # note').code, 'comment');
+});
+
+test('minify removes whitespace outside strings only', () => {
+  assert.equal(A.minify('{ "a b" : [ 1 ,\n\t2 ] }'), '{"a b":[1,2]}');
+  assert.equal(A.minify('{"s": "  \\"  x  "}'), '{"s":"  \\"  x  "}');
+  assert.equal(A.minify('﻿ [ ]'), '[]');
+});
+
+test('minify and beautify keep numbers exactly as written', () => {
+  const text = `{"id": ${BIG}, "price": 1.10, "e": 1E+2, "neg": -0.0}`;
+  assert.equal(A.minify(text), `{"id":${BIG},"price":1.10,"e":1E+2,"neg":-0.0}`);
+  assert.equal(A.beautify(text, '  '), `{\n  "id": ${BIG},\n  "price": 1.10,\n  "e": 1E+2,\n  "neg": -0.0\n}`);
+});
+
+test('beautify indents with the chosen unit and keeps empty containers short', () => {
+  assert.equal(A.beautify('{"a":[],"b":{},"c":[1,{"d":2}]}', '\t'), '{\n\t"a": [],\n\t"b": {},\n\t"c": [\n\t\t1,\n\t\t{\n\t\t\t"d": 2\n\t\t}\n\t]\n}');
+  assert.equal(A.beautify('[]', '  '), '[]');
+  const text = '{"x": "a,b:{c}[d]", "y": 1}';
+  assert.deepEqual(JSON.parse(A.beautify(text, '    ')), JSON.parse(text), 'punctuation inside strings is left alone');
+});
+
+test('sortJSON sorts keys at every level without changing values', () => {
+  assert.equal(A.sortJSON('{"b":1,"a":{"d":[{"z":1,"y":2}],"c":2}}'), '{"a":{"c":2,"d":[{"y":2,"z":1}]},"b":1}');
+  assert.equal(A.sortJSON('[3,1,2]'), '[3,1,2]', 'lists keep their order');
+  assert.equal(A.sortJSON(' "x" '), '"x"');
+});
+
+test('sortJSON keeps numbers, escapes and duplicate keys exactly', () => {
+  assert.equal(A.sortJSON(`{"b":${BIG},"a":1.10,"c":1e2}`), `{"a":1.10,"b":${BIG},"c":1e2}`);
+  assert.equal(A.sortJSON('{"b":"\\u00e9","a":"\\n"}'), '{"a":"\\n","b":"\\u00e9"}');
+  assert.equal(A.sortJSON('{"b":1,"a":1,"b":2}'), '{"a":1,"b":1,"b":2}', 'duplicates kept, in order');
+  assert.equal(A.sortJSON('{"__proto__":1,"a":2}'), '{"__proto__":1,"a":2}');
+  assert.equal(A.sortJSON('{"\\u0062":1,"a":2}'), '{"a":2,"\\u0062":1}', 'sorted by the decoded key');
+});
+
+test('numKey treats equal numbers alike and different numbers apart', () => {
+  const same = [['1', '1.0'], ['1', '1e0'], ['100', '1E2'], ['1', '10e-1'], ['0', '-0'], ['0.5', '5e-1'], ['0', '0.000']];
+  for (const [x, y] of same) assert.equal(A.numKey(x), A.numKey(y), `${x} == ${y}`);
+  const diff = [[BIG, '9007199254740992'], ['1', '-1'], ['1.1', '1.01'], ['10', '1'], ['0.1', '0.10000000000000001']];
+  for (const [x, y] of diff) assert.notEqual(A.numKey(x), A.numKey(y), `${x} != ${y}`);
+});
+
+// JSON round trip: values made inside the app's sandbox have its own Array prototype.
+const changes = (a, b) => JSON.parse(JSON.stringify(A.diff(a, b).map((c) => [c.kind, c.path])));
+
+test('diff finds added, removed and changed values with their paths', () => {
+  assert.deepEqual(changes('{"a":1,"b":2}', '{"a":1,"b":3,"c":4}'), [['chg', '$.b'], ['add', '$.c']]);
+  assert.deepEqual(changes('{"x":[1,2,3]}', '{"x":[1,2]}'), [['del', '$.x[2]']]);
+  assert.deepEqual(changes('{"a b":1}', '{"a b":"1"}'), [['chg', '$["a b"]']]);
+  assert.deepEqual(changes('{"a":1,"b":2}', '{"b":2,"a":1}'), [], 'key order does not matter');
+  assert.deepEqual(changes('[]', '{}'), [['chg', '$']]);
+});
+
+test('diff compares numbers exactly', () => {
+  assert.deepEqual(changes(`{"id":${BIG}}`, '{"id":9007199254740992}'), [['chg', '$.id']], 'large ids that JSON.parse would round');
+  assert.deepEqual(changes('{"p":0.1}', '{"p":0.10000000000000001}'), [['chg', '$.p']]);
+  assert.deepEqual(changes('{"n":1,"m":100}', '{"n":1.0,"m":1e2}'), [], 'same number written differently');
+  const [c] = A.diff(`[${BIG}]`, '[1]');
+  assert.equal(A.toText(c.a), BIG, 'shown exactly');
+});
+
+test('diff treats "__proto__" as an ordinary key', () => {
+  assert.deepEqual(changes('{"__proto__":{"x":1}}', '{"__proto__":{"x":2}}'), [['chg', '$.__proto__.x']]);
+});
+
+test('repair fixes common mistakes into valid JSON', () => {
+  const cases = [
+    ['{a:1,}', '{"a":1}', ['unquotedKey', 'trailingComma']],
+    ["{'a':'b'}", '{"a":"b"}'],
+    ['{"a":1 // note\n}', null],
+    ['{"a": “x”}', null],
+    ['[1,2,]', '[1,2]'],
+    ['{"a":True,"b":None}', null],
+  ];
+  for (const [text, expect, kinds] of cases) {
+    const r = A.repair(text);
+    assert.ok(r && typeof r.text === 'string', `repairs ${JSON.stringify(text)}`);
+    assert.equal(errorOf(r.text), null, `result is valid: ${r.text}`);
+    if (expect) assert.equal(A.minify(r.text), expect);
+    for (const k of kinds || []) assert.ok(r.fixes[k], `notes ${k}`);
+  }
+});
+
+test('edit commands change only what they name and keep the rest of the text', () => {
+  const doc = `{\n  "items": [\n    {"sku": "A", "qty": 1, "id": ${BIG}},\n    {"sku": "B", "qty": 0}\n  ]\n}`;
+  const set = A.edit(doc, 'items[?sku == "A"].qty = 3');
+  assert.equal(set.n, 1);
+  assert.equal(set.text, doc.replace('"qty": 1', '"qty": 3'), 'formatting and the large id untouched');
+
+  const del = A.edit(doc, 'delete items[?qty == 0]');
+  assert.deepEqual(JSON.parse(del.text).items.map((x) => x.sku), ['A']);
+  assert.ok(del.text.includes(BIG));
+
+  const ren = A.edit(doc, 'rename items[*].qty to quantity');
+  assert.equal(ren.n, 2);
+  assert.ok(!ren.text.includes('"qty"') && ren.text.includes('"quantity": 1'));
+
+  const find = A.edit(doc, '..sku');
+  assert.equal(find.n, 2);
+  assert.equal(find.text, undefined, 'finding changes nothing');
+});
+
+test('edit compares large integers exactly in conditions', () => {
+  const doc = `[{"id": ${BIG}}, {"id": 9007199254740992}]`;
+  assert.equal(A.edit(doc, `[?id == ${BIG}]`).n, 1);
+  assert.equal(A.edit(doc, '[?id == 9007199254740992]').n, 1);
+});

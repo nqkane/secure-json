@@ -29,7 +29,7 @@ appName: Secure JSON Beautifier and Formatter
 </details>
 <details>
   <summary>Will very large numbers stay exact?</summary>
-  <p>Yes, numbers are copied character for character. Only <em>Sort keys</em> reads the data as JavaScript numbers, so integers above 9,007,199,254,740,991 can lose precision when sorting is on.</p>
+  <p>Yes, numbers are copied character for character, also when <em>Sort keys</em> is on, so long IDs are never rounded.</p>
 </details>
 <details>
   <summary>Is auto fix safe to use?</summary>

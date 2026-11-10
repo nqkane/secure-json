@@ -37,6 +37,16 @@ export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 // Relative link from one page (site path such as "de/about/") to another ("de/json-minifier/").
 export const rel = (from, to) => '../'.repeat(from.split('/').filter(Boolean).length) + to || './';
 
+// A language's `app` strings as JavaScript source, to put into app.js in place of its
+// /*@STRINGS*/{}/*@END*/ marker (build.mjs, and the tests in test/).
+export const STRINGS_MARK = /\/\*@STRINGS\*\/\{\}\/\*@END\*\//;
+export function toSource(v) {
+  if (typeof v === 'function') return v.toString();
+  if (Array.isArray(v)) return '[' + v.map(toSource).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ':' + toSource(x)).join(',') + '}';
+  return JSON.stringify(v);
+}
+
 // Content file: "<!--\nkey: value\n...\n-->\nbody". Links written as href="@/path/" point to that page
 // in the same language.
 export function parseContent(src) {
@@ -292,7 +302,7 @@ ${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editToo
 ${collapseSections(body.trim(), h.usingTool)}
 </article>`;
   } else {
-    main = `<main class="prose wrap" style="margin-top:1rem">
+    main = `<main class="prose wrap page">
 ${body.trim()}
 </main>`;
   }

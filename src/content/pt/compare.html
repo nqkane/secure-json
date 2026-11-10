@@ -28,7 +28,7 @@ appName: Secure JSON – Comparador
 </details>
 <details>
   <summary>Números grandes são comparados com exatidão?</summary>
-  <p>O comparador lê os números como números JavaScript, então inteiros acima de 9.007.199.254.740.991 podem perder precisão, e dois IDs muito longos que diferem só nos últimos dígitos podem parecer iguais.</p>
+  <p>Sim. O comparador lê cada número exatamente como foi escrito, então dois IDs muito longos que diferem só no último dígito aparecem como alterados. O mesmo número escrito de duas formas, como <code>1.0</code> e <code>1</code>, conta como igual.</p>
 </details>
 <details>
   <summary>E se um dos lados tiver um erro?</summary>

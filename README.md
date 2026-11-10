@@ -20,6 +20,12 @@ any domain other than securejson.com. Even a font request tells another server w
 fonts are served from `src/static/fonts/` too.
 If the build stops, remove the feature; never loosen the check.
 
+The browser enforces the same rule: the build writes a strict `Content-Security-Policy` into
+`dist/_headers` (`connect-src 'none'`, and only this site's own scripts, styles, fonts and images).
+Inline scripts are allowed by their hash, which the build computes, so they can change freely. Inline
+styles (`style=""`, `<style>`) and inline event handlers (`onclick=""`) are blocked, and the build
+refuses them: use a class in `style.css`, or set `element.style` from `app.js`.
+
 ### Languages
 
 The site is available in 12 languages. English is the default and lives at the site root; the others
@@ -51,6 +57,7 @@ src/
   static/                   copied as is: robots.txt, _headers, llms.txt, icons, og/ (social preview images),
                             fonts/ (Fragment Mono and Schibsted Grotesk, SIL Open Font License)
 tools/                      og-card.html + icon.html: templates for the images; og-images.ps1 renders them
+test/                       unit tests for the pure functions in app.js (npm test)
 build.mjs                   build step: renders every page in every language into dist/
 dev.mjs                     local preview server (npm run dev)
 LICENSE                     proprietary license (not published to the site)
@@ -84,6 +91,7 @@ opened from disk.
 npm install              # once: installs esbuild
 npm run dev              # readable build, served at http://localhost:8000, rebuilt on every change
 npm run build            # minified build for publishing, in dist/
+npm test                 # unit tests: validator, auto fix, formatters, sort keys, compare, editor
 node build.mjs --only=de # build English + German only, while working on a translation (never publish it)
 ```
 

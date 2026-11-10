@@ -28,7 +28,7 @@ appName: Secure JSON – Confronto
 </details>
 <details>
   <summary>I numeri grandi vengono confrontati con esattezza?</summary>
-  <p>Il confronto legge i numeri come numeri JavaScript, quindi gli interi superiori a 9.007.199.254.740.991 possono perdere precisione, e due ID molto lunghi che differiscono solo nelle ultime cifre possono sembrare uguali.</p>
+  <p>Sì. Il confronto legge ogni numero esattamente come è scritto, quindi due ID molto lunghi che differiscono solo nell’ultima cifra risultano modificati. Lo stesso numero scritto in due modi, come <code>1.0</code> e <code>1</code>, conta come uguale.</p>
 </details>
 <details>
   <summary>E se uno dei due lati contiene un errore?</summary>
