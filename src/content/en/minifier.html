@@ -7,7 +7,7 @@ using: How to minify JSON
 -->
 <h2>What minifying JSON does</h2>
 <p>Minifying removes the whitespace between values: spaces, tabs and line breaks that only exist to make JSON readable for people. Whitespace inside strings is kept, because it is part of your data. The result parses to exactly the same data as the original, it is just smaller.</p>
-<p>The minifier validates your JSON too. Valid JSON is minified right away. If there is a mistake, the status bar shows its line and column and explains how to fix it, so you don't copy broken JSON by accident. To check a document without minifying it, use the <a href="@/json-beautifier/#validate">JSON validator</a>.</p>
+<p>The minifier validates your JSON too. Valid JSON is minified right away. If there is a mistake, the status bar shows its line and column and explains how to fix it, so you don't copy broken JSON by accident. To check a document without minifying it, use the <a href="@/json-beautifier/">JSON validator</a>.</p>
 <p>How much smaller depends on the formatting. A file indented with 4 spaces and deeply nested often shrinks by 30 to 50%. A file that is already compact barely changes. The status bar shows the size before and after, so you can see the saving.</p>
 
 <h2>When to minify JSON</h2>

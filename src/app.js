@@ -1107,6 +1107,8 @@
   function initCompare() {
     const left = $('left'), right = $('right');
     const sides = { left, right };
+    const gutters = { left: $('leftGutter'), right: $('rightGutter') };
+    const updateGutter = (ta) => setGutter(gutters[ta.id], countLines(ta.value));
     const issuesEl = document.createElement('div');
     issuesEl.className = 'issues';
     $('diffSummary').after(issuesEl);
@@ -1114,6 +1116,7 @@
 
     function runCompare() {
       const lt = left.value, rt = right.value;
+      updateGutter(left); updateGutter(right);
       drafts.set('sj-left', lt.length < 5e5 ? lt : '');
       drafts.set('sj-right', rt.length < 5e5 ? rt : '');
       $('leftMeta').textContent = lt ? fmtBytes(byteLength(lt)) : '';
@@ -1180,7 +1183,8 @@
     });
     const scheduleCompare = debounce(runCompare, () => (left.value.length + right.value.length > 1e6 ? 500 : 200));
     [left, right].forEach((ta) => {
-      ta.addEventListener('input', scheduleCompare);
+      ta.addEventListener('input', () => { updateGutter(ta); scheduleCompare(); });
+      ta.addEventListener('scroll', () => { gutters[ta.id].scrollTop = ta.scrollTop; });
       enableTabKey(ta, () => IND);
       attachDrop(ta, runCompare);
     });

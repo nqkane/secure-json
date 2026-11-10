@@ -3,13 +3,11 @@ title: JSON formatter en validator: JSON opmaken, valideren en herstellen | Secu
 description: JSON online opmaken en valideren: maak het leesbaar, vind fouten op regel en kolom, en herstel veelvoorkomende fouten automatisch. Werkt volledig in je browser: je gegevens worden nooit geüpload, gelogd of verzameld. Gratis.
 h1: De veilige JSON formatter en validator. Maak JSON op, valideer en herstel het, zonder het ergens heen te sturen.
 appName: Secure JSON formatter en validator
-using: Zo maak je JSON op
+using: Zo werken de formatter en validator
 -->
-<h2>JSON opmaken</h2>
+<h2 id="validate">JSON opmaken en valideren</h2>
 <p>Plak je JSON in het vak Invoer, open een <code>.json</code>-bestand of sleep er een op het vak. Het opgemaakte resultaat verschijnt rechts terwijl je typt. Kies 2 spaties, 4 spaties of tabs als inspringing, en kopieer het resultaat of download het als bestand.</p>
 <p>Zet <em>Sleutels sorteren A–Z</em> aan om de sleutels van elk object op alfabetische volgorde te zetten, op elk niveau. Zo zijn twee vergelijkbare documenten veel makkelijker naast elkaar te lezen, en heb je een vaste volgorde om in versiebeheer op te slaan.</p>
-
-<h2 id="validate">Zo valideer je JSON</h2>
 <p>De formatter is ook een JSON-validator. Plak je JSON en hij wordt tijdens het typen gecontroleerd volgens de JSON-standaard. Is hij geldig, dan staat er in de statusbalk <em>Geldige JSON.</em> Zo niet, dan krijg je de regel en kolom van de eerste fout, wordt die regel in de editor gemarkeerd en lees je in gewone woorden wat er mis is.</p>
 <p>Omdat er niets wordt geüpload, kun je veilig JSON valideren met wachtwoorden, API-sleutels, tokens of klantgegevens. De <a href="@/json-minifier/">minifier</a>, de <a href="@/json-editor/">editor</a> en <a href="@/">vergelijken</a> controleren je JSON op dezelfde manier.</p>
 
@@ -18,7 +16,7 @@ using: Zo maak je JSON op
 <p>Automatisch herstellen pakt de fouten aan die mensen het vaakst maken: komma's aan het eind of komma's die ontbreken, enkele of krul-aanhalingstekens, sleutels zonder aanhalingstekens, opmerkingen, <code>True</code>/<code>False</code>/<code>None</code> uit Python, <code>undefined</code> en <code>NaN</code>, regeleinden binnen strings, Windows-paden met enkele backslashes, getallen zoals <code>.5</code> of <code>007</code>, ontbrekende sluithaken, JSON Lines met één object per regel, en JavaScript-code zoals <code>const data =</code> rond de JSON. Klik hierboven op <em>Probeer kapotte JSON</em> om het te zien werken.</p>
 <h2>Wat is JSON?</h2>
 <p>JSON (JavaScript Object Notation) is een tekstformaat voor gestructureerde gegevens. Bijna elke web-API verstuurt en ontvangt JSON, en veel tools gebruiken het voor configuratiebestanden. Een JSON-document bestaat uit zes soorten waarden: objecten (<code>{}</code>), arrays (<code>[]</code>), strings, getallen, <code>true</code>/<code>false</code> en <code>null</code>. Het formaat is vastgelegd in <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
-<h2>Vragen over de JSON formatter</h2>
+<h2>Vragen over de JSON formatter en validator</h2>
 <details>
   <summary>Worden mijn gegevens naar een server gestuurd?</summary>
   <p>Nee. Opmaken, valideren en herstellen gebeuren met JavaScript in je browser, en er is geen server die je JSON zou kunnen ontvangen. Je kunt het zelf nagaan: open de ontwikkelaarstools van je browser op het tabblad Netwerk en plak iets, of verbreek de internetverbinding nadat de pagina is geladen. De tool blijft werken. <a href="@/about/#privacy">Meer over hoe Secure JSON je gegevens beschermt</a>.</p>

@@ -92,9 +92,9 @@ and Minify share the saved input, so switching between them keeps your JSON. The
 stores the token, not even in `sessionStorage`: a token is a password while it is valid. It only
 decodes; it doesn't verify signatures.
 
-The home page lists the other tools under the compare tool ("More free JSON tools", `cards` in
-`src/i18n/<lang>.mjs`, also as an `ItemList` in its structured data), so visitors and search engines
-find every tool from the page with the most traffic.
+Every tool page lists the other four tools under its tool ("More free JSON tools", `cards` in
+`src/i18n/<lang>.mjs`; the home page also has them as an `ItemList` in its structured data), so
+visitors and search engines find every tool from whichever page they land on.
 
 Every page lives in its own folder as `index.html`, which gives clean URLs on any static host. Links
 and asset paths are relative (`../style.css`), so the site works at the root of any domain and when
@@ -144,8 +144,9 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
 - Headings carry the search terms as well. On tool pages, `using:` (top of the content file) is the
   heading over the guide sections, such as "How to minify JSON", and the questions heading names the
   tool ("JSON minifier FAQ"), not just "Questions".
-- The beautifier page is also the JSON validator. Its "How to validate JSON" section has the id
-  `validate`. The footer, About and the other three tools link to `@/json-beautifier/#validate`, with
+- The beautifier page is also the JSON validator: one page, one home card and one footer link
+  ("JSON beautifier & validator"). Its first guide section, "How to beautify and validate JSON", keeps
+  the id `validate` for old links. About and the other three tools link to `@/json-beautifier/`, with
   "JSON validator" (in each language) as the link text. Keep those links when you rewrite a page.
 - Each page has Open Graph and Twitter tags. Tool pages use their own preview image in
   `src/static/og/` (`compare`, `edit`, `beautify`, `minify`, `jwt`), and every other page uses `site.png`.

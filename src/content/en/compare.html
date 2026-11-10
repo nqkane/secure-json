@@ -7,7 +7,7 @@ using: How JSON compare works
 -->
 <h2>How to compare two JSON documents</h2>
 <p>Paste the original JSON on the left and the changed version on the right, or drop a file onto each box. The differences appear below as you type: added values in green, removed values in red, and changed values in yellow. Turn on <em>Show only differences</em> to hide long unchanged stretches, and click any path in the list of changes to jump to it.</p>
-<p>Both documents are validated as you type. If one of them isn't valid JSON, the tool tells you which side, and the line and column of the mistake. To check a single document, use the <a href="@/json-beautifier/#validate">JSON validator</a>.</p>
+<p>Both documents are validated as you type. If one of them isn't valid JSON, the tool tells you which side, and the line and column of the mistake. To check a single document, use the <a href="@/json-beautifier/">JSON validator</a>.</p>
 
 <h2>Why a data diff beats a text diff</h2>
 <p>A normal text diff, like <code>git diff</code>, compares lines. With JSON that produces noise: if a tool rewrote the file with different indentation, or put the keys in a different order, every line looks changed even though the data is the same.</p>

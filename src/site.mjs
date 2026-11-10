@@ -149,11 +149,11 @@ function compareTool(h, app) {
     <div class="panes">
       <div class="pane">
         <div class="pane-head"><span>${app.original}</span><span class="meta" id="leftMeta"></span></div>
-        <div class="editor short"><textarea id="left" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="${esc(h.originalAria)}" placeholder="${esc(h.leftPlaceholder)}"></textarea></div>
+        <div class="editor short"><div class="gutter" id="leftGutter" aria-hidden="true">1</div><textarea id="left" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="${esc(h.originalAria)}" placeholder="${esc(h.leftPlaceholder)}"></textarea></div>
       </div>
       <div class="pane">
         <div class="pane-head"><span>${app.changed}</span><span class="meta" id="rightMeta"></span></div>
-        <div class="editor short"><textarea id="right" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="${esc(h.changedAria)}" placeholder="${esc(h.rightPlaceholder)}"></textarea></div>
+        <div class="editor short"><div class="gutter" id="rightGutter" aria-hidden="true">1</div><textarea id="right" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="${esc(h.changedAria)}" placeholder="${esc(h.rightPlaceholder)}"></textarea></div>
       </div>
     </div>
     <div class="diff-summary" id="diffSummary" role="status"></div>
@@ -250,8 +250,8 @@ function jwtTool(h, app) {
   </section>`;
 }
 
-// The home page lists the other tools, so visitors (and search engines) find them.
-const TOOL_CARDS = [['validator', 'json-beautifier/#validate'], ['formatter', 'json-beautifier/'], ['minifier', 'json-minifier/'], ['editor', 'json-editor/'], ['jwt', 'jwt-decoder/']];
+// Each tool page lists the other tools, so visitors (and search engines) find them.
+const TOOL_CARDS = [['compare', ''], ['formatter', 'json-beautifier/'], ['minifier', 'json-minifier/'], ['editor', 'json-editor/'], ['jwt', 'jwt-decoder/']];
 
 // Tool pages: each section of text under the tool starts closed, so the tool stays the focus. Search engines
 // still read closed sections. The sections are grouped under one heading (`title`), and their own headings
@@ -300,7 +300,7 @@ export function renderPage({ lang, page, strings, content }) {
       '@type': 'WebSite', '@id': home + '#website', name: 'Secure JSON', alternateName: 'Secure JSON - All JSON tools',
       url: home, inLanguage: lang.hreflang, publisher: { '@id': org['@id'] },
     }, {
-      '@type': 'ItemList', name: h.toolsTitle, itemListElement: TOOL_CARDS.map(([id, p], i) => ({
+      '@type': 'ItemList', name: h.toolsTitle, itemListElement: TOOL_CARDS.filter(([id]) => id !== 'compare').map(([id, p], i) => ({
         '@type': 'ListItem', position: i + 1, name: h.cards[id][0], url: home + p,
       })),
     });
@@ -340,11 +340,11 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
   <h1 class="lede">${meta.h1}</h1>
 ${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editTool(h, app) : page.tool === 'jwt' ? jwtTool(h, app) : formatTool(h, app, page.tool)}
 </main>
-${page.id === 'compare' ? `
+${page.tool ? `
 <section class="wrap tool-cards" aria-labelledby="allTools">
   <h2 id="allTools">${h.toolsTitle}</h2>
   <ul>
-${TOOL_CARDS.map(([id, p]) => `    <li><a href="${to(p.replace(/#.*/, ''))}${p.includes('#') ? p.slice(p.indexOf('#')) : ''}"><strong>${h.cards[id][0]}</strong><span>${h.cards[id][1]}</span></a></li>`).join('\n')}
+${TOOL_CARDS.filter(([id]) => id !== page.id).map(([id, p]) => `    <li><a href="${to(p)}"><strong>${h.cards[id][0]}</strong><span>${h.cards[id][1]}</span></a></li>`).join('\n')}
   </ul>
 </section>
 ` : ''}
@@ -408,7 +408,7 @@ ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 ${main}
 <footer class="site-foot wrap">
   <p>${h.copyright}</p>
-  <nav aria-label="${esc(h.footerAria)}"><a href="${to('json-beautifier/')}">${h.fFormatter}</a><a href="${to('json-beautifier/')}#validate">${h.fValidator}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('')}">${h.fCompare}</a><a href="${to('json-editor/')}">${h.fEditor}</a><a href="${to('jwt-decoder/')}">${h.fJwt}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
+  <nav aria-label="${esc(h.footerAria)}"><a href="${to('json-beautifier/')}">${h.fFormatter}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('')}">${h.fCompare}</a><a href="${to('json-editor/')}">${h.fEditor}</a><a href="${to('jwt-decoder/')}">${h.fJwt}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
 </footer>
 
 <script src="${rel(here, lang.dir) === './' ? '' : rel(here, lang.dir)}app.js"></script>
