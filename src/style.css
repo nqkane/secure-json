@@ -101,13 +101,14 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .lede { font-size: 1.05rem; font-weight: 400; color: var(--muted); margin: .4rem 0 .9rem; max-width: 62ch; }
 
 /* Privacy first impression: badge above the tool names, list of guarantees under the headline */
+.eyebrows { display: flex; flex-wrap: wrap; gap: .5rem; margin: clamp(1.3rem, 3.5vw, 2.4rem) 0 0; }
 .eyebrow {
-  display: inline-flex; align-items: center; gap: .45rem; margin: clamp(1.3rem, 3.5vw, 2.4rem) 0 0;
+  display: inline-flex; align-items: center; gap: .45rem; margin: 0;
   padding: .3rem .8rem .3rem .65rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
   color: var(--ok); font-size: .88rem; font-weight: 600;
 }
 .eyebrow svg { flex: none; }
-.eyebrow + .modes { margin-top: .9rem; }
+.eyebrows + .modes { margin-top: .9rem; }
 .trust { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; margin: 0 0 1.5rem; padding: 0; font-size: .9rem; color: var(--ink); }
 .trust li { display: inline-flex; align-items: center; gap: .4rem; }
 .trust li:not(.trust-link)::before { content: "✓"; color: var(--ok); font-weight: 700; }
@@ -315,6 +316,12 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .prose details:last-of-type { border-bottom: 1px solid var(--line); }
 .prose summary { cursor: pointer; font-weight: 600; }
 .prose details p { margin: .6rem 0 0; color: var(--muted); }
+/* Tool pages: collapsible sections of text under the tool, styled like the questions */
+.prose details.section { padding: .9rem 0; }
+.prose details.section:not(:has(+ details)) { border-bottom: 1px solid var(--line); }
+.prose details.section > summary h2 { display: inline; font: 700 1.15rem/1.3 var(--sans); letter-spacing: -.01em; margin: 0; }
+.prose details.section > :not(summary) { margin-top: .8rem; }
+.prose details.section p { color: var(--ink); }
 
 .site-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 2rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
 .site-foot p { margin: 0; }

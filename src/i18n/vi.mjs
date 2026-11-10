@@ -10,6 +10,7 @@ export default {
     themeAria: 'Đổi giao diện màu',
     language: 'Ngôn ngữ',
     eyebrow: 'Riêng tư ngay từ thiết kế. JSON của bạn không bao giờ rời khỏi trình duyệt.',
+    noAds: 'Không quảng cáo. Không thu thập bất cứ nội dung nào bạn dán vào.',
     toolsAria: 'Công cụ',
     beautify: 'Định dạng',
     minify: 'Rút gọn',

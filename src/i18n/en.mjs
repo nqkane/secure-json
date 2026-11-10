@@ -13,6 +13,7 @@ export default {
     themeAria: 'Switch color theme',
     language: 'Language',
     eyebrow: 'Private by design. Your JSON never leaves your browser.',
+    noAds: 'No ads. Nothing you paste is collected.',
     toolsAria: 'Tools',
     beautify: 'Beautify',
     minify: 'Minify',

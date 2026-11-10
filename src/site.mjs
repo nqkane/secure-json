@@ -56,7 +56,8 @@ export function parseContent(src) {
 const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232346D6'/%3E%3Cpath d='M16 5.5 8 8.6v6.3c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V8.6L16 5.5Z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='m12.3 15.6 2.6 2.6 4.8-5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
 const SHIELD = '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 2.5 4.5 5.3v5.9c0 4.7 3.2 8.9 7.5 10.3 4.3-1.4 7.5-5.6 7.5-10.3V5.3L12 2.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.6 12 2.4 2.4 4.4-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-const MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>';
+const NO_SIGN = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m6 6 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const MOON ='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>';
 const GLOBE = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
 
@@ -206,6 +207,16 @@ ${EDIT_EXAMPLES.map(([k, c]) => `        <button type="button" class="cmd-ex" da
   </section>`;
 }
 
+// Tool pages: each section of text under the tool starts closed, so the tool stays the focus. Search engines
+// still read closed sections. A section that is already a list of questions (<details>) is left as it is.
+function collapseSections(html) {
+  return html.split(/(?=^<h2[\s>])/m).map((part) => {
+    const m = /^<h2([^>]*)>([\s\S]*?)<\/h2>\s*([\s\S]*)$/.exec(part);
+    if (!m || m[3].startsWith('<details')) return part;
+    return `<details class="section"><summary><h2${m[1]}>${m[2]}</h2></summary>\n${m[3].trimEnd()}\n</details>\n\n`;
+  }).join('').trim();
+}
+
 // One page in one language. `strings` is the language file, `content` the parsed content file.
 export function renderPage({ lang, page, strings, content }) {
   const h = strings.html, app = strings.app, { meta } = content;
@@ -277,7 +288,10 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
   let main;
   if (page.tool) {
     main = `<main id="tool" class="wrap">
-  <p class="eyebrow">${LOCK}${h.eyebrow}</p>
+  <div class="eyebrows">
+    <p class="eyebrow">${LOCK}${h.eyebrow}</p>
+    <p class="eyebrow">${NO_SIGN}${h.noAds}</p>
+  </div>
   <nav class="modes" aria-label="${esc(h.toolsAria)}">
     ${modes}
   </nav>
@@ -290,7 +304,7 @@ ${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editToo
 </main>
 
 <article class="prose wrap">
-${body.trim()}
+${collapseSections(body.trim())}
 </article>`;
   } else if (page.article) {
     const date = new Intl.DateTimeFormat(lang.hreflang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(UPDATED + 'T12:00:00Z'));
