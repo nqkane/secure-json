@@ -95,7 +95,7 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .modes { display: flex; flex-wrap: wrap; gap: 0 clamp(1rem, 3vw, 2.5rem); margin: clamp(1.5rem, 4vw, 3rem) 0 .4rem; }
 .modes a {
   text-decoration: none;
-  font: 800 clamp(2.4rem, 7vw, 5.25rem)/1 var(--sans); letter-spacing: -.045em;
+  font: 800 clamp(2rem, 5vw, 4rem)/1 var(--sans); letter-spacing: -.045em;
   color: var(--faint); transition: color .15s;
 }
 .modes a:hover { color: var(--muted); }
@@ -196,6 +196,39 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .pane-head { flex-wrap: wrap; gap: .35rem; }
 .pane-actions { flex-wrap: wrap; }
 .err-line { position: absolute; z-index: 0; left: 0; right: 0; height: var(--lh-code); background: var(--del-bg); pointer-events: none; border-left: 3px solid var(--bad); }
+
+/* JWT decoder: the token wraps; the decoded parts are listed on the right */
+.editor textarea.wrap { white-space: pre-wrap; word-break: break-all; }
+.toolbar-note { display: inline-flex; align-items: center; gap: .45rem; margin: 0; color: var(--ok); font-size: .9rem; font-weight: 600; }
+.jwt-panes { align-items: start; }
+.jwt-out { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.jwt-empty { margin: 0; padding: 1.2rem 1rem; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: .92rem; }
+.jwt-part { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--k); border-radius: 12px; padding: .7rem .9rem .8rem; min-width: 0; }
+.jwt-part.jwt-payload { border-left-color: var(--s); }
+.jwt-part.jwt-signature { border-left-color: var(--b); }
+.jwt-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .45rem; }
+.jwt-title { font-weight: 700; font-size: .95rem; }
+.jwt-head .btn { margin-left: auto; }
+.jwt-code { margin: 0; font: 13px/1.6 var(--mono); white-space: pre; overflow-x: auto; color: var(--ink); }
+.jwt-sig { white-space: pre-wrap; word-break: break-all; color: var(--muted); }
+.jwt-note { margin: .5rem 0 0; color: var(--muted); font-size: .86rem; }
+.jwt-note.warn { color: var(--chg-fg); background: var(--chg-bg); padding: .5rem .7rem; border-radius: 6px; font-weight: 600; }
+.claims { width: 100%; margin-top: .7rem; border-collapse: collapse; font-size: .88rem; }
+.claims th, .claims td { text-align: left; vertical-align: top; padding: .35rem .5rem .35rem 0; border-top: 1px solid var(--line); }
+.claims th { font-weight: 600; white-space: nowrap; padding-right: 1rem; }
+.claims td { overflow-wrap: anywhere; }
+.status.warn { border-color: var(--chg-fg); }
+.status.warn .dot { background: var(--chg-fg); }
+
+/* Home page: the other tools */
+.tool-cards { margin-top: 2.5rem; }
+.tool-cards h2 { font-size: 1.35rem; margin: 0 0 .9rem; }
+.tool-cards ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .75rem; }
+.tool-cards a { display: flex; flex-direction: column; gap: .3rem; height: 100%; padding: .9rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; transition: border-color .15s; }
+.tool-cards a:hover { border-color: var(--cobalt); }
+.tool-cards strong { font-size: 1rem; }
+.tool-cards strong::after { content: " →"; color: var(--cobalt); }
+.tool-cards span { color: var(--muted); font-size: .88rem; line-height: 1.45; }
 
 /* Syntax colors */
 .k { color: var(--k); } .s { color: var(--s); } .n { color: var(--n); } .b { color: var(--b); } .z { color: var(--z); font-style: italic; } .p { color: var(--p); }

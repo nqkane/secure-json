@@ -1,0 +1,59 @@
+<!--
+title: Decodificador de JWT: decodifique JSON Web Tokens online | Secure JSON
+description: Decodifique um JWT online e leia o cabeçalho, o payload e as claims, com as datas de expiração no seu fuso horário. O token é decodificado no seu navegador: nunca é enviado, registrado ou salvo.
+h1: O decodificador de JWT seguro. Leia o cabeçalho, o payload e a expiração de um token sem enviá-lo para lugar nenhum.
+appName: Secure JSON – Decodificador de JWT
+using: Como funciona o decodificador de JWT
+-->
+<h2>Como decodificar um JWT</h2>
+<p>Cole o token na caixa. O prefixo <code>Bearer </code>, as aspas e as quebras de linha são removidos para você. O cabeçalho e o payload aparecem como JSON formatado enquanto você digita, com as claims padrão listadas embaixo. Horários como <code>exp</code> e <code>iat</code> aparecem como datas no seu fuso horário, e a linha de status diz se o token expirou.</p>
+<p>O token nunca é salvo, nem mesmo nesta aba, e nada é enviado para lugar nenhum. Feche ou recarregue a página e ele some.</p>
+
+<h2>O que tem dentro de um JWT</h2>
+<p>Um JSON Web Token (<a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519</a>) são três partes separadas por pontos: <code>header.payload.signature</code>. O cabeçalho e o payload são JSON codificado em base64url para caber em uma URL ou em um cabeçalho HTTP. Eles são codificados, não criptografados: qualquer pessoa com o token consegue lê-los.</p>
+<ul>
+  <li><strong>Cabeçalho</strong>: como o token é assinado, por exemplo <code>"alg": "HS256"</code> ou <code>"RS256"</code>, e muitas vezes um ID de chave (<code>kid</code>).</li>
+  <li><strong>Payload</strong>: as claims, como quem é o usuário, quem emitiu o token e quando ele expira.</li>
+  <li><strong>Assinatura</strong>: prova que o cabeçalho e o payload não foram alterados. Só quem tem o segredo ou a chave privada consegue criá-la.</li>
+</ul>
+
+<h2>Claims padrão</h2>
+<table>
+  <thead><tr><th>Claim</th><th>Significado</th></tr></thead>
+  <tbody>
+    <tr><td><code>iss</code></td><td>Emissor: quem criou o token, geralmente a URL do servidor de login.</td></tr>
+    <tr><td><code>sub</code></td><td>Assunto: a quem o token se refere, geralmente um ID de usuário.</td></tr>
+    <tr><td><code>aud</code></td><td>Público: o serviço ao qual o token se destina.</td></tr>
+    <tr><td><code>exp</code></td><td>Expira: depois deste horário, o token deve ser recusado.</td></tr>
+    <tr><td><code>nbf</code></td><td>Não antes de: antes deste horário, o token deve ser recusado.</td></tr>
+    <tr><td><code>iat</code></td><td>Emitido em: quando o token foi criado.</td></tr>
+    <tr><td><code>jti</code></td><td>ID do token: um ID único, usado para impedir que um token seja reutilizado.</td></tr>
+  </tbody>
+</table>
+<p>Os horários são contados em segundos desde 1º de janeiro de 1970 (UTC). O decodificador mostra cada um como data e diz há quanto tempo foi ou quanto falta.</p>
+
+<h2>Por que decodificar tokens no navegador</h2>
+<p>Um JWT é uma senha enquanto for válido: quem o tiver pode chamar a API como aquele usuário. Colar um token ativo em um decodificador online que o envia para um servidor entrega esse acesso a outra pessoa. O Secure JSON decodifica o token com JavaScript no seu próprio dispositivo. Não existe servidor que possa recebê-lo, e você pode conferir isso nas ferramentas de desenvolvedor do navegador (aba Rede).</p>
+<p>Depois de ler o payload, você pode colá-lo no <a href="@/json-beautifier/">formatador de JSON</a> ou <a href="@/">compará-lo</a> com o payload de outro token.</p>
+
+<h2>Perguntas sobre o decodificador de JWT</h2>
+<details>
+  <summary>Meu token é enviado para um servidor?</summary>
+  <p>Não. O token é decodificado no seu navegador e nunca é enviado, registrado ou salvo, nem mesmo no armazenamento desta aba. <a href="@/about/#privacy">Como o Secure JSON protege seus dados</a>.</p>
+</details>
+<details>
+  <summary>Ele verifica a assinatura?</summary>
+  <p>Não. Decodificar só lê o cabeçalho e o payload, e qualquer pessoa consegue fazer isso. Se dá para confiar em um token depende da assinatura, que seu servidor precisa conferir com o segredo ou a chave pública. Nunca confie em um token só porque ele pode ser decodificado.</p>
+</details>
+<details>
+  <summary>Por que diz que o token expirou?</summary>
+  <p>A claim <code>exp</code> é anterior ao relógio do seu dispositivo. Tokens de acesso costumam durar só de 5 a 60 minutos. Se o token ainda deveria ser válido, confira a data e a hora do seu computador.</p>
+</details>
+<details>
+  <summary>Ele decodifica tokens criptografados (JWE)?</summary>
+  <p>Não. Um token criptografado tem cinco partes em vez de três, e só quem tem a chave consegue ler o conteúdo. O decodificador avisa quando um token está criptografado.</p>
+</details>
+<details>
+  <summary>O que significa alg "none"?</summary>
+  <p>O token não tem assinatura, então qualquer pessoa pode tê-lo escrito. Servidores devem recusar esses tokens, e o decodificador avisa quando vê um.</p>
+</details>

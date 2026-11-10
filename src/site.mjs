@@ -3,7 +3,7 @@
 // (the prose of each page, with its title and description in a comment at the top).
 
 export const SITE = 'https://securejson.com/';
-export const UPDATED = '2026-11-09';
+export const UPDATED = '2026-11-10';
 
 // Languages in the order of the language menu. English is the default and lives at the site root.
 export const LANGS = [
@@ -29,6 +29,7 @@ export const PAGES = [
   { id: 'editor', path: 'json-editor/', tool: 'edit' },
   { id: 'formatter', path: 'json-beautifier/', tool: 'beautify' },
   { id: 'minifier', path: 'json-minifier/', tool: 'minify' },
+  { id: 'jwt', path: 'jwt-decoder/', tool: 'jwt' },
   { id: 'about', path: 'about/' },
   { id: 'privacy', path: 'privacy/' },
 ];
@@ -221,6 +222,36 @@ ${EDIT_EXAMPLES.map(([k, c]) => `        <button type="button" class="cmd-ex" da
   </section>`;
 }
 
+// The token is never stored (no "Keep" option), and the toolbar says so.
+function jwtTool(h, app) {
+  return `
+  <section class="view" aria-label="${esc(h.jwtAria)}">
+    <div class="toolbar">
+      <div class="group">
+        <p class="toolbar-note">${LOCK}${h.notStored}</p>
+      </div>
+      <div class="group">
+        <button type="button" class="btn ghost" id="jwtSampleBtn">${h.sample}</button>
+        <button type="button" class="btn ghost" id="jwtClearBtn">${h.clear}</button>
+      </div>
+    </div>
+    <div class="panes jwt-panes">
+      <div class="pane">
+        <div class="pane-head"><span>${h.token}</span></div>
+        <div class="editor short"><textarea id="token" class="wrap" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="${esc(h.tokenAria)}" placeholder="${esc(h.tokenPlaceholder)}"></textarea></div>
+        <div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">${app.jwt.start}</span></div>
+      </div>
+      <div class="pane">
+        <div class="pane-head"><span>${h.decoded}</span></div>
+        <div class="jwt-out" id="jwtOut" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+// The home page lists the other tools, so visitors (and search engines) find them.
+const TOOL_CARDS = [['validator', 'json-beautifier/#validate'], ['formatter', 'json-beautifier/'], ['minifier', 'json-minifier/'], ['editor', 'json-editor/'], ['jwt', 'jwt-decoder/']];
+
 // Tool pages: each section of text under the tool starts closed, so the tool stays the focus. Search engines
 // still read closed sections. The sections are grouped under one heading (`title`), and their own headings
 // become h3. A section that is already a list of questions (<details>) is left as it is.
@@ -267,6 +298,10 @@ export function renderPage({ lang, page, strings, content }) {
     graph.push(org, {
       '@type': 'WebSite', '@id': home + '#website', name: 'Secure JSON', alternateName: 'Secure JSON - All JSON tools',
       url: home, inLanguage: lang.hreflang, publisher: { '@id': org['@id'] },
+    }, {
+      '@type': 'ItemList', name: h.toolsTitle, itemListElement: TOOL_CARDS.map(([id, p], i) => ({
+        '@type': 'ListItem', position: i + 1, name: h.cards[id][0], url: home + p,
+      })),
     });
   }
   if (page.tool) {
@@ -287,7 +322,7 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
       </ul>
     </details>`;
 
-  const modes = [['', h.compare, 'compare'], ['json-editor/', h.edit, 'editor'], ['json-beautifier/', h.beautify, 'formatter'], ['json-minifier/', h.minify, 'minifier']]
+  const modes = [['', h.compare, 'compare'], ['json-editor/', h.edit, 'editor'], ['json-beautifier/', h.beautify, 'formatter'], ['json-minifier/', h.minify, 'minifier'], ['jwt-decoder/', h.jwt, 'jwt']]
     .map(([p, label, id]) => `<a href="${to(p)}"${id === page.id ? ' aria-current="page"' : ''}>${label}</a>`).join('\n    ');
 
   let main;
@@ -302,9 +337,16 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
     ${modes}
   </nav>
   <h1 class="lede">${meta.h1}</h1>
-${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editTool(h, app) : formatTool(h, app, page.tool)}
+${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editTool(h, app) : page.tool === 'jwt' ? jwtTool(h, app) : formatTool(h, app, page.tool)}
 </main>
-
+${page.id === 'compare' ? `
+<section class="wrap tool-cards" aria-labelledby="allTools">
+  <h2 id="allTools">${h.toolsTitle}</h2>
+  <ul>
+${TOOL_CARDS.map(([id, p]) => `    <li><a href="${to(p.replace(/#.*/, ''))}${p.includes('#') ? p.slice(p.indexOf('#')) : ''}"><strong>${h.cards[id][0]}</strong><span>${h.cards[id][1]}</span></a></li>`).join('\n')}
+  </ul>
+</section>
+` : ''}
 <article class="prose wrap">
 ${collapseSections(body.trim(), meta.using)}
 </article>`;
@@ -365,7 +407,7 @@ ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 ${main}
 <footer class="site-foot wrap">
   <p>${h.copyright}</p>
-  <nav aria-label="${esc(h.footerAria)}"><a href="${to('json-beautifier/')}">${h.fFormatter}</a><a href="${to('json-beautifier/')}#validate">${h.fValidator}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('')}">${h.fCompare}</a><a href="${to('json-editor/')}">${h.fEditor}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
+  <nav aria-label="${esc(h.footerAria)}"><a href="${to('json-beautifier/')}">${h.fFormatter}</a><a href="${to('json-beautifier/')}#validate">${h.fValidator}</a><a href="${to('json-minifier/')}">${h.fMinifier}</a><a href="${to('')}">${h.fCompare}</a><a href="${to('json-editor/')}">${h.fEditor}</a><a href="${to('jwt-decoder/')}">${h.fJwt}</a><a href="${to('about/')}">${h.about}</a><a href="${to('about/')}#contact">${h.fContact}</a><a href="${to('privacy/')}">${h.fPrivacy}</a></nav>
 </footer>
 
 <script src="${rel(here, lang.dir) === './' ? '' : rel(here, lang.dir)}app.js"></script>

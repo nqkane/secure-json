@@ -1,0 +1,59 @@
+<!--
+title: Dekoder JWT: dekodowanie JSON Web Token online | Secure JSON
+description: Dekoduj JWT online i odczytaj nagłówek, payload oraz claimy, z czasem wygaśnięcia w Twojej strefie czasowej. Token jest dekodowany w przeglądarce: nigdy nie jest wysyłany, logowany ani zapisywany.
+h1: Bezpieczny dekoder JWT. Odczytaj nagłówek, payload i czas wygaśnięcia tokena bez wysyłania go gdziekolwiek.
+appName: Secure JSON Dekoder JWT
+using: Jak działa dekoder JWT
+-->
+<h2>Jak zdekodować JWT</h2>
+<p>Wklej token do pola. Prefiks <code>Bearer </code>, cudzysłowy i podziały wierszy zostaną usunięte automatycznie. Nagłówek i payload pojawiają się na bieżąco jako sformatowany JSON, a pod nimi lista standardowych claimów. Czasy takie jak <code>exp</code> i <code>iat</code> są pokazywane jako daty w Twojej strefie czasowej, a pasek stanu informuje, czy token wygasł.</p>
+<p>Token nigdy nie jest zapisywany, nawet na czas tej karty, i nic nie jest nigdzie wysyłane. Zamknij lub odśwież stronę, a zniknie.</p>
+
+<h2>Co jest w środku JWT</h2>
+<p>JSON Web Token (<a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519</a>) to trzy części oddzielone kropkami: <code>header.payload.signature</code>. Nagłówek i payload to JSON zakodowany w base64url, żeby zmieścił się w adresie URL lub nagłówku HTTP. Są zakodowane, a nie zaszyfrowane: każdy, kto ma token, może je odczytać.</p>
+<ul>
+  <li><strong>Nagłówek</strong>: sposób podpisania tokena, np. <code>"alg": "HS256"</code> lub <code>"RS256"</code>, często z identyfikatorem klucza (<code>kid</code>).</li>
+  <li><strong>Payload</strong>: claimy, np. kim jest użytkownik, kto wystawił token i kiedy on wygasa.</li>
+  <li><strong>Podpis</strong>: dowodzi, że nagłówek i payload nie zostały zmienione. Może go utworzyć tylko ktoś, kto ma sekret lub klucz prywatny.</li>
+</ul>
+
+<h2>Standardowe claimy</h2>
+<table>
+  <thead><tr><th>Claim</th><th>Znaczenie</th></tr></thead>
+  <tbody>
+    <tr><td><code>iss</code></td><td>Wystawca: kto utworzył token, zwykle adres URL serwera logowania.</td></tr>
+    <tr><td><code>sub</code></td><td>Podmiot: kogo dotyczy token, zwykle identyfikator użytkownika.</td></tr>
+    <tr><td><code>aud</code></td><td>Odbiorca: usługa, dla której przeznaczony jest token.</td></tr>
+    <tr><td><code>exp</code></td><td>Wygasa: po tym czasie token musi zostać odrzucony.</td></tr>
+    <tr><td><code>nbf</code></td><td>Nie wcześniej niż: przed tym czasem token musi zostać odrzucony.</td></tr>
+    <tr><td><code>iat</code></td><td>Wystawiony: kiedy utworzono token.</td></tr>
+    <tr><td><code>jti</code></td><td>ID tokena: unikalny identyfikator, który pozwala zapobiec ponownemu użyciu tokena.</td></tr>
+  </tbody>
+</table>
+<p>Czasy są podawane w sekundach od 1 stycznia 1970 r. (UTC). Dekoder pokazuje je jako daty i mówi, ile czasu minęło lub zostało.</p>
+
+<h2>Dlaczego dekodować tokeny w przeglądarce</h2>
+<p>JWT działa jak hasło, dopóki jest ważny: każdy, kto go ma, może wywołać API jako ten użytkownik. Wklejenie aktywnego tokena do dekodera online, który wysyła go na serwer, oznacza oddanie tego dostępu komuś innemu. Secure JSON dekoduje token za pomocą JavaScriptu na Twoim urządzeniu. Nie ma serwera, który mógłby go odebrać, a możesz to sprawdzić w narzędziach deweloperskich przeglądarki (karta Sieć).</p>
+<p>Po odczytaniu payloadu możesz wkleić go do <a href="@/json-beautifier/">formatera JSON</a> albo <a href="@/">porównać</a> z payloadem innego tokena.</p>
+
+<h2>Pytania o dekoder JWT</h2>
+<details>
+  <summary>Czy mój token jest wysyłany na serwer?</summary>
+  <p>Nie. Token jest dekodowany w przeglądarce i nigdy nie jest wysyłany, logowany ani zapisywany, nawet w pamięci tej karty. <a href="@/about/#privacy">Jak Secure JSON chroni Twoje dane</a>.</p>
+</details>
+<details>
+  <summary>Czy sprawdza podpis?</summary>
+  <p>Nie. Dekodowanie tylko odczytuje nagłówek i payload, co może zrobić każdy. To, czy można ufać tokenowi, zależy od podpisu, który Twój serwer musi sprawdzić sekretem lub kluczem publicznym. Nigdy nie ufaj tokenowi tylko dlatego, że da się go zdekodować.</p>
+</details>
+<details>
+  <summary>Dlaczego pokazuje, że token wygasł?</summary>
+  <p>Claim <code>exp</code> jest wcześniejszy niż zegar Twojego urządzenia. Tokeny dostępu często są ważne tylko od 5 do 60 minut. Jeśli token powinien być jeszcze ważny, sprawdź datę i godzinę na komputerze.</p>
+</details>
+<details>
+  <summary>Czy dekoduje zaszyfrowane tokeny (JWE)?</summary>
+  <p>Nie. Zaszyfrowany token ma pięć części zamiast trzech, a jego treść może odczytać tylko właściciel klucza. Dekoder poinformuje Cię, gdy token jest zaszyfrowany.</p>
+</details>
+<details>
+  <summary>Co oznacza alg „none”?</summary>
+  <p>Token nie ma podpisu, więc każdy mógł go napisać. Serwery powinny odrzucać takie tokeny, a dekoder ostrzega, gdy taki zobaczy.</p>
+</details>

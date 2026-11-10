@@ -78,6 +78,7 @@ The build writes this site into `dist/` (every language has the same pages under
 /json-editor/       JSON editor (one-line commands)
 /json-beautifier/   JSON formatter + validator (Beautify)
 /json-minifier/     JSON minifier
+/jwt-decoder/       JWT decoder: header, payload, claims, expiry (the token is never saved)
 /about/             about + contact
 /privacy/           privacy policy
 /fonts/             the two fonts, served from the site itself
@@ -85,8 +86,14 @@ sitemap.xml         generated: every page in every language, with alternates
 ```
 
 Each tool has its own URL, so Google can rank it for its own searches. The tool pages set
-`<body data-tool="compare|edit|beautify|minify">` and `app.js` starts the matching tool. Edit, Beautify
-and Minify share the saved input, so switching between them keeps your JSON.
+`<body data-tool="compare|edit|beautify|minify|jwt">` and `app.js` starts the matching tool. Edit, Beautify
+and Minify share the saved input, so switching between them keeps your JSON. The JWT decoder never
+stores the token, not even in `sessionStorage`: a token is a password while it is valid. It only
+decodes; it doesn't verify signatures.
+
+The home page lists the other tools under the compare tool ("More free JSON tools", `cards` in
+`src/i18n/<lang>.mjs`, also as an `ItemList` in its structured data), so visitors and search engines
+find every tool from the page with the most traffic.
 
 Every page lives in its own folder as `index.html`, which gives clean URLs on any static host. Links
 and asset paths are relative (`../style.css`), so the site works at the root of any domain and when
@@ -140,7 +147,7 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
   `validate`. The footer, About and the other three tools link to `@/json-beautifier/#validate`, with
   "JSON validator" (in each language) as the link text. Keep those links when you rewrite a page.
 - Each page has Open Graph and Twitter tags. Tool pages use their own preview image in
-  `src/static/og/` (`compare`, `edit`, `beautify`, `minify`), and every other page uses `site.png`.
+  `src/static/og/` (`compare`, `edit`, `beautify`, `minify`, `jwt`), and every other page uses `site.png`.
   To change them, edit `tools/og-card.html` and run `powershell -File tools\og-images.ps1`, which
   renders 1200×630 PNGs with headless Chrome. The same script makes `icon-512.png` and
   `apple-touch-icon.png` from `tools/icon.html`.

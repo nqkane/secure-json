@@ -25,7 +25,7 @@ export async function loadApp() {
   };
   const window = { document, location: { hostname: 'localhost', protocol: 'http:', origin: 'http://localhost' },
     localStorage: memoryStorage(), sessionStorage: memoryStorage(), performance: { getEntriesByType: () => [] },
-    navigator: { languages: ['en-US'] } };
+    navigator: { languages: ['en-US'] }, atob, TextDecoder, TextEncoder };
   window.window = window.self = window.top = window;
   vm.runInNewContext(src, window, { filename: 'src/app.js' });
   return window.SecureJSON;

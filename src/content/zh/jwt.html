@@ -1,0 +1,59 @@
+<!--
+title: JWT 解码工具：在线解码 JSON Web Token | Secure JSON
+description: 在线解码 JWT，查看头部、载荷和声明，过期时间按你的时区显示。令牌在你的浏览器中解码，从不上传、记录或保存。
+h1: 安全的 JWT 解码工具。查看令牌的头部、载荷和过期时间，无需把它发送到任何地方。
+appName: Secure JSON JWT 解码工具
+using: JWT 解码工具使用说明
+-->
+<h2>如何解码 JWT</h2>
+<p>把令牌粘贴到输入框中。<code>Bearer </code> 前缀、引号和换行会被自动去掉。输入时，头部和载荷会立即以格式化的 JSON 显示，下方列出标准声明。<code>exp</code>、<code>iat</code> 等时间会按你的时区显示为日期，状态栏会告诉你令牌是否已过期。</p>
+<p>令牌从不保存，连当前标签页也不会保留，也不会发送到任何地方。关闭或刷新页面，它就消失了。</p>
+
+<h2>JWT 里有什么</h2>
+<p>JSON Web Token（<a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519</a>）由点分隔的三部分组成：<code>header.payload.signature</code>。头部和载荷是 JSON，用 base64url 编码，以便放进 URL 或 HTTP 头中。它们只是编码，并没有加密：任何拿到令牌的人都能读取。</p>
+<ul>
+  <li><strong>头部</strong>：令牌的签名方式，例如 <code>"alg": "HS256"</code> 或 <code>"RS256"</code>，通常还有密钥 ID（<code>kid</code>）。</li>
+  <li><strong>载荷</strong>：声明，例如用户是谁、谁签发了令牌、何时过期。</li>
+  <li><strong>签名</strong>：证明头部和载荷没有被篡改。只有持有密钥或私钥的人才能生成。</li>
+</ul>
+
+<h2>标准声明</h2>
+<table>
+  <thead><tr><th>声明</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr><td><code>iss</code></td><td>签发者：创建令牌的一方，通常是登录服务器的 URL。</td></tr>
+    <tr><td><code>sub</code></td><td>主体：令牌所指的对象，通常是用户 ID。</td></tr>
+    <tr><td><code>aud</code></td><td>受众：令牌的目标服务。</td></tr>
+    <tr><td><code>exp</code></td><td>过期时间：超过这个时间后，必须拒绝该令牌。</td></tr>
+    <tr><td><code>nbf</code></td><td>生效时间：在这个时间之前，必须拒绝该令牌。</td></tr>
+    <tr><td><code>iat</code></td><td>签发时间：令牌的创建时间。</td></tr>
+    <tr><td><code>jti</code></td><td>令牌 ID：唯一 ID，用于防止令牌被重复使用。</td></tr>
+  </tbody>
+</table>
+<p>时间以自 1970 年 1 月 1 日（UTC）起的秒数表示。解码工具会把它显示为日期，并告诉你距今多久。</p>
+
+<h2>为什么要在浏览器中解码令牌</h2>
+<p>JWT 在有效期内就是一个密码：谁拿到它，谁就能以该用户的身份调用 API。把有效的令牌粘贴到会将其发送到服务器的在线解码工具，就等于把这种访问权限交给了别人。Secure JSON 在你自己的设备上用 JavaScript 解码令牌。没有任何服务器能接收它，你可以在浏览器的开发者工具（网络标签页）中自行验证。</p>
+<p>读完载荷后，你可以把它粘贴到 <a href="@/json-beautifier/">JSON 格式化</a>工具中，或与另一个令牌的载荷进行<a href="@/">对比</a>。</p>
+
+<h2>JWT 解码常见问题</h2>
+<details>
+  <summary>我的令牌会被发送到服务器吗？</summary>
+  <p>不会。令牌在你的浏览器中解码，从不上传、记录或保存，连当前标签页的存储中也不会保留。<a href="@/about/#privacy">Secure JSON 如何保护你的数据</a>。</p>
+</details>
+<details>
+  <summary>它会验证签名吗？</summary>
+  <p>不会。解码只是读取头部和载荷，任何人都能做到。令牌是否可信取决于签名，必须由你的服务器用密钥或公钥来验证。绝不要仅仅因为能解码就信任一个令牌。</p>
+</details>
+<details>
+  <summary>为什么显示令牌已过期？</summary>
+  <p><code>exp</code> 声明早于你设备上的时间。访问令牌通常只有 5 到 60 分钟的有效期。如果令牌本应仍然有效，请检查电脑的日期和时间。</p>
+</details>
+<details>
+  <summary>能解码加密令牌（JWE）吗？</summary>
+  <p>不能。加密令牌有五个部分而不是三个，只有持有密钥的人才能读取其内容。遇到加密令牌时，解码工具会提示你。</p>
+</details>
+<details>
+  <summary>alg "none" 是什么意思？</summary>
+  <p>表示令牌没有签名，任何人都可能伪造它。服务器应拒绝这类令牌，解码工具看到时也会发出警告。</p>
+</details>

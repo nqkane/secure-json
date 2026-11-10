@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Template for the social preview images in src/static/og/ (1200 × 630).
-  Open with ?t=compare | edit | beautify | minify | site and take a 1200×630 screenshot,
+  Open with ?t=compare | edit | beautify | minify | jwt | site and take a 1200×630 screenshot,
   for example with tools/og-images.ps1.
 -->
 <html lang="en">
@@ -110,7 +110,7 @@ const C = {
     </div></div>`,
   },
   beautify: {
-    h: 'JSON <em>Beautifier</em><br>&amp; Formatter', sub: 'Format, validate and fix JSON, with line numbers and folding.', url: 'beautify.securejson.com',
+    h: 'JSON <em>Beautifier</em><br>&amp; Validator', sub: 'Format, validate and fix JSON, with line numbers and folding.', url: 'beautify.securejson.com',
     panel: `<div class="panel" style="width:100%"><div class="bar"><i></i><i></i><i></i></div><div class="code">
       ${L(1, null, `<span class="tog">▾</span>${P('{')}`)}
       ${L(2, null, `<span class="tog"></span>  ${K('id')}${P(':')} ${S('ORD-20481')}${P(',')}`)}
@@ -131,13 +131,26 @@ const C = {
       <div class="stats"><div><b>792 B</b><span>Before</span></div><div><b>491 B</b><span>After</span></div><div class="save"><b>−38%</b><span>Saved</span></div></div>
     </div>`,
   },
+  jwt: {
+    h: '<em>JWT</em><br>Decoder', sub: 'Read a JSON Web Token’s header, payload and expiry time. The token never leaves your browser.', url: 'securejson.com/jwt-decoder',
+    panel: `<div class="panel" style="width:100%"><div class="bar"><i></i><i></i><i></i></div>
+      <div class="mini" style="word-break:break-all"><span class="k">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</span><span class="p">.</span><wbr><span class="s">eyJzdWIiOiJ1c2VyLTQ4MjEiLCJuYW1lIjoiQW5hIFNvdXphIiwiZXhwIjoxNzk0MzM3NDY0fQ</span><span class="p">.</span><wbr><span class="b">kR3v1Yx9_Qm2sTzP0aLwH7uD4nE6cJ8bVfG5iO1yXqU</span></div>
+      <div class="hint">Decoded. Expires in 50 minutes.</div><div class="code">
+      ${L(1, null, `${P('{')}`)}
+      ${L(2, null, `  ${K('sub')}${P(':')} ${S('user-4821')}${P(',')}`)}
+      ${L(3, null, `  ${K('name')}${P(':')} ${S('Ana Souza')}${P(',')}`)}
+      ${L(4, null, `  ${K('exp')}${P(':')} ${N('1794337464')}`, 'add')}
+      ${L(5, null, `${P('}')}`)}
+    </div></div>`,
+  },
   site: {
-    h: 'Private <em>JSON</em><br>tools', sub: 'Compare, edit, beautify and minify JSON. Free, and nothing leaves your browser.', url: 'securejson.com',
-    panel: `<div class="tiles">
+    h: 'Private <em>JSON</em><br>tools', sub: 'Compare, validate, beautify, minify and edit JSON, and decode JWTs. Free, and nothing leaves your browser.', url: 'securejson.com',
+    panel: `<div class="tiles" style="grid-template-columns:repeat(3,1fr);gap:14px">
       <div class="tile"><span class="ic" style="background:var(--add-bg);color:var(--add-fg)">±</span><b>Compare</b><span>Diff two JSON files</span></div>
       <div class="tile"><span class="ic" style="background:var(--chg-bg);color:var(--chg-fg)">=</span><b>Edit</b><span>Change fields in bulk</span></div>
       <div class="tile"><span class="ic" style="background:#E4E9FB;color:var(--cobalt)">{ }</span><b>Beautify</b><span>Format and validate</span></div>
       <div class="tile"><span class="ic" style="background:#EEF1EE;color:var(--ink)">{}</span><b>Minify</b><span>Make JSON small</span></div>
+      <div class="tile"><span class="ic" style="background:#F1E8FB;color:var(--k)">.</span><b>JWT</b><span>Decode tokens</span></div>
     </div>`,
   },
 }[t];
