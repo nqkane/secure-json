@@ -246,6 +246,8 @@ export default {
     andMore: ({ n }) => '…i jeszcze ' + N(n),
     unchangedLines: ({ n }) => plural(n, { one: '# niezmieniony wiersz', few: '# niezmienione wiersze', many: '# niezmienionych wierszy', other: '# niezmienionego wiersza' }),
 
+    // valid JSON that is one plain value (a string, number, true/false or null)
+    singleValue: 'To pojedyncza wartość, a nie obiekt ani lista. Sprawdź, czy wklejono całość.',
     jwt: {
       start: 'Wklej JWT powyżej, aby go zdekodować. Jest dekodowany na tym urządzeniu i nigdy nie jest zapisywany.',
       emptyOut: 'Tutaj pojawią się nagłówek, payload i podpis.',
@@ -285,6 +287,7 @@ export default {
       dSemicolon: 'rozdzielane średnikami',
       dTab: 'rozdzielane tabulatorami',
       dPipe: 'rozdzielane znakiem |',
+      headerOnly: 'Znaleziono tylko jeden wiersz. Pierwszy wiersz zawiera nazwy kolumn, więc nie ma danych do konwersji.',
       e: {
         notTable: 'Ten JSON to pojedyncza wartość, a nie lista ani obiekt, więc nie da się utworzyć wierszy ani kolumn.',
         emptyList: 'Lista jest pusta, więc nie ma wierszy do konwersji.',

@@ -245,6 +245,8 @@ export default {
     andMore: ({ n }) => '…y ' + N(n) + ' más',
     unchangedLines: ({ n }) => plural(n, { one: '# línea sin cambios', other: '# líneas sin cambios' }),
 
+    // valid JSON that is one plain value (a string, number, true/false or null)
+    singleValue: 'Es un solo valor, no un objeto ni una lista. Comprueba que lo pegaste completo.',
     jwt: {
       start: 'Pega un JWT arriba para decodificarlo. Se decodifica en este dispositivo y nunca se guarda.',
       emptyOut: 'Aquí aparecen el encabezado, el payload y la firma.',
@@ -284,6 +286,7 @@ export default {
       dSemicolon: 'separado por punto y coma',
       dTab: 'separado por tabuladores',
       dPipe: 'separado por |',
+      headerOnly: 'Solo se encontró una fila. La primera fila da los nombres de las columnas, así que no hay datos que convertir.',
       e: {
         notTable: 'Este JSON es un solo valor, no una lista ni un objeto, así que no hay filas ni columnas que crear.',
         emptyList: 'La lista está vacía, así que no hay filas que convertir.',

@@ -255,6 +255,8 @@ export default {
     unchangedLines: ({ n }) => plural(n, { one: '# unchanged line', other: '# unchanged lines' }),
 
     // JWT decoder page; {date} is already HTML
+    // valid JSON that is one plain value (a string, number, true/false or null)
+    singleValue: 'It is a single value, not an object or a list. Check that you pasted all of it.',
     jwt: {
       start: 'Paste a JWT above to decode it. It is decoded on this device and never saved.',
       emptyOut: 'The header, payload and signature appear here.',
@@ -295,6 +297,7 @@ export default {
       dSemicolon: 'semicolon-separated',
       dTab: 'tab-separated',
       dPipe: 'separated by |',
+      headerOnly: 'Only one row was found. The first row gives the column names, so there is no data to convert.',
       e: {
         notTable: 'This JSON is a single value, not a list or an object, so there are no rows or columns to make.',
         emptyList: 'The list is empty, so there are no rows to convert.',

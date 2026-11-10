@@ -245,6 +245,8 @@ export default {
     andMore: '…외 {n}개',
     unchangedLines: '변경되지 않은 {n}줄',
 
+    // valid JSON that is one plain value (a string, number, true/false or null)
+    singleValue: '객체나 목록이 아닌 단일 값입니다. 전부 붙여 넣었는지 확인하세요.',
     jwt: {
       start: '위에 JWT를 붙여 넣으면 디코딩합니다. 이 기기에서 디코딩되며 저장되지 않습니다.',
       emptyOut: '여기에 헤더, 페이로드, 서명이 표시됩니다.',
@@ -284,6 +286,7 @@ export default {
       dSemicolon: '세미콜론으로 구분',
       dTab: '탭으로 구분',
       dPipe: '|로 구분',
+      headerOnly: '한 줄만 있습니다. 첫 줄은 열 이름으로 쓰이므로 변환할 데이터가 없습니다.',
       e: {
         notTable: '이 JSON은 목록이나 객체가 아닌 단일 값이라 행과 열을 만들 수 없습니다.',
         emptyList: '목록이 비어 있어 변환할 행이 없습니다.',

@@ -747,6 +747,10 @@
     '}',
   ].join('\n');
 
+  // Valid JSON that is one plain value ("text", 42, true, null) rather than an object or a list: often only
+  // part of what was meant to be pasted, so the status says so.
+  const singleValue = (text) => !/^[\s\ufeff]*[{[]/.test(text);
+
   function initFormat(mode) {
     const input = $('input'), output = $('output');
     const inGutter = $('inGutter'), outGutter = $('outGutter'), errLine = $('errLine');
@@ -900,8 +904,10 @@
       } else {
         msg = '<strong>' + t('valid') + '</strong> ' + t('beautifiedInfo', { lines, size: fmtBytes(outB) });
       }
+      const one = singleValue(text);
+      if (one) msg = '<strong>' + t('valid') + '</strong> ' + t('singleValue');
       if (fixNote) msg += ' ' + t('autoFixDone', { summary: esc(fixNote.summary) }) + '<button type="button" class="goto" data-act="undo">' + t('undo') + '</button>';
-      setStatus('ok', msg);
+      setStatus(one ? 'warn' : 'ok', msg);
 
       // Valid, but a string that holds more JSON ("double-encoded"): offer to unwrap it.
       if (text.length < 5e6 && /^[\s\ufeff]*"/.test(text)) {
@@ -1731,9 +1737,10 @@
       try {
         validate(text);
         valid = true;
-        let msg = '<strong>' + t('valid') + '</strong> ' + t('beautifiedInfo', { lines: countLines(text), size: fmtBytes(byteLength(text)) });
+        const one = singleValue(text);
+        let msg = '<strong>' + t('valid') + '</strong> ' + (one ? t('singleValue') : t('beautifiedInfo', { lines: countLines(text), size: fmtBytes(byteLength(text)) }));
         if (undoNote) msg += ' ' + undoNote.note + '<button type="button" class="goto" data-act="undo">' + t('undo') + '</button>';
-        setStatus('ok', msg);
+        setStatus(one ? 'warn' : 'ok', msg);
         if (emptyNote && emptyNote.after === text) {
           const n = emptyNote.paths.length;
           issueEl.className = 'issue warn';
@@ -2236,7 +2243,8 @@
         } else {
           const r = csvToJson(text, { delim: d, types: types.checked });
           show(r.json);
-          setStatus('ok', t('csv.toJsonDone', { rows: r.rows, cols: r.cols, delim: t('csv.' + NAME[r.delim]) }));
+          if (r.rows) setStatus('ok', t('csv.toJsonDone', { rows: r.rows, cols: r.cols, delim: t('csv.' + NAME[r.delim]) }));
+          else setStatus('warn', t('csv.headerOnly'));
         }
       } catch (e) {
         clearOutput();

@@ -245,6 +245,8 @@ export default {
     andMore: ({ n }) => '…e altri ' + N(n),
     unchangedLines: ({ n }) => plural(n, { one: '# riga invariata', other: '# righe invariate' }),
 
+    // valid JSON that is one plain value (a string, number, true/false or null)
+    singleValue: 'È un singolo valore, non un oggetto né un elenco. Controlla di averlo incollato tutto.',
     jwt: {
       start: 'Incolla un JWT qui sopra per decodificarlo. Viene decodificato su questo dispositivo e non viene mai salvato.',
       emptyOut: 'Qui compaiono header, payload e firma.',
@@ -284,6 +286,7 @@ export default {
       dSemicolon: 'separato da punto e virgola',
       dTab: 'separato da tabulazioni',
       dPipe: 'separato da |',
+      headerOnly: 'È stata trovata una sola riga. La prima riga dà i nomi delle colonne, quindi non ci sono dati da convertire.',
       e: {
         notTable: 'Questo JSON è un singolo valore, non un elenco né un oggetto, quindi non ci sono righe o colonne da creare.',
         emptyList: 'L’elenco è vuoto, quindi non ci sono righe da convertire.',

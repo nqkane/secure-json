@@ -245,6 +245,8 @@ export default {
     andMore: ({ n }) => '… und ' + N(n) + ' weitere',
     unchangedLines: ({ n }) => plural(n, { one: '# unveränderte Zeile', other: '# unveränderte Zeilen' }),
 
+    // valid JSON that is one plain value (a string, number, true/false or null)
+    singleValue: 'Es ist ein einzelner Wert, kein Objekt und keine Liste. Prüfe, ob du alles eingefügt hast.',
     jwt: {
       start: 'Füge oben ein JWT ein, um es zu dekodieren. Es wird auf diesem Gerät dekodiert und nie gespeichert.',
       emptyOut: 'Hier erscheinen Header, Payload und Signatur.',
@@ -284,6 +286,7 @@ export default {
       dSemicolon: 'durch Semikolons getrennt',
       dTab: 'durch Tabs getrennt',
       dPipe: 'durch | getrennt',
+      headerOnly: 'Es wurde nur eine Zeile gefunden. Die erste Zeile liefert die Spaltennamen, daher gibt es keine Daten zum Umwandeln.',
       e: {
         notTable: 'Dieses JSON ist ein einzelner Wert, keine Liste und kein Objekt, daher gibt es keine Zeilen oder Spalten.',
         emptyList: 'Die Liste ist leer, daher gibt es keine Zeilen zum Umwandeln.',

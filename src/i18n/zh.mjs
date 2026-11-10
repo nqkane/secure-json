@@ -245,6 +245,8 @@ export default {
     andMore: '……还有 {n} 处',
     unchangedLines: '{n} 行未改变',
 
+    // valid JSON that is one plain value (a string, number, true/false or null)
+    singleValue: '这只是单个值，不是对象或数组。请检查是否已全部粘贴。',
     jwt: {
       start: '在上方粘贴 JWT 即可解码。解码在本设备上完成，令牌从不保存。',
       emptyOut: '头部、载荷和签名会显示在这里。',
@@ -284,6 +286,7 @@ export default {
       dSemicolon: '分号分隔',
       dTab: '制表符分隔',
       dPipe: '竖线分隔',
+      headerOnly: '只找到一行。第一行用作列名，所以没有可转换的数据。',
       e: {
         notTable: '这个 JSON 是单个值，不是数组或对象，无法生成行和列。',
         emptyList: '数组为空，没有可转换的行。',
