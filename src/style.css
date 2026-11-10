@@ -98,7 +98,7 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .modes a:hover { color: var(--muted); }
 .modes a[aria-current="page"] { color: var(--ink); }
 .modes a[aria-current="page"]::after { content: "{}"; font: 400 .32em/1 var(--mono); letter-spacing: 0; color: var(--cobalt); vertical-align: super; margin-left: .15em; }
-.lede { font-size: 1.05rem; font-weight: 400; color: var(--muted); margin: .4rem 0 .9rem; max-width: 62ch; }
+.lede { font-size: 1.05rem; font-weight: 400; color: var(--muted); margin: .4rem 0 .9rem; }
 
 /* Privacy first impression: badge above the tool names, list of guarantees under the headline */
 .eyebrows { display: flex; flex-wrap: wrap; gap: .5rem; margin: clamp(1.3rem, 3.5vw, 2.4rem) 0 0; }
