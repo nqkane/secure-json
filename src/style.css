@@ -98,9 +98,11 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .modes { display: flex; flex-wrap: wrap; gap: 0 clamp(1rem, 3vw, 2.5rem); margin: clamp(1.5rem, 4vw, 3rem) 0 .4rem; }
 .modes a {
   text-decoration: none;
-  font: 800 clamp(2rem, 5vw, 4rem)/1 var(--sans); letter-spacing: -.045em;
+  font: 800 clamp(2rem, 4.4vw, 4rem)/1 var(--sans); letter-spacing: -.045em;
   color: var(--faint); transition: color .15s;
 }
+.modes.long a { font-size: clamp(2rem, 3.4vw, 3.4rem); }
+.modes.longer a { font-size: clamp(1.75rem, 2.8vw, 2.75rem); }
 .modes a:hover { color: var(--muted); }
 .modes a[aria-current="page"] { color: var(--ink); }
 .modes a[aria-current="page"]::after { content: "{}"; font: 400 .32em/1 var(--mono); letter-spacing: 0; color: var(--cobalt); vertical-align: super; margin-left: .15em; }

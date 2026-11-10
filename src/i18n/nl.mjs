@@ -246,6 +246,8 @@ export default {
     andMore: ({ n }) => '…en nog ' + N(n),
     unchangedLines: ({ n }) => plural(n, { one: '# ongewijzigde regel', other: '# ongewijzigde regels' }),
 
+    // valid JSON that is one plain value (a string, number, true/false or null)
+    singleValue: 'Het is één losse waarde, geen object of lijst. Controleer of je alles hebt geplakt.',
     jwt: {
       start: 'Plak hierboven een JWT om hem te decoderen. Hij wordt op dit apparaat gedecodeerd en nooit bewaard.',
       emptyOut: 'Hier verschijnen de header, payload en handtekening.',
@@ -285,6 +287,7 @@ export default {
       dSemicolon: 'gescheiden door puntkomma’s',
       dTab: 'gescheiden door tabs',
       dPipe: 'gescheiden door |',
+      headerOnly: 'Er is maar één regel gevonden. De eerste regel geeft de kolomnamen, dus er zijn geen gegevens om om te zetten.',
       e: {
         notTable: 'Deze JSON is één losse waarde, geen lijst of object, dus er zijn geen rijen of kolommen te maken.',
         emptyList: 'De lijst is leeg, dus er zijn geen rijen om om te zetten.',

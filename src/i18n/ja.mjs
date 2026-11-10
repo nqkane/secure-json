@@ -245,6 +245,8 @@ export default {
     andMore: '…ほか {n} 件',
     unchangedLines: '変更のない {n} 行',
 
+    // valid JSON that is one plain value (a string, number, true/false or null)
+    singleValue: 'オブジェクトや配列ではなく、単一の値です。すべて貼り付けたか確認してください。',
     jwt: {
       start: '上に JWT を貼り付けるとデコードします。デコードはこのデバイス上で行われ、保存されることはありません。',
       emptyOut: 'ここにヘッダー、ペイロード、署名が表示されます。',
@@ -284,6 +286,7 @@ export default {
       dSemicolon: 'セミコロン区切り',
       dTab: 'タブ区切り',
       dPipe: '| 区切り',
+      headerOnly: '1 行しか見つかりませんでした。1 行目は列名として使われるため、変換するデータがありません。',
       e: {
         notTable: 'この JSON は配列やオブジェクトではなく単一の値なので、行や列を作れません。',
         emptyList: '配列が空なので、変換する行がありません。',

@@ -381,6 +381,9 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
       </ul>
     </details>`;
 
+  // Longer tool names get a smaller maximum size, so the menu fits on one line on a desktop screen.
+  const modeLen = [h.compare, h.edit, h.beautify, h.minify, h.csv, h.jwt].join('').length;
+  const modeSize = modeLen > 40 ? ' longer' : modeLen > 32 ? ' long' : '';
   const modes = [['', h.compare, 'compare'], ['json-editor/', h.edit, 'editor'], ['json-beautifier/', h.beautify, 'formatter'], ['json-minifier/', h.minify, 'minifier'], ['json-to-csv/', h.csv, 'csv'], ['jwt-decoder/', h.jwt, 'jwt']]
     .map(([p, label, id]) => `<a href="${to(p)}"${id === page.id ? ' aria-current="page"' : ''}>${label}</a>`).join('\n    ');
 
@@ -392,7 +395,7 @@ ${LANGS.map((l) => `        <li><a href="${rel(here, l.dir + page.path)}" hrefla
     <p class="eyebrow">${NO_SIGN}${h.noAds}</p>
     <a class="eyebrow eyebrow-link" href="${to('about/')}#privacy">${h.howItWorks}</a>
   </div>
-  <nav class="modes" aria-label="${esc(h.toolsAria)}">
+  <nav class="modes${modeSize}" aria-label="${esc(h.toolsAria)}">
     ${modes}
   </nav>
   <h1 class="lede">${meta.h1}</h1>

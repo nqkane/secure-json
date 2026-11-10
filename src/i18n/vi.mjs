@@ -245,6 +245,8 @@ export default {
     andMore: '…và {n} mục khác',
     unchangedLines: '{n} dòng không đổi',
 
+    // valid JSON that is one plain value (a string, number, true/false or null)
+    singleValue: 'Đây là một giá trị đơn, không phải đối tượng hay danh sách. Hãy kiểm tra xem bạn đã dán hết chưa.',
     jwt: {
       start: 'Dán JWT ở trên để giải mã. Token được giải mã trên thiết bị này và không bao giờ được lưu.',
       emptyOut: 'Header, payload và chữ ký sẽ hiện ở đây.',
@@ -284,6 +286,7 @@ export default {
       dSemicolon: 'phân cách bằng dấu chấm phẩy',
       dTab: 'phân cách bằng tab',
       dPipe: 'phân cách bằng |',
+      headerOnly: 'Chỉ tìm thấy một dòng. Dòng đầu tiên là tên cột, nên không có dữ liệu để chuyển.',
       e: {
         notTable: 'JSON này là một giá trị đơn, không phải danh sách hay đối tượng, nên không có dòng hay cột nào để tạo.',
         emptyList: 'Danh sách trống, nên không có dòng nào để chuyển.',
