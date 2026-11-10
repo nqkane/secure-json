@@ -12,6 +12,7 @@ export default {
     eyebrow: 'Prywatność w standardzie. Twój JSON nigdy nie opuszcza przeglądarki.',
     noAds: 'Bez reklam. Nic, co wklejasz, nie jest zbierane.',
     usingTool: 'Jak korzystać z narzędzia',
+    tagline: 'Wszystkie narzędzia JSON, z myślą o Twojej prywatności',
     toolsAria: 'Narzędzia',
     beautify: 'Formatuj',
     minify: 'Minifikuj',

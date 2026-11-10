@@ -359,7 +359,10 @@ ${ld ? `<script type="application/ld+json">\n${JSON.stringify(ld)}\n</script>\n`
 <body${page.tool ? ` data-tool="${page.tool}"` : ''} data-guide="${to('guides/fix-json-errors/')}">
 ${page.tool ? `<a class="skip" href="#tool">${h.skip}</a>\n` : ''}
 <header class="site-head wrap">
-  <a class="brand" href="${to('')}" aria-label="${esc(h.homeAria)}"><span class="brand-mark" aria-hidden="true">${SHIELD}</span>Secure JSON</a>
+  <div class="brand-row">
+    <a class="brand" href="${to('')}" aria-label="${esc(h.homeAria)}"><span class="brand-mark" aria-hidden="true">${SHIELD}</span>Secure JSON</a>
+    <p class="tagline">${h.tagline}</p>
+  </div>
   <nav class="site-nav" aria-label="${esc(h.siteAria)}">
     <a href="${to('')}">${h.home}</a>
     <a href="${to('guides/')}">${h.guides}</a>
