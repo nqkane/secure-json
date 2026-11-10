@@ -9,11 +9,11 @@ description: How Secure JSON handles your data and cookies.
 <h2>The JSON you paste: never collected</h2>
 <p>All formatting, minifying, editing, validating, fixing and comparing happens inside your browser. The JSON you paste or open is never sent to our servers or to anyone else, and we do not log, store or analyze it. There is no server-side code that could receive it.</p>
 <p>The same goes for tokens you paste into the <a href="@/jwt-decoder/">JWT decoder</a>: they are decoded in your browser and never sent anywhere. Tokens are not saved at all, not even for the current tab.</p>
-<p>So you can switch between tools without losing your work, your JSON is kept in your browser's session storage for the current tab only. It is erased when you close the tab. If you turn on <em>Keep my JSON after closing the tab</em>, it is also saved in your browser's local storage, on your own device only. Turning the option off, pressing Clear, or clearing your browser data removes it.</p>
+<p>So that reloading the page doesn’t lose your work, your JSON is kept in your browser's session storage for the current tab only. It is erased when you close the tab or go to another page, so every tool starts empty. If you turn on <em>Keep my JSON after closing the tab</em>, it is also saved in your browser's local storage, on your own device only. Turning the option off, pressing Clear, or clearing your browser data removes it.</p>
 <p>The site also remembers your settings (color theme, indentation, key sorting, language and the option above) in local storage on your device.</p>
 
 <h2>Cookies</h2>
-<p>Secure JSON does not use cookies. The only data stored in your browser is described above (session storage, local storage for your settings and, optionally, your JSON). When you click a link to another page of the site, the time of the click is also saved in session storage, so your JSON can come with you to the next tool. It contains none of your JSON.</p>
+<p>Secure JSON does not use cookies. The only data stored in your browser is described above (session storage, local storage for your settings and, optionally, your JSON).</p>
 
 <h2>Logs and analytics</h2>
 <p>Like most websites, our hosting provider may record standard server logs (such as IP address, browser type and the pages requested) for security and to keep the site running. We do not use any analytics or tracking, and we do not sell personal information.</p>

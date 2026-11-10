@@ -77,24 +77,19 @@
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable or full */ } },
   };
-  // The JSON people paste ("drafts") is kept in sessionStorage: this tab only, erased when it closes,
-  // so switching between tools keeps it. Only when the visitor ticks "Keep my JSON after closing the tab"
-  // is it also saved to localStorage, on their own device. It is never sent anywhere.
-  const DRAFT_KEYS = ['sj-input', 'sj-left', 'sj-right', 'sj-csv'];
+  // The JSON people paste ("drafts") is kept in sessionStorage, so reloading the page doesn't lose it. Each
+  // tool has its own draft, and every tool starts empty when the visitor opens it: only a reload of the same
+  // page brings the draft back. Only when the visitor ticks "Keep my JSON after closing the tab" is it also
+  // saved to localStorage, on their own device, and then each tool shows its own kept JSON. It is never sent
+  // anywhere.
+  const DRAFT_KEYS = ['sj-beautify', 'sj-minify', 'sj-edit', 'sj-csvjson', 'sj-csv', 'sj-left', 'sj-right'];
   const keepDrafts = () => store.get('sj-remember') === '1';
-  // Browsers bring sessionStorage back when a closed tab is reopened or a session is restored, so
-  // "erased when the tab closes" needs help: unless keeping is on, a draft is only reused when this page
-  // was opened from a link on the site in the last few seconds, or reloaded.
   try {
+    // Keys from the time the tools shared one input: never read again, so remove them.
+    ['sj-input', 'sj-carry', 'sj-src'].forEach((k) => { sessionStorage.removeItem(k); localStorage.removeItem(k); });
     const nav = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type;
-    const carried = Date.now() - (+sessionStorage.getItem('sj-carry') || 0) < 10000;
-    sessionStorage.removeItem('sj-carry');
-    if (!keepDrafts() && !carried && nav !== 'reload') DRAFT_KEYS.forEach((k) => sessionStorage.removeItem(k));
+    if (!keepDrafts() && nav !== 'reload') DRAFT_KEYS.forEach((k) => sessionStorage.removeItem(k));
   } catch (e) { /* storage unavailable */ }
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest('a[href]');
-    if (a && a.origin === location.origin) try { sessionStorage.setItem('sj-carry', String(Date.now())); } catch (err) { /* storage unavailable */ }
-  }, true);
   const drafts = {
     get(k) {
       try { return (keepDrafts() ? localStorage.getItem(k) : null) || sessionStorage.getItem(k); } catch (e) { return null; }
@@ -846,7 +841,7 @@
       lastError = null; placeErrLine();
       hideIssue();
       if (fixNote && fixNote.after !== text) fixNote = null; // edited since the fix: Undo no longer applies
-      drafts.set('sj-input', text.length < 1e6 ? text : '');
+      drafts.set('sj-' + mode, text.length < 1e6 ? text : '');
 
       if (!text.trim()) {
         clearOutput();
@@ -949,11 +944,10 @@
     $('fileInput').addEventListener('change', (e) => { readFileInto(e.target.files[0], input, runFormat); e.target.value = ''; });
     attachDrop(input, runFormat);
 
-    // Beautify and Minify share the saved input, so switching tools keeps your JSON.
     const savedIndent = store.get('sj-indent');
     if (indentSel && savedIndent) indentSel.value = savedIndent;
     if (sortKeys) sortKeys.checked = store.get('sj-sort') === '1';
-    input.value = drafts.get('sj-input') || '';
+    input.value = drafts.get('sj-' + mode) || '';
     runFormat();
   }
 
@@ -1104,6 +1098,11 @@
     $('diff').innerHTML = html.join('');
   }
 
+  const CMP_SAMPLE_LEFT = JSON.stringify({ name: 'checkout-service', version: '2.3.0', port: 8080, debug: true,
+    database: { host: 'db.internal', pool: 10, ssl: false }, features: ['coupons', 'gift-cards'], owner: 'payments' }, null, 2);
+  const CMP_SAMPLE_RIGHT = JSON.stringify({ version: '2.4.0', name: 'checkout-service', port: 8080,
+    database: { host: 'db.internal', pool: 25, ssl: true, timeoutMs: 3000 }, features: ['coupons', 'gift-cards', 'wallets'], owner: 'payments' }, null, 2);
+
   function initCompare() {
     const left = $('left'), right = $('right');
     const sides = { left, right };
@@ -1192,10 +1191,8 @@
     $('swapBtn').addEventListener('click', () => { const t = left.value; left.value = right.value; right.value = t; runCompare(); });
     $('cmpClearBtn').addEventListener('click', () => { left.value = right.value = ''; runCompare(); left.focus(); });
     $('cmpSampleBtn').addEventListener('click', () => {
-      left.value = JSON.stringify({ name: 'checkout-service', version: '2.3.0', port: 8080, debug: true,
-        database: { host: 'db.internal', pool: 10, ssl: false }, features: ['coupons', 'gift-cards'], owner: 'payments' }, null, 2);
-      right.value = JSON.stringify({ version: '2.4.0', name: 'checkout-service', port: 8080,
-        database: { host: 'db.internal', pool: 25, ssl: true, timeoutMs: 3000 }, features: ['coupons', 'gift-cards', 'wallets'], owner: 'payments' }, null, 2);
+      left.value = CMP_SAMPLE_LEFT;
+      right.value = CMP_SAMPLE_RIGHT;
       runCompare();
     });
 
@@ -1727,7 +1724,7 @@
       if (undoNote && undoNote.after !== text) undoNote = null;
       if (marked && marked.text !== text) marked = null;
       renderMarks();
-      drafts.set('sj-input', text.length < 1e6 ? text : '');
+      drafts.set('sj-edit', text.length < 1e6 ? text : '');
       valid = false;
       copyBtn.disabled = downloadBtn.disabled = !text.trim();
       if (!text.trim()) { setStatus('', t('edit.start')); preview(); return; }
@@ -1892,7 +1889,7 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
 
-    input.value = drafts.get('sj-input') || '';
+    input.value = drafts.get('sj-edit') || '';
     check();
   }
 
@@ -2179,8 +2176,7 @@
     const NAME = { ',': 'dComma', ';': 'dSemicolon', '\t': 'dTab', '|': 'dPipe' };
     let dir = store.get('sj-csv-dir') === 'json' ? 'json' : 'csv'; // what the input is converted to
     let lastOutput = '', lastError = null, pendingFix = null;
-    // JSON input is shared with Beautify, Minify and Edit; CSV input is kept separately.
-    const draftKey = () => (dir === 'csv' ? 'sj-input' : 'sj-csv');
+    const draftKey = () => (dir === 'csv' ? 'sj-csvjson' : 'sj-csv');
 
     const setStatus = (kind, html) => { statusEl.className = 'status' + (kind ? ' ' + kind : ''); statusText.innerHTML = html; };
     const hideIssue = () => { issueEl.hidden = true; issueEl.innerHTML = ''; pendingFix = null; };
@@ -2395,6 +2391,7 @@
   else if (tool === 'edit') initEdit();
   else if (tool === 'jwt') initJwt();
   else if (tool === 'csv') initCsv();
+
 
   // Expose the pure functions for testing.
   const edit = (text, cmd) => runEdit(parseTree(text), cmd, true);
