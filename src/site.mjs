@@ -208,12 +208,16 @@ ${EDIT_EXAMPLES.map(([k, c]) => `        <button type="button" class="cmd-ex" da
 }
 
 // Tool pages: each section of text under the tool starts closed, so the tool stays the focus. Search engines
-// still read closed sections. A section that is already a list of questions (<details>) is left as it is.
-function collapseSections(html) {
+// still read closed sections. The sections are grouped under one heading (`title`), and their own headings
+// become h3. A section that is already a list of questions (<details>) is left as it is.
+function collapseSections(html, title) {
+  let grouped = false;
   return html.split(/(?=^<h2[\s>])/m).map((part) => {
     const m = /^<h2([^>]*)>([\s\S]*?)<\/h2>\s*([\s\S]*)$/.exec(part);
-    if (!m || m[3].startsWith('<details')) return part;
-    return `<details class="section"><summary><h2${m[1]}>${m[2]}</h2></summary>\n${m[3].trimEnd()}\n</details>\n\n`;
+    if (!m || m[3].startsWith('<details')) { grouped = false; return part; }
+    const head = grouped ? '' : `<h2>${title}</h2>\n`;
+    grouped = true;
+    return `${head}<details class="section"><summary><h3${m[1]}>${m[2]}</h3></summary>\n${m[3].trimEnd()}\n</details>\n\n`;
   }).join('').trim();
 }
 
@@ -304,7 +308,7 @@ ${page.tool === 'compare' ? compareTool(h, app) : page.tool === 'edit' ? editToo
 </main>
 
 <article class="prose wrap">
-${collapseSections(body.trim())}
+${collapseSections(body.trim(), h.usingTool)}
 </article>`;
   } else if (page.article) {
     const date = new Intl.DateTimeFormat(lang.hreflang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(UPDATED + 'T12:00:00Z'));
