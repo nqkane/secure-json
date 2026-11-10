@@ -3,13 +3,11 @@ title: Formater JSON: formatowanie i walidacja JSON online | Secure JSON
 description: Formatuj i sprawdzaj JSON online oraz automatycznie naprawiaj typowe błędy. Działa w całości w przeglądarce: Twoje dane nigdy nie są wysyłane, logowane ani zbierane. Za darmo.
 h1: Bezpieczny formater i walidator JSON. Formatuj, sprawdzaj i naprawiaj JSON bez wysyłania go gdziekolwiek.
 appName: Secure JSON Formater i walidator
-using: Jak sformatować JSON
+using: Jak działa formater i walidator
 -->
-<h2>Jak sformatować JSON</h2>
+<h2 id="validate">Jak sformatować i zwalidować JSON</h2>
 <p>Wklej JSON do pola Wejście, otwórz plik <code>.json</code> lub upuść go na pole. Sformatowany wynik pojawia się po prawej stronie na bieżąco. Wybierz wcięcie: 2 spacje, 4 spacje lub tabulatory, a potem skopiuj wynik albo pobierz go jako plik.</p>
 <p>Włącz <em>Sortuj klucze A–Z</em>, aby ułożyć klucze każdego obiektu alfabetycznie, na wszystkich poziomach. Dzięki temu dwa podobne dokumenty łatwiej czytać obok siebie, a do systemu kontroli wersji trafia stała kolejność.</p>
-
-<h2 id="validate">Jak zwalidować JSON</h2>
 <p>Formater jest też walidatorem JSON. Wklej swój JSON, a zostanie sprawdzony pod kątem zgodności ze standardem JSON już podczas pisania. Jeśli jest poprawny, pasek stanu pokaże <em>Poprawny JSON.</em> Jeśli nie, poda wiersz i kolumnę pierwszego błędu, wyróżni ten wiersz w edytorze i prostymi słowami wyjaśni, co jest nie tak.</p>
 <p>Ponieważ nic nie jest wysyłane, możesz bezpiecznie walidować JSON z hasłami, kluczami API, tokenami czy danymi klientów. <a href="@/json-minifier/">Minifikator</a>, <a href="@/json-editor/">edytor</a> i <a href="@/">porównywanie JSON</a> sprawdzają Twój JSON w ten sam sposób.</p>
 
@@ -18,7 +16,7 @@ using: Jak sformatować JSON
 <p>Automatyczna naprawa radzi sobie z najczęstszymi błędami: przecinkami na końcu i brakującymi przecinkami, pojedynczymi lub drukarskimi cudzysłowami, kluczami bez cudzysłowu, komentarzami, wartościami <code>True</code>/<code>False</code>/<code>None</code> z Pythona, <code>undefined</code> i <code>NaN</code>, złamaniami wiersza wewnątrz ciągów znaków, ścieżkami Windows z pojedynczymi ukośnikami odwrotnymi, liczbami takimi jak <code>.5</code> czy <code>007</code>, brakującymi nawiasami zamykającymi, formatem JSON Lines (jeden obiekt w wierszu) oraz kodem JavaScript, np. <code>const data =</code>, wokół JSON. Kliknij <em>Wypróbuj błędny JSON</em> powyżej, aby zobaczyć, jak to działa.</p>
 <h2>Czym jest JSON?</h2>
 <p>JSON (JavaScript Object Notation) to tekstowy format danych strukturalnych. Niemal każde webowe API wysyła i odbiera JSON, a wiele narzędzi używa go w plikach konfiguracyjnych. Dokument JSON składa się z sześciu rodzajów wartości: obiektów (<code>{}</code>), tablic (<code>[]</code>), ciągów znaków, liczb, <code>true</code>/<code>false</code> i <code>null</code>. Format jest zdefiniowany w <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
-<h2>Pytania o formatowanie JSON</h2>
+<h2>Pytania o formatowanie i walidację JSON</h2>
 <details>
   <summary>Czy moje dane są wysyłane na serwer?</summary>
   <p>Nie. Formatowanie, walidacja i naprawa odbywają się w Twojej przeglądarce dzięki JavaScriptowi i nie ma serwera, który mógłby odebrać Twój JSON. Możesz to sprawdzić samodzielnie: otwórz narzędzia deweloperskie przeglądarki na karcie Sieć (Network) i wklej coś albo odłącz się od internetu po załadowaniu strony. Narzędzie nadal działa. <a href="@/about/#privacy">Więcej o tym, jak Secure JSON chroni Twoje dane</a>.</p>

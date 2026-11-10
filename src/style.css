@@ -226,7 +226,7 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 /* Home page: the other tools */
 .tool-cards { margin-top: 2.5rem; }
 .tool-cards h2 { font-size: 1.35rem; margin: 0 0 .9rem; }
-.tool-cards ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .75rem; }
+.tool-cards ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .75rem; }
 .tool-cards a { display: flex; flex-direction: column; gap: .3rem; height: 100%; padding: .9rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; transition: border-color .15s; }
 .tool-cards a:hover { border-color: var(--cobalt); }
 .tool-cards strong { font-size: 1rem; }
