@@ -108,6 +108,9 @@ for (const l of LANGS) for (const p of PAGES) {
   if (en && c) for (const k of Object.keys(en.meta)) if (!c.meta[k]) problems.push(`src/content/${l.code}/${p.id}.html: missing "${k}:" at the top`);
   // Tool pages: "using:" is the heading over the closed guide sections (see collapseSections in site.mjs).
   if (p.tool && c && !c.meta.using) problems.push(`src/content/${l.code}/${p.id}.html: missing "using:" at the top`);
+  // Search results show about 160 characters of the description (Bing flags anything outside 25-160).
+  const dl = c?.meta.description ? [...c.meta.description].length : 0;
+  if (dl && (dl < 25 || dl > 160)) problems.push(`src/content/${l.code}/${p.id}.html: the description is ${dl} characters; keep it between 25 and 160`);
 }
 if (problems.length) stop('Build stopped: some translations are incomplete.');
 
