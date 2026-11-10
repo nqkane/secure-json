@@ -40,6 +40,13 @@ export const rel = (from, to) => '../'.repeat(from.split('/').filter(Boolean).le
 // A language's `app` strings as JavaScript source, to put into app.js in place of its
 // /*@STRINGS*/{}/*@END*/ marker (build.mjs, and the tests in test/).
 export const STRINGS_MARK = /\/\*@STRINGS\*\/\{\}\/\*@END\*\//;
+// The messages app.js gets for one language: that language's `app` texts, plus every language's
+// `langBar` (the bar suggesting the visitor's browser language is written in that language).
+// `all` maps language codes to their language files.
+export const appStrings = (all, code) => ({
+  ...all[code].app,
+  langBars: Object.fromEntries(Object.entries(all).map(([c, s]) => [c, s.langBar])),
+});
 export function toSource(v) {
   if (typeof v === 'function') return v.toString();
   if (Array.isArray(v)) return '[' + v.map(toSource).join(',') + ']';

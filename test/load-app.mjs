@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import en from '../src/i18n/en.mjs';
-import { STRINGS_MARK, toSource } from '../src/site.mjs';
+import { STRINGS_MARK, appStrings, toSource } from '../src/site.mjs';
 
 const memoryStorage = () => {
   const m = new Map();
@@ -11,7 +11,7 @@ const memoryStorage = () => {
 };
 
 export async function loadApp() {
-  const src = (await readFile(new URL('../src/app.js', import.meta.url), 'utf8')).replace(STRINGS_MARK, () => toSource(en.app));
+  const src = (await readFile(new URL('../src/app.js', import.meta.url), 'utf8')).replace(STRINGS_MARK, () => toSource(appStrings({ en }, 'en')));
   const noop = () => {};
   const document = {
     documentElement: { lang: 'en', dataset: {}, classList: { add: noop } },
@@ -24,7 +24,8 @@ export async function loadApp() {
     createElement: () => ({ setAttribute: noop, append: noop, style: {} }),
   };
   const window = { document, location: { hostname: 'localhost', protocol: 'http:', origin: 'http://localhost' },
-    localStorage: memoryStorage(), sessionStorage: memoryStorage(), performance: { getEntriesByType: () => [] } };
+    localStorage: memoryStorage(), sessionStorage: memoryStorage(), performance: { getEntriesByType: () => [] },
+    navigator: { languages: ['en-US'] } };
   window.window = window.self = window.top = window;
   vm.runInNewContext(src, window, { filename: 'src/app.js' });
   return window.SecureJSON;

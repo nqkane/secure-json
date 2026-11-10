@@ -331,6 +331,12 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
 .framed body > :not(.frame-notice) { display: none !important; }
 .framed .frame-notice { position: static; min-height: 100vh; padding: 35vh 1.5rem 0; font-size: 1.05rem; }
 
+/* Language suggestion (app.js): a small card in the corner, so it doesn't push the page down */
+.lang-bar { position: fixed; right: 1rem; bottom: 1rem; z-index: 25; display: flex; align-items: center; gap: .7rem; max-width: min(30rem, 100% - 2rem); padding: .6rem .6rem .6rem 1rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .14); font-size: .92rem; }
+.lang-bar .btn { white-space: nowrap; text-decoration: none; }
+.lang-bar-close { flex: none; width: 2rem; height: 2rem; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.lang-bar-close:hover { color: var(--ink); background: var(--paper); }
+@media (max-width: 480px) { .lang-bar { left: 1rem; right: 1rem; max-width: none; } }
 .toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: .55rem 1rem; border-radius: 8px; font-weight: 600; font-size: .9rem; z-index: 20; }
 
 /* Language menu in the header (a <details>, so it also works without JavaScript) */

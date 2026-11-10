@@ -61,6 +61,16 @@
    * from it. Fetch every range now, so no later request depends on what someone pastes. */
   try { ['400 1em "Fragment Mono"', '400 1em "Schibsted Grotesk"'].forEach((f) => document.fonts.load(f, 'AĀѠ')); } catch (e) { /* no font loading API */ }
 
+  // The site language (one of `codes`) for the browser's preferred languages, best first, such as
+  // ['de-CH', 'en']: the first one the site has, matched by its main part (pt-BR -> pt, zh-TW -> zh).
+  function pickLanguage(prefs, codes) {
+    for (const p of prefs) {
+      const base = String(p || '').toLowerCase().split('-')[0];
+      if (codes.includes(base)) return base;
+    }
+    return null;
+  }
+
   /* ---------- small helpers ---------- */
   const $ = (id) => document.getElementById(id);
   const store = {
@@ -1921,6 +1931,42 @@
     menu.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
   });
 
+  // Language suggestion: if the browser is set to one of the site's languages and this page is in another,
+  // a small bar (in the browser's language) offers this page in that language. It uses only the browser's
+  // own language setting (navigator.languages): no location lookup, nothing is sent anywhere.
+  // Not shown once the visitor has picked a language in the menu or in the bar, or closed the bar.
+  const current = (document.querySelector('.lang-menu a[aria-current]') || { dataset: {} }).dataset.lang;
+  const wanted = pickLanguage(navigator.languages || [navigator.language], Object.keys(S.langBars));
+  if (current && wanted && wanted !== current && !store.get('sj-lang') && !store.get('sj-lang-bar') && !framedCrossOrigin) {
+    const target = document.querySelector('.lang-menu a[data-lang="' + wanted + '"]');
+    const L = S.langBars[wanted];
+    if (target) {
+      const bar = document.createElement('div');
+      bar.className = 'lang-bar';
+      bar.lang = target.getAttribute('hreflang');
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', L.text);
+      bar.setAttribute('data-nosnippet', ''); // keep it out of Google's search snippets
+      const text = document.createElement('span');
+      text.textContent = L.text;
+      const open = document.createElement('a');
+      open.className = 'btn small';
+      open.href = target.getAttribute('href');
+      open.hreflang = target.getAttribute('hreflang');
+      open.textContent = L.open;
+      open.addEventListener('click', () => store.set('sj-lang', wanted));
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'lang-bar-close';
+      close.setAttribute('aria-label', L.close);
+      close.title = L.close;
+      close.textContent = '×';
+      close.addEventListener('click', () => { store.set('sj-lang-bar', '1'); bar.remove(); });
+      bar.append(text, open, close);
+      document.body.appendChild(bar);
+    }
+  }
+
   // Info tooltips: hover and keyboard focus are handled in CSS; a click or tap toggles it (for touch screens),
   // and a click elsewhere or Esc closes it.
   document.querySelectorAll('.info-tip').forEach((btn) => {
@@ -1939,5 +1985,5 @@
   // Expose the pure functions for testing.
   const edit = (text, cmd) => runEdit(parseTree(text), cmd, true);
   const diff = (a, b) => { const rows = [], changes = []; merge(exactValue(a), exactValue(b), true, true, '$', 0, '', '', '', rows, changes); return changes; };
-  window.SecureJSON = { diff, validate, minify, beautify, sortJSON, exactValue, numKey, toText, parseJSON, repair, classify, fixSummary, edit };
+  window.SecureJSON = { pickLanguage, diff, validate, minify, beautify, sortJSON, exactValue, numKey, toText, parseJSON, repair, classify, fixSummary, edit };
 })();

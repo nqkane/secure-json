@@ -1,5 +1,10 @@
 // 简体中文
 export default {
+  langBar: {
+    text: '本页面也有简体中文版本。',
+    open: '阅读中文版',
+    close: '关闭',
+  },
   html: {
     skip: '跳到工具',
     homeAria: 'Secure JSON 首页',

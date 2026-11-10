@@ -6,7 +6,7 @@ import { transform } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { LANGS as ALL_LANGS, PAGES, SITE, UPDATED, parseContent, renderPage, toSource, STRINGS_MARK } from './src/site.mjs';
+import { LANGS as ALL_LANGS, PAGES, SITE, UPDATED, parseContent, renderPage, toSource, appStrings, STRINGS_MARK } from './src/site.mjs';
 
 const OUT = 'dist';
 const DEV = process.argv.includes('--dev');
@@ -118,7 +118,7 @@ const appSrc = await readFile('src/app.js', 'utf8');
 const MARK = STRINGS_MARK;
 if (!MARK.test(appSrc)) stop('Build stopped: the /*@STRINGS*/{}/*@END*/ marker is missing from src/app.js.');
 for (const l of LANGS) {
-  const code = appSrc.replace(MARK, () => toSource(strings[l.code].app));
+  const code = appSrc.replace(MARK, () => toSource(appStrings(strings, l.code)));
   checkJs(code, `app.js (${l.code})`);
   files.set(l.dir + 'app.js', code);
   for (const p of PAGES) {

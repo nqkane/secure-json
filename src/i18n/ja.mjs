@@ -1,5 +1,10 @@
 // 日本語
 export default {
+  langBar: {
+    text: 'このページは日本語でもご覧いただけます。',
+    open: '日本語で読む',
+    close: '閉じる',
+  },
   html: {
     skip: 'ツールへ移動',
     homeAria: 'Secure JSON ホーム',

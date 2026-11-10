@@ -1,5 +1,10 @@
 // Deutsch
 export default {
+  langBar: {
+    text: 'Diese Seite gibt es auch auf Deutsch.',
+    open: 'Auf Deutsch lesen',
+    close: 'Schließen',
+  },
   html: {
     skip: 'Zum Tool springen',
     homeAria: 'Secure JSON Startseite',

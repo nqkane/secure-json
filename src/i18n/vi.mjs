@@ -1,5 +1,10 @@
 // Tiếng Việt
 export default {
+  langBar: {
+    text: 'Trang này cũng có bằng tiếng Việt.',
+    open: 'Đọc bằng tiếng Việt',
+    close: 'Đóng',
+  },
   html: {
     skip: 'Chuyển đến công cụ',
     homeAria: 'Trang chủ Secure JSON',

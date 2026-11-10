@@ -40,7 +40,14 @@ have their own folder:
 
 Every page has a language menu (globe button in the header). Choosing a language saves it in the
 visitor's browser (`localStorage` key `sj-lang`, nothing is sent anywhere); English pages then send
-returning visitors to their saved language. Each page lists its translations with `hreflang` tags,
+returning visitors to their saved language.
+
+Visitors whose browser is set to one of the site's languages, on a page in another language, see a small
+card in the corner offering the page in their language (`langBar` in `src/i18n/<lang>.mjs`, written in
+that language). It reads only the browser's language setting (`navigator.languages`), never the
+location, and sends nothing. It doesn't appear once a language has been picked in the menu or in the
+card, or the card has been closed (`localStorage` key `sj-lang-bar`). Closing it doesn't redirect
+anything; it just stops the suggestion. Google is told not to use its text in snippets (`data-nosnippet`). Each page lists its translations with `hreflang` tags,
 and `sitemap.xml` lists them as alternates, so Google shows people the right language.
 
 The translated privacy pages say that the English version prevails if the translations differ.

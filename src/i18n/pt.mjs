@@ -1,5 +1,10 @@
 // Português (Brasil). Same keys as en.mjs.
 export default {
+  langBar: {
+    text: 'Esta página também está disponível em português.',
+    open: 'Ler em português',
+    close: 'Fechar',
+  },
   html: {
     skip: 'Ir para a ferramenta',
     homeAria: 'Página inicial do Secure JSON',
