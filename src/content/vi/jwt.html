@@ -1,0 +1,59 @@
+<!--
+title: Giải mã JWT online: đọc JSON Web Token | Secure JSON
+description: Giải mã JWT online để đọc header, payload và các claim, với thời hạn hiển thị theo múi giờ của bạn. Token được giải mã trong trình duyệt: không bao giờ bị tải lên, ghi log hay lưu lại.
+h1: Công cụ giải mã JWT an toàn. Đọc header, payload và thời hạn của token mà không gửi nó đi đâu cả.
+appName: Secure JSON – Giải mã JWT
+using: Cách công cụ giải mã JWT hoạt động
+-->
+<h2>Cách giải mã JWT</h2>
+<p>Dán token vào ô nhập. Tiền tố <code>Bearer </code>, dấu ngoặc kép và dấu xuống dòng được tự động loại bỏ. Header và payload hiện ra dưới dạng JSON đã định dạng ngay khi bạn gõ, kèm danh sách các claim chuẩn bên dưới. Các thời điểm như <code>exp</code> và <code>iat</code> được hiển thị thành ngày giờ theo múi giờ của bạn, và dòng trạng thái cho biết token đã hết hạn hay chưa.</p>
+<p>Token không bao giờ được lưu, kể cả trong tab này, và không có gì được gửi đi đâu. Đóng hoặc tải lại trang là token biến mất.</p>
+
+<h2>Bên trong một JWT có gì</h2>
+<p>JSON Web Token (<a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519</a>) gồm ba phần ngăn cách bởi dấu chấm: <code>header.payload.signature</code>. Header và payload là JSON được mã hóa base64url để vừa với URL hoặc header HTTP. Chúng chỉ được mã hóa ký tự, không được mã hóa bảo mật: ai có token cũng đọc được.</p>
+<ul>
+  <li><strong>Header</strong>: cách token được ký, chẳng hạn <code>"alg": "HS256"</code> hoặc <code>"RS256"</code>, thường kèm ID khóa (<code>kid</code>).</li>
+  <li><strong>Payload</strong>: các claim, chẳng hạn người dùng là ai, ai phát hành token và khi nào token hết hạn.</li>
+  <li><strong>Chữ ký</strong>: chứng minh header và payload không bị thay đổi. Chỉ người có khóa bí mật hoặc khóa riêng mới tạo được.</li>
+</ul>
+
+<h2>Các claim chuẩn</h2>
+<table>
+  <thead><tr><th>Claim</th><th>Ý nghĩa</th></tr></thead>
+  <tbody>
+    <tr><td><code>iss</code></td><td>Bên phát hành: ai tạo ra token, thường là URL của máy chủ đăng nhập.</td></tr>
+    <tr><td><code>sub</code></td><td>Chủ thể: token nói về ai, thường là ID người dùng.</td></tr>
+    <tr><td><code>aud</code></td><td>Đối tượng nhận: dịch vụ mà token dành cho.</td></tr>
+    <tr><td><code>exp</code></td><td>Hết hạn: sau thời điểm này, token phải bị từ chối.</td></tr>
+    <tr><td><code>nbf</code></td><td>Có hiệu lực từ: trước thời điểm này, token phải bị từ chối.</td></tr>
+    <tr><td><code>iat</code></td><td>Phát hành lúc: thời điểm token được tạo.</td></tr>
+    <tr><td><code>jti</code></td><td>ID token: một ID duy nhất, dùng để ngăn token bị dùng lại.</td></tr>
+  </tbody>
+</table>
+<p>Thời điểm được tính bằng số giây kể từ ngày 1 tháng 1 năm 1970 (UTC). Công cụ hiển thị chúng thành ngày giờ và cho biết đã bao lâu hoặc còn bao lâu nữa.</p>
+
+<h2>Vì sao nên giải mã token ngay trong trình duyệt</h2>
+<p>JWT là một mật khẩu chừng nào nó còn hiệu lực: ai có nó đều có thể gọi API dưới danh nghĩa người dùng đó. Dán một token còn hiệu lực vào công cụ giải mã online gửi nó lên máy chủ là trao quyền truy cập đó cho người khác. Secure JSON giải mã token bằng JavaScript ngay trên thiết bị của bạn. Không có máy chủ nào có thể nhận nó, và bạn có thể tự kiểm tra trong công cụ dành cho nhà phát triển của trình duyệt (tab Network).</p>
+<p>Sau khi đọc payload, bạn có thể dán nó vào công cụ <a href="@/json-beautifier/">định dạng JSON</a> hoặc <a href="@/">so sánh</a> với payload của token khác.</p>
+
+<h2>Câu hỏi về giải mã JWT</h2>
+<details>
+  <summary>Token của tôi có bị gửi lên máy chủ không?</summary>
+  <p>Không. Token được giải mã trong trình duyệt của bạn và không bao giờ bị tải lên, ghi log hay lưu lại, kể cả trong bộ nhớ của tab này. <a href="@/about/#privacy">Cách Secure JSON bảo vệ dữ liệu của bạn</a>.</p>
+</details>
+<details>
+  <summary>Công cụ có kiểm tra chữ ký không?</summary>
+  <p>Không. Giải mã chỉ đọc header và payload, việc mà ai cũng làm được. Token có đáng tin hay không phụ thuộc vào chữ ký, và máy chủ của bạn phải kiểm tra nó bằng khóa bí mật hoặc khóa công khai. Đừng bao giờ tin một token chỉ vì nó giải mã được.</p>
+</details>
+<details>
+  <summary>Vì sao công cụ báo token đã hết hạn?</summary>
+  <p>Claim <code>exp</code> sớm hơn đồng hồ trên thiết bị của bạn. Access token thường chỉ có hiệu lực từ 5 đến 60 phút. Nếu token lẽ ra vẫn còn hiệu lực, hãy kiểm tra ngày giờ trên máy tính của bạn.</p>
+</details>
+<details>
+  <summary>Có giải mã được token mã hóa (JWE) không?</summary>
+  <p>Không. Token mã hóa có năm phần thay vì ba, và chỉ người có khóa mới đọc được nội dung. Công cụ sẽ báo cho bạn khi token được mã hóa.</p>
+</details>
+<details>
+  <summary>alg "none" nghĩa là gì?</summary>
+  <p>Token không có chữ ký, nên ai cũng có thể tự viết ra nó. Máy chủ nên từ chối những token như vậy, và công cụ sẽ cảnh báo bạn khi gặp.</p>
+</details>

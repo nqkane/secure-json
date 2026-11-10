@@ -1,0 +1,59 @@
+<!--
+title: Décodeur JWT : décoder un JSON Web Token en ligne | Secure JSON
+description: Décodez un JWT en ligne et lisez son en-tête, son payload et ses claims, avec les dates d’expiration dans votre fuseau horaire. Le jeton est décodé dans votre navigateur : jamais envoyé, journalisé ni enregistré.
+h1: Le décodeur JWT sécurisé. Lisez l’en-tête, le payload et la date d’expiration d’un jeton sans l’envoyer nulle part.
+appName: Secure JSON – Décodeur JWT
+using: Comment fonctionne le décodeur JWT
+-->
+<h2>Comment décoder un JWT</h2>
+<p>Collez le jeton dans la zone. Le préfixe <code>Bearer </code>, les guillemets et les retours à la ligne sont retirés pour vous. L’en-tête et le payload s’affichent en JSON formaté au fil de la saisie, avec les claims standard en dessous. Les dates comme <code>exp</code> et <code>iat</code> sont affichées dans votre fuseau horaire, et la barre d’état vous dit si le jeton a expiré.</p>
+<p>Le jeton n’est jamais enregistré, même pas pour cet onglet, et rien n’est envoyé nulle part. Fermez ou rechargez la page : il a disparu.</p>
+
+<h2>Ce que contient un JWT</h2>
+<p>Un JSON Web Token (<a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519</a>) se compose de trois parties séparées par des points : <code>header.payload.signature</code>. L’en-tête et le payload sont du JSON encodé en base64url pour tenir dans une URL ou un en-tête HTTP. Ils sont encodés, pas chiffrés : quiconque possède le jeton peut les lire.</p>
+<ul>
+  <li><strong>En-tête</strong> : la façon dont le jeton est signé, par exemple <code>"alg": "HS256"</code> ou <code>"RS256"</code>, souvent avec un identifiant de clé (<code>kid</code>).</li>
+  <li><strong>Payload</strong> : les claims, comme l’identité de l’utilisateur, l’émetteur du jeton et sa date d’expiration.</li>
+  <li><strong>Signature</strong> : prouve que l’en-tête et le payload n’ont pas été modifiés. Seul le détenteur du secret ou de la clé privée peut la produire.</li>
+</ul>
+
+<h2>Claims standard</h2>
+<table>
+  <thead><tr><th>Claim</th><th>Signification</th></tr></thead>
+  <tbody>
+    <tr><td><code>iss</code></td><td>Émetteur : qui a créé le jeton, en général l’URL du serveur de connexion.</td></tr>
+    <tr><td><code>sub</code></td><td>Sujet : la personne concernée par le jeton, en général un identifiant d’utilisateur.</td></tr>
+    <tr><td><code>aud</code></td><td>Audience : le service auquel le jeton est destiné.</td></tr>
+    <tr><td><code>exp</code></td><td>Expiration : après cette date, le jeton doit être refusé.</td></tr>
+    <tr><td><code>nbf</code></td><td>Pas avant : avant cette date, le jeton doit être refusé.</td></tr>
+    <tr><td><code>iat</code></td><td>Émis le : la date de création du jeton.</td></tr>
+    <tr><td><code>jti</code></td><td>ID du jeton : un identifiant unique, qui sert à empêcher la réutilisation d’un jeton.</td></tr>
+  </tbody>
+</table>
+<p>Les dates sont exprimées en secondes depuis le 1er janvier 1970 (UTC). Le décodeur les affiche en clair et vous indique depuis combien de temps ou dans combien de temps.</p>
+
+<h2>Pourquoi décoder les jetons dans votre navigateur</h2>
+<p>Un JWT est un mot de passe tant qu’il est valide : quiconque le possède peut appeler l’API au nom de cet utilisateur. Coller un jeton actif dans un décodeur en ligne qui l’envoie à un serveur, c’est donner cet accès à quelqu’un d’autre. Secure JSON décode le jeton avec JavaScript sur votre propre appareil. Aucun serveur ne peut le recevoir, et vous pouvez le vérifier dans les outils de développement de votre navigateur (onglet Réseau).</p>
+<p>Une fois le payload lu, vous pouvez le coller dans le <a href="@/json-beautifier/">formateur JSON</a> ou le <a href="@/">comparer</a> au payload d’un autre jeton.</p>
+
+<h2>Questions sur le décodeur JWT</h2>
+<details>
+  <summary>Mon jeton est-il envoyé à un serveur ?</summary>
+  <p>Non. Le jeton est décodé dans votre navigateur et n’est jamais envoyé, journalisé ni enregistré, même pas dans le stockage de cet onglet. <a href="@/about/#privacy">Comment Secure JSON protège vos données</a>.</p>
+</details>
+<details>
+  <summary>Vérifie-t-il la signature ?</summary>
+  <p>Non. Le décodage ne fait que lire l’en-tête et le payload, ce que tout le monde peut faire. La confiance qu’on peut accorder à un jeton dépend de sa signature, que votre serveur doit vérifier avec le secret ou la clé publique. Ne faites jamais confiance à un jeton simplement parce qu’il se décode.</p>
+</details>
+<details>
+  <summary>Pourquoi est-il indiqué que le jeton a expiré ?</summary>
+  <p>Le claim <code>exp</code> est antérieur à l’heure de votre appareil. Les jetons d’accès ne durent souvent que 5 à 60 minutes. Si le jeton devrait encore être valide, vérifiez la date et l’heure de votre ordinateur.</p>
+</details>
+<details>
+  <summary>Peut-il décoder les jetons chiffrés (JWE) ?</summary>
+  <p>Non. Un jeton chiffré compte cinq parties au lieu de trois, et seul le détenteur de la clé peut lire son contenu. Le décodeur vous indique quand un jeton est chiffré.</p>
+</details>
+<details>
+  <summary>Que signifie alg « none » ?</summary>
+  <p>Le jeton n’a pas de signature : n’importe qui a pu l’écrire. Les serveurs devraient refuser ces jetons, et le décodeur vous avertit quand il en voit un.</p>
+</details>

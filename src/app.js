@@ -1,7 +1,7 @@
 /*! Secure JSON | Copyright (c) 2026 Secure JSON, https://securejson.com | All rights reserved.
  * Proprietary: copying, hosting or redistributing this code without written permission is not allowed. */
 /* All processing happens locally in the browser.
- * Each tool page sets <body data-tool="beautify|minify|compare">; this script wires up that tool. */
+ * Each tool page sets <body data-tool="beautify|minify|compare|edit|jwt">; this script wires up that tool. */
 (() => {
   'use strict';
 
@@ -1892,6 +1892,131 @@
     check();
   }
 
+  /* ---------- JWT decoder ----------
+   * Reads a JSON Web Token's header and payload (base64url-encoded JSON). It doesn't check the signature,
+   * and the token is never stored, not even for this tab: tokens are passwords. */
+  function fromBase64url(s) {
+    if (!/^[A-Za-z0-9_-]*={0,2}$/.test(s)) return null;
+    s = s.replace(/=+$/, '').replace(/-/g, '+').replace(/_/g, '/');
+    if (s.length % 4 === 1) return null;
+    try {
+      const bin = atob(s + '='.repeat((4 - (s.length % 4)) % 4));
+      return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+    } catch (e) { return undefined; } // undefined: decoded, but not UTF-8 text
+  }
+  // Token text -> { header, payload, signature, alg } or { error: { key, part?, vars? } }.
+  // header/payload: { text (pretty JSON or plain text), value (parsed, or null), json (bool) }.
+  function decodeJwt(raw) {
+    let s = raw.trim().replace(/^bearer\s+/i, '').replace(/^(["'])(.*)\1$/s, '$2').replace(/\s+/g, '');
+    if (!s) return { empty: true };
+    const parts = s.split('.');
+    if (parts.length === 5) return { error: { key: 'jwe' } };
+    if (parts.length !== 3) return { error: { key: 'parts', vars: { n: parts.length } } };
+    const read = (seg, part) => {
+      const text = fromBase64url(seg);
+      if (text === null) return { error: { key: 'b64', part } };
+      if (text === undefined) return { error: { key: 'utf8', part } };
+      try { validate(text); } catch (e) {
+        if (part === 'header') return { error: { key: 'json', part, vars: { msg: esc(e && e.msg ? e.msg : '') } } };
+        return { text, value: null, json: false };
+      }
+      return { text: beautify(text, '  '), value: JSON.parse(text), json: true };
+    };
+    const header = read(parts[0], 'header');
+    if (header.error) return header;
+    if (!isObj(header.value)) return { error: { key: 'notObject', part: 'header' } };
+    const payload = read(parts[1], 'payload');
+    if (payload.error) return payload;
+    if (parts[2] && !/^[A-Za-z0-9_-]+={0,2}$/.test(parts[2])) return { error: { key: 'b64', part: 'signature' } };
+    return { header, payload, signature: parts[2], alg: typeof header.value.alg === 'string' ? header.value.alg : '' };
+  }
+
+  const JWT_TIMES = ['exp', 'nbf', 'iat', 'auth_time'];
+  const JWT_CLAIMS = ['iss', 'sub', 'aud', 'exp', 'nbf', 'iat', 'jti'];
+  const JWT_SAMPLE_SIG = 'kR3v1Yx9_Qm2sTzP0aLwH7uD4nE6cJ8bVfG5iO1yXqU';
+  function initJwt() {
+    const input = $('token'), out = $('jwtOut');
+    const statusEl = $('status'), statusText = $('statusText');
+    const setStatus = (kind, html) => { statusEl.className = 'status' + (kind ? ' ' + kind : ''); statusText.innerHTML = html; };
+    const J = (key, vars) => t('jwt.' + key, vars);
+    const dtf = new Intl.DateTimeFormat(LANG, { dateStyle: 'medium', timeStyle: 'long' });
+    const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: 'auto' });
+    const relTime = (sec) => {
+      const d = sec - Date.now() / 1000, a = Math.abs(d);
+      const [unit, size] = a < 60 ? ['second', 1] : a < 3600 ? ['minute', 60] : a < 86400 ? ['hour', 3600] : a < 2592000 ? ['day', 86400] : a < 31536000 ? ['month', 2592000] : ['year', 31536000];
+      return rtf.format(Math.round(d / size), unit);
+    };
+    const when = (sec) => esc(dtf.format(new Date(sec * 1000))) + ' (' + esc(relTime(sec)) + ')';
+    const isTime = (v) => typeof v === 'number' && isFinite(v) && v > 0 && v < 1e11;
+    let copies = {};
+
+    function part(name, label, body, extra) {
+      return '<section class="jwt-part jwt-' + name + '"><div class="jwt-head"><span class="jwt-title">' + label + '</span>' +
+        (extra || '') + (copies[name] !== undefined ? '<button type="button" class="btn small ghost" data-copy="' + name + '">' + esc(J('copy')) + '</button>' : '') +
+        '</div>' + body + '</section>';
+    }
+    function claimsTable(v) {
+      const rows = JWT_CLAIMS.filter((k) => v[k] !== undefined).map((k) => {
+        const val = v[k];
+        const shown = isTime(val) ? when(val) : esc(typeof val === 'string' ? val : JSON.stringify(val));
+        return '<tr><th scope="row"><code>' + k + '</code> ' + esc(J('c.' + k)) + '</th><td>' + shown + '</td></tr>';
+      });
+      return rows.length ? '<table class="claims"><tbody>' + rows.join('') + '</tbody></table>' : '';
+    }
+
+    function run() {
+      const raw = input.value;
+      const r = raw.length > 2e5 ? { error: { key: 'tooLarge' } } : decodeJwt(raw);
+      copies = {};
+      if (r.empty) { out.innerHTML = '<p class="jwt-empty">' + esc(J('emptyOut')) + '</p>'; setStatus('', J('start')); return; }
+      if (r.error) {
+        out.innerHTML = '<p class="jwt-empty">' + esc(J('emptyOut')) + '</p>';
+        const msg = J('e.' + r.error.key, r.error.vars);
+        setStatus('bad', r.error.part ? t('labelTitle', { label: '<strong>' + esc(J(r.error.part)) + '</strong>', title: msg }) : msg);
+        return;
+      }
+      copies = { header: r.header.text, payload: r.payload.text };
+      const code = (p) => '<pre class="jwt-code">' + (p.json ? highlight(p.text) : esc(p.text)) + '</pre>';
+      const alg = r.alg ? '<span class="meta">' + esc(r.alg) + '</span>' : '';
+      const unsigned = !r.signature || r.alg.toLowerCase() === 'none';
+      let html = part('header', esc(J('header')), code(r.header), alg);
+      html += part('payload', esc(J('payload')), (r.payload.json ? '' : '<p class="jwt-note">' + esc(J('notJson')) + '</p>') + code(r.payload) + (r.payload.json && isObj(r.payload.value) ? claimsTable(r.payload.value) : ''));
+      html += part('signature', esc(J('signature')), unsigned ? '<p class="jwt-note warn">' + esc(J('unsigned')) + '</p>'
+        : '<pre class="jwt-code jwt-sig">' + esc(r.signature) + '</pre><p class="jwt-note">' + esc(J('notVerified')) + '</p>');
+      out.innerHTML = html;
+
+      // Status: the token's time window, judged by this device's clock.
+      const v = r.payload.json && isObj(r.payload.value) ? r.payload.value : {};
+      const now = Date.now() / 1000;
+      const bits = ['<strong>' + esc(J('decoded')) + '</strong>'];
+      let kind = 'ok';
+      if (isTime(v.nbf) && v.nbf > now) { bits.push(J('notYet', { date: when(v.nbf) })); kind = 'warn'; }
+      if (isTime(v.exp)) {
+        if (v.exp <= now) { bits.push(J('expired', { date: when(v.exp) })); kind = 'bad'; }
+        else bits.push(J('expires', { date: when(v.exp) }));
+      } else if (r.payload.json) bits.push(esc(J('noExp')));
+      if (unsigned) { bits.push(esc(J('unsignedShort'))); if (kind === 'ok') kind = 'warn'; }
+      setStatus(kind, bits.join(' '));
+    }
+
+    out.addEventListener('click', async (e) => {
+      const b = e.target.closest('button[data-copy]');
+      if (b && copies[b.dataset.copy] !== undefined) toast(t((await copyText(copies[b.dataset.copy])) ? 'copied' : 'copyFail'));
+    });
+    input.addEventListener('input', run);
+    $('jwtSampleBtn').addEventListener('click', () => {
+      const enc = (o) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+      const now = Math.floor(Date.now() / 1000);
+      input.value = enc({ alg: 'HS256', typ: 'JWT' }) + '.' + enc({
+        iss: 'https://auth.example.com', sub: 'user-4821', aud: 'api.example.com', name: 'Ana Souza', email: 'ana@example.com',
+        roles: ['admin', 'billing'], iat: now - 600, exp: now + 3000, jti: 'a1b2c3d4',
+      }) + '.' + JWT_SAMPLE_SIG;
+      run();
+    });
+    $('jwtClearBtn').addEventListener('click', () => { input.value = ''; run(); input.focus(); });
+    run();
+  }
+
   /* ---------- opened from disk (file://): make folder links open the page inside ----------
    * Web servers turn "json-minifier/" into "json-minifier/index.html"; browsers reading local files don't. */
   const IS_FILE = location.protocol === 'file:';
@@ -1981,9 +2106,10 @@
   if (tool === 'beautify' || tool === 'minify') initFormat(tool);
   else if (tool === 'compare') initCompare();
   else if (tool === 'edit') initEdit();
+  else if (tool === 'jwt') initJwt();
 
   // Expose the pure functions for testing.
   const edit = (text, cmd) => runEdit(parseTree(text), cmd, true);
   const diff = (a, b) => { const rows = [], changes = []; merge(exactValue(a), exactValue(b), true, true, '$', 0, '', '', '', rows, changes); return changes; };
-  window.SecureJSON = { pickLanguage, diff, validate, minify, beautify, sortJSON, exactValue, numKey, toText, parseJSON, repair, classify, fixSummary, edit };
+  window.SecureJSON = { pickLanguage, diff, validate, minify, beautify, sortJSON, exactValue, numKey, toText, parseJSON, repair, classify, fixSummary, edit, decodeJwt };
 })();

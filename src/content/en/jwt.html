@@ -1,0 +1,59 @@
+<!--
+title: JWT Decoder: Decode JSON Web Tokens Online | Secure JSON
+description: Decode a JWT online and read its header, payload and claims, with expiry dates in your own time zone. The token is decoded in your browser: never uploaded, logged or saved.
+h1: The secure JWT decoder. Read a token's header, payload and expiry time without sending it anywhere.
+appName: Secure JSON JWT Decoder
+using: How the JWT decoder works
+-->
+<h2>How to decode a JWT</h2>
+<p>Paste the token into the box. The <code>Bearer </code> prefix, quotes and line breaks are removed for you. The header and payload appear as formatted JSON as you type, with the standard claims listed below them. Times such as <code>exp</code> and <code>iat</code> are shown as dates in your own time zone, and the status line tells you whether the token has expired.</p>
+<p>The token is never saved, not even for this tab, and nothing is sent anywhere. Close or reload the page and it is gone.</p>
+
+<h2>What is inside a JWT</h2>
+<p>A JSON Web Token (<a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519</a>) is three parts separated by dots: <code>header.payload.signature</code>. The header and payload are JSON, encoded with base64url so they fit in a URL or an HTTP header. They are encoded, not encrypted: anyone who has the token can read them.</p>
+<ul>
+  <li><strong>Header</strong>: how the token is signed, such as <code>"alg": "HS256"</code> or <code>"RS256"</code>, and often a key ID (<code>kid</code>).</li>
+  <li><strong>Payload</strong>: the claims, such as who the user is, who issued the token and when it expires.</li>
+  <li><strong>Signature</strong>: proves the header and payload haven't been changed. Only someone with the secret or private key can make it.</li>
+</ul>
+
+<h2>Standard claims</h2>
+<table>
+  <thead><tr><th>Claim</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>iss</code></td><td>Issuer: who created the token, usually the login server's URL.</td></tr>
+    <tr><td><code>sub</code></td><td>Subject: who the token is about, usually a user ID.</td></tr>
+    <tr><td><code>aud</code></td><td>Audience: the service the token is meant for.</td></tr>
+    <tr><td><code>exp</code></td><td>Expires: after this time the token must be refused.</td></tr>
+    <tr><td><code>nbf</code></td><td>Not before: the token must be refused before this time.</td></tr>
+    <tr><td><code>iat</code></td><td>Issued at: when the token was created.</td></tr>
+    <tr><td><code>jti</code></td><td>Token ID: a unique ID, used to stop a token from being reused.</td></tr>
+  </tbody>
+</table>
+<p>Times are in seconds since 1 January 1970 (UTC). The decoder shows them as dates, and tells you how long ago or how soon each one is.</p>
+
+<h2>Why decode tokens in your browser</h2>
+<p>A JWT is a password for as long as it is valid: anyone who has it can call the API as that user. Pasting a live token into an online decoder that sends it to a server hands that access to someone else. Secure JSON decodes the token with JavaScript on your own device. There is no server that could receive it, and you can check this in your browser's developer tools (Network tab).</p>
+<p>Once you've read the payload, you can paste it into the <a href="@/json-beautifier/">JSON beautifier</a> or <a href="@/">compare</a> it with another token's payload.</p>
+
+<h2>JWT decoder FAQ</h2>
+<details>
+  <summary>Is my token sent to a server?</summary>
+  <p>No. The token is decoded in your browser, and it is never uploaded, logged or saved, not even in this tab's storage. <a href="@/about/#privacy">How Secure JSON protects your data</a>.</p>
+</details>
+<details>
+  <summary>Does it check the signature?</summary>
+  <p>No. Decoding only reads the header and payload, and anyone can do that. Whether a token can be trusted depends on its signature, which your server must check with the secret or public key. Never trust a token just because it decodes.</p>
+</details>
+<details>
+  <summary>Why does it say the token has expired?</summary>
+  <p>The <code>exp</code> claim is earlier than your device's clock. Access tokens often last only 5 to 60 minutes. If the token should still be valid, check your computer's date and time.</p>
+</details>
+<details>
+  <summary>Can it decode encrypted tokens (JWE)?</summary>
+  <p>No. An encrypted token has five parts instead of three, and only the holder of the key can read its contents. The decoder tells you when a token is encrypted.</p>
+</details>
+<details>
+  <summary>What does alg "none" mean?</summary>
+  <p>The token has no signature, so anyone could have written it. Servers should refuse such tokens, and the decoder warns you when it sees one.</p>
+</details>

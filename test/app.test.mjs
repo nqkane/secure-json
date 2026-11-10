@@ -158,3 +158,42 @@ test('pickLanguage picks the first browser language the site has', () => {
   assert.equal(A.pickLanguage([], codes), null);
   assert.equal(A.pickLanguage([undefined], codes), null);
 });
+
+// JWT decoder. Tokens built here: base64url of JSON, plus a fake signature.
+const b64u = (s) => Buffer.from(s, 'utf8').toString('base64url');
+const jwt = (h, p, sig = 'c2lnbmF0dXJl') => b64u(typeof h === 'string' ? h : JSON.stringify(h)) + '.' + b64u(typeof p === 'string' ? p : JSON.stringify(p)) + '.' + sig;
+const plain = (v) => JSON.parse(JSON.stringify(v));
+
+test('decodeJwt reads the header and payload, and keeps big numbers exact', () => {
+  const tok = jwt({ alg: 'HS256', typ: 'JWT' }, `{"sub":"ä-1","id":${BIG},"exp":1700000000}`);
+  for (const input of [tok, '  Bearer ' + tok + '\n', `"${tok}"`, tok.slice(0, 20) + '\n' + tok.slice(20)]) {
+    const r = A.decodeJwt(input);
+    assert.equal(r.error, undefined, input);
+    assert.equal(r.alg, 'HS256');
+    assert.equal(r.signature, 'c2lnbmF0dXJl');
+    assert.deepEqual(plain(r.header.value), { alg: 'HS256', typ: 'JWT' });
+    assert.equal(r.payload.json, true);
+    assert.equal(r.payload.text, `{\n  "sub": "ä-1",\n  "id": ${BIG},\n  "exp": 1700000000\n}`);
+  }
+});
+
+test('decodeJwt explains tokens it cannot read', () => {
+  const code = (s) => { const r = A.decodeJwt(s); return r.error && [r.error.key, r.error.part || '']; };
+  assert.deepEqual(plain(A.decodeJwt('  ')), { empty: true });
+  assert.deepEqual(code('abc.def'), ['parts', '']);
+  assert.deepEqual(code('a.b.c.d.e'), ['jwe', '']);
+  assert.deepEqual(code('a+b.e30.x'), ['b64', 'header']);
+  assert.deepEqual(code(b64u('{"alg":') + '.e30.x'), ['json', 'header']);
+  assert.deepEqual(code(b64u('[1]') + '.e30.x'), ['notObject', 'header']);
+  assert.deepEqual(code(Buffer.from([0xff, 0xfe]).toString('base64url') + '.e30.x'), ['utf8', 'header']);
+  assert.deepEqual(code(jwt({ alg: 'HS256' }, {}, 'bad sig!')), ['b64', 'signature']);
+});
+
+test('decodeJwt shows a non-JSON payload as text, and accepts unsigned tokens', () => {
+  const r = A.decodeJwt(jwt({ alg: 'none' }, 'hello', ''));
+  assert.equal(r.error, undefined);
+  assert.equal(r.payload.json, false);
+  assert.equal(r.payload.text, 'hello');
+  assert.equal(r.signature, '');
+  assert.equal(r.alg, 'none');
+});
