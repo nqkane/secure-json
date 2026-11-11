@@ -1,0 +1,45 @@
+<!--
+title: Conversor de JSON para YAML: converta JSON em YAML e YAML em JSON online | Secure JSON
+description: Converta JSON em YAML para arquivos de configuração, e YAML de volta em JSON. Para Kubernetes, Docker Compose e CI. Seus dados não saem do navegador.
+h1: O conversor de JSON para YAML seguro. Transforme JSON em YAML, e YAML de volta em JSON, sem enviar nada a lugar nenhum.
+appName: Secure JSON – Conversor de JSON para YAML
+using: Como funciona o conversor de JSON para YAML
+-->
+<h2>Como converter JSON em YAML</h2>
+<p>Escolha <em>JSON → YAML</em> e cole seu JSON, abra um arquivo <code>.json</code> ou solte-o na caixa. O YAML aparece à direita enquanto você digita. Copie-o, ou baixe-o como arquivo <code>.yaml</code>.</p>
+<p>As chaves ficam na mesma ordem e os números são copiados exatamente como estão escritos. O texto só vai entre aspas quando é preciso: valores como <code>"yes"</code>, <code>"1.0"</code> ou <code>"2026-03-14"</code> ficam entre aspas para que nenhum leitor de YAML os confunda com true, um número ou uma data. Texto com quebras de linha vira um bloco <code>|</code> fácil de ler.</p>
+<p>Seu JSON é verificado primeiro. Se tiver um erro, a barra de status mostra a linha e a coluna, explica o que está errado e oferece <em>Corrigir automaticamente</em> para os problemas comuns.</p>
+
+<h2>Como converter YAML em JSON</h2>
+<p>Escolha <em>YAML → JSON</em> e cole seu YAML, ou abra um arquivo <code>.yaml</code> ou <code>.yml</code>. Se o YAML tiver um erro, como indentação desigual, uma tabulação, uma chave repetida ou aspas que nunca se fecham, a barra de status mostra a linha e a coluna e explica o problema.</p>
+<p>Âncoras e aliases (<code>&amp;defaults</code> e <code>*defaults</code>) e chaves de mesclagem <code>&lt;&lt;</code> são resolvidos, como nos arquivos do Docker Compose. Um arquivo com vários documentos separados por <code>---</code>, como costumam ser os manifestos do Kubernetes, vira uma lista JSON com um item por documento.</p>
+<p>Depois de converter, clique na outra direção para converter o resultado de volta.</p>
+
+<h2>Quais regras de YAML são usadas</h2>
+<p>O YAML é lido com as regras do YAML 1.2, usadas pela maioria das ferramentas atuais. Só <code>true</code>, <code>false</code> e <code>null</code> são palavras especiais, então <code>yes</code>, <code>no</code>, <code>on</code> e <code>off</code> continuam sendo texto, assim como datas como <code>2026-03-14</code>. Os números ficam como foram escritos: <code>1.50</code> continua <code>1.50</code> e IDs longos nunca são arredondados.</p>
+<p>Comentários não fazem parte dos dados, então não passam para o JSON. Tags personalizadas como <code>!Ref</code> e <code>!Sub</code> dos modelos do CloudFormation não têm equivalente em JSON: a tag é omitida, o valor é mantido e a barra de status avisa você.</p>
+
+<h2>Por que converter no seu navegador</h2>
+<p>Arquivos de configuração costumam ter senhas, chaves de API, endereços de bancos de dados e nomes de servidores internos. Muitos conversores online enviam o que você cola para o servidor deles. O Secure JSON converte com JavaScript no seu próprio dispositivo, e não existe servidor que possa receber esses dados.</p>
+
+<h2>Perguntas frequentes sobre o conversor de JSON para YAML</h2>
+<details>
+  <summary>Meus dados são enviados a um servidor?</summary>
+  <p>Não. A conversão acontece no seu navegador, e nada do que você cola é enviado, registrado ou coletado. O que você digita fica guardado só nesta aba, a menos que você ative <em>Manter meu JSON depois de fechar a aba</em>. Aí ele é salvo no armazenamento local do navegador, só neste dispositivo. Ainda assim ele nunca sai do seu navegador, e você pode apagá-lo quando quiser com <em>Limpar</em> ou desativando a opção. <a href="@/about/#privacy">Como o Secure JSON protege seus dados</a>.</p>
+</details>
+<details>
+  <summary>Por que alguns valores ficam entre aspas?</summary>
+  <p>Em YAML, um texto sem aspas como <code>yes</code>, <code>null</code>, <code>1.0</code> ou <code>08:30</code> pode ser lido como true, como nada, como um número ou como um horário. O conversor coloca esses valores entre aspas para que continuem sendo texto em qualquer lugar, inclusive em ferramentas antigas que seguem o YAML 1.1.</p>
+</details>
+<details>
+  <summary>O que significa um erro de indentação?</summary>
+  <p>O YAML usa a indentação para mostrar o que fica junto, então os itens do mesmo nível precisam ter exatamente o mesmo número de espaços, e tabulações não são permitidas. O mesmo erro aparece quando um valor tem dois-pontos seguidos de espaço, como em <code>title: Nota: leia-me</code>. Coloque esse valor entre aspas.</p>
+</details>
+<details>
+  <summary>Todo arquivo JSON também é YAML válido?</summary>
+  <p>Quase sempre. O JSON é praticamente um subconjunto do YAML 1.2, então a maioria das ferramentas de YAML lê JSON do jeito que ele está. Convertê-lo em YAML deixa a leitura e a edição mais fáceis: sem chaves, com menos aspas e com espaço para comentários.</p>
+</details>
+<details>
+  <summary>Qual o tamanho máximo de arquivo?</summary>
+  <p>Arquivos de vários megabytes são convertidos num instante num computador moderno. O limite é a memória do seu dispositivo.</p>
+</details>

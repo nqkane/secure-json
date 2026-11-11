@@ -1,0 +1,45 @@
+<!--
+title: Chuyển JSON sang YAML: đổi JSON thành YAML và YAML thành JSON online | Secure JSON
+description: Chuyển JSON sang YAML cho tệp cấu hình, và YAML ngược lại thành JSON. Dùng cho Kubernetes, Docker Compose và CI. Dữ liệu không bao giờ rời trình duyệt.
+h1: Công cụ chuyển JSON sang YAML an toàn. Chuyển JSON thành YAML, và YAML ngược lại thành JSON, mà không gửi đi đâu cả.
+appName: Secure JSON – Chuyển JSON sang YAML
+using: Cách công cụ chuyển JSON sang YAML hoạt động
+-->
+<h2>Cách chuyển JSON sang YAML</h2>
+<p>Chọn <em>JSON → YAML</em>, rồi dán JSON, mở tệp <code>.json</code> hoặc kéo thả tệp vào ô. YAML hiện ra bên phải ngay khi bạn gõ. Hãy sao chép, hoặc tải xuống dưới dạng tệp <code>.yaml</code>.</p>
+<p>Các khóa giữ nguyên thứ tự và số được chép đúng như cách viết. Văn bản chỉ được đặt trong ngoặc kép khi cần: các giá trị như <code>"yes"</code>, <code>"1.0"</code> hay <code>"2026-03-14"</code> được đặt trong ngoặc kép để không chương trình đọc YAML nào hiểu nhầm thành true, số hay ngày tháng. Văn bản có xuống dòng trở thành một khối <code>|</code> dễ đọc.</p>
+<p>JSON của bạn được kiểm tra trước. Nếu có lỗi, thanh trạng thái sẽ hiện dòng và cột, giải thích lỗi và đưa ra <em>Tự động sửa</em> cho các lỗi thường gặp.</p>
+
+<h2>Cách chuyển YAML sang JSON</h2>
+<p>Chọn <em>YAML → JSON</em> rồi dán YAML, hoặc mở tệp <code>.yaml</code> hay <code>.yml</code>. Nếu YAML có lỗi, chẳng hạn thụt lề không đều, có tab, một khóa xuất hiện hai lần hay dấu ngoặc kép không được đóng, thanh trạng thái sẽ hiện dòng và cột rồi giải thích.</p>
+<p>Neo và bí danh (<code>&amp;defaults</code> và <code>*defaults</code>) cùng các khóa gộp <code>&lt;&lt;</code> đều được điền vào, như trong tệp Docker Compose. Một tệp có nhiều tài liệu cách nhau bởi <code>---</code>, như các manifest Kubernetes thường có, sẽ thành một danh sách JSON, mỗi tài liệu là một mục.</p>
+<p>Sau khi chuyển, hãy bấm vào chiều ngược lại để chuyển kết quả trở về.</p>
+
+<h2>Dùng quy tắc YAML nào</h2>
+<p>YAML được đọc theo quy tắc YAML 1.2 mà hầu hết công cụ hiện nay đều dùng. Chỉ <code>true</code>, <code>false</code> và <code>null</code> là từ đặc biệt, nên <code>yes</code>, <code>no</code>, <code>on</code> và <code>off</code> vẫn là văn bản, ngày tháng như <code>2026-03-14</code> cũng vậy. Số được giữ đúng như cách viết: <code>1.50</code> vẫn là <code>1.50</code> và các ID dài không bao giờ bị làm tròn.</p>
+<p>Chú thích không thuộc về dữ liệu nên không được chuyển sang JSON. Các thẻ tùy chỉnh như <code>!Ref</code> và <code>!Sub</code> trong mẫu CloudFormation không có tương đương trong JSON: thẻ bị bỏ đi, giá trị được giữ lại, và thanh trạng thái sẽ cho bạn biết.</p>
+
+<h2>Vì sao nên chuyển trong trình duyệt</h2>
+<p>Tệp cấu hình thường chứa mật khẩu, khóa API, địa chỉ cơ sở dữ liệu và tên máy chủ nội bộ. Nhiều công cụ chuyển đổi online tải nội dung bạn dán lên máy chủ của họ. Secure JSON chuyển đổi bằng JavaScript ngay trên thiết bị của bạn, và không có máy chủ nào có thể nhận được dữ liệu đó.</p>
+
+<h2>Câu hỏi thường gặp về công cụ chuyển JSON sang YAML</h2>
+<details>
+  <summary>Dữ liệu của tôi có bị gửi lên máy chủ không?</summary>
+  <p>Không. Việc chuyển đổi diễn ra trong trình duyệt của bạn, và không có gì bạn dán vào bị tải lên, ghi log hay thu thập. Dữ liệu bạn nhập chỉ được giữ trong tab này, trừ khi bạn bật <em>Giữ JSON của tôi sau khi đóng tab</em>. Khi đó nó được lưu trong bộ nhớ cục bộ của trình duyệt, chỉ trên thiết bị này. Nó vẫn không bao giờ rời khỏi trình duyệt, và bạn có thể xóa bất cứ lúc nào bằng nút <em>Xóa</em> hoặc tắt tùy chọn. <a href="@/about/#privacy">Cách Secure JSON bảo vệ dữ liệu của bạn</a>.</p>
+</details>
+<details>
+  <summary>Vì sao một số giá trị nằm trong ngoặc kép?</summary>
+  <p>Trong YAML, văn bản không có ngoặc kép như <code>yes</code>, <code>null</code>, <code>1.0</code> hay <code>08:30</code> có thể bị đọc thành true, giá trị rỗng, số hoặc giờ. Công cụ đặt những giá trị đó trong ngoặc kép để chúng luôn là văn bản ở mọi nơi, kể cả trong các công cụ cũ theo YAML 1.1.</p>
+</details>
+<details>
+  <summary>Lỗi thụt lề nghĩa là gì?</summary>
+  <p>YAML dùng thụt lề để thể hiện cái gì thuộc về nhau, nên các mục cùng cấp phải có đúng cùng số dấu cách, và không được dùng tab. Lỗi này cũng xuất hiện khi một giá trị chứa dấu hai chấm theo sau là dấu cách, như <code>title: Lưu ý: hãy đọc</code>. Hãy đặt giá trị đó trong ngoặc kép.</p>
+</details>
+<details>
+  <summary>Mọi tệp JSON có phải cũng là YAML hợp lệ không?</summary>
+  <p>Hầu như luôn đúng. JSON gần như là tập con của YAML 1.2, nên phần lớn công cụ YAML đọc được JSON nguyên trạng. Chuyển sang YAML giúp dễ đọc và chỉnh sửa hơn: không có dấu ngoặc nhọn, ít ngoặc kép hơn và có thể thêm chú thích.</p>
+</details>
+<details>
+  <summary>Tệp lớn đến mức nào thì chuyển được?</summary>
+  <p>Tệp vài megabyte được chuyển gần như tức thì trên máy tính hiện đại. Giới hạn là bộ nhớ của thiết bị bạn.</p>
+</details>

@@ -82,7 +82,7 @@
   // page brings the draft back. Only when the visitor ticks "Keep my JSON after closing the tab" is it also
   // saved to localStorage, on their own device, and then each tool shows its own kept JSON. It is never sent
   // anywhere.
-  const DRAFT_KEYS = ['sj-beautify', 'sj-minify', 'sj-edit', 'sj-csvjson', 'sj-csv', 'sj-left', 'sj-right'];
+  const DRAFT_KEYS = ['sj-beautify', 'sj-minify', 'sj-edit', 'sj-csvjson', 'sj-csv', 'sj-yamljson', 'sj-yaml', 'sj-left', 'sj-right'];
   const keepDrafts = () => store.get('sj-remember') === '1';
   try {
     // Keys from the time the tools shared one input: never read again, so remove them.
@@ -2308,6 +2308,339 @@
     setDir(dir, false);
   }
 
+  /* ---------- JSON <-> YAML ----------
+   * JSON to YAML is written here from the exact tree, so numbers and key order stay exactly as in the JSON.
+   * Text is left unquoted only when no YAML reader could take it for anything else (a number, true/false,
+   * null, a date, yes/no...); otherwise it gets JSON-style double quotes, which YAML reads the same way.
+   * Text with line breaks becomes a | block.
+   * YAML to JSON reads the YAML with js-yaml (src/vendor/js-yaml.js, loaded only on that page) in YAML 1.2.
+   * Numbers are kept as written (never rounded), dates stay text, << merge keys are applied, and custom
+   * tags such as !Ref are dropped while their values are kept. Several documents (---) become a list. */
+  const yamlErr = (key, vars) => ({ yamlError: true, key, vars: vars || {} });
+  const YAML_WORD = /^(?:y|n|yes|no|on|off|true|false|null|~)$/i;
+  const YAML_PLAIN = /^[\p{L}_(/][\p{L}\p{M}\p{N} _.\/@()+,:#'-]*$/u;
+  function yamlStr(s) {
+    if (YAML_PLAIN.test(s) && !YAML_WORD.test(s) && !/ $|:$|: | #/.test(s)) return s;
+    return JSON.stringify(s);
+  }
+  // Text with line breaks as a | block, or null when quotes are safer (leading spaces, trailing spaces on a
+  // line, control characters).
+  function yamlBlock(s, pad) {
+    if (s.indexOf('\n') < 0 || /[\r\t\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029\ufeff]/.test(s)) return null;
+    const core = s.replace(/\n+$/, ''), trail = s.length - core.length;
+    const lines = core.split('\n');
+    const first = lines.find((l) => l !== '');
+    if (first === undefined || first[0] === ' ' || lines.some((l) => / $/.test(l))) return null;
+    const head = trail === 0 ? '|-' : trail === 1 ? '|' : '|+';
+    const body = lines.map((l) => (l ? pad + l : ''));
+    for (let k = 1; k < trail; k++) body.push('');
+    return [head, ...body];
+  }
+
+  function jsonToYaml(text, indent) {
+    const SP = ' '.repeat(indent === 4 ? 4 : 2);
+    const tree = parseTree(text), src = tree.src;
+    // Like JSON.parse, a key that appears twice keeps its last value.
+    const entries = (nd) => {
+      const last = new Map();
+      nd.e.forEach((x, k) => last.set(x.k, k));
+      return nd.e.filter((x, k) => last.get(x.k) === k);
+    };
+    // The value after "key:" or "-": [rest of that line, ...more lines].
+    function value(nd, pad) {
+      if (nd.t === 'o') return nd.e.length ? ['', ...mapLines(nd, pad + SP)] : [' {}'];
+      if (nd.t === 'a') return nd.e.length ? ['', ...seqLines(nd, pad + SP)] : [' []'];
+      const r = src.slice(nd.p, nd.q);
+      if (r[0] !== '"') return [' ' + r]; // number, true, false, null: exactly as written
+      const s = JSON.parse(r);
+      const b = yamlBlock(s, pad + SP);
+      return b ? [' ' + b[0], ...b.slice(1)] : [' ' + yamlStr(s)];
+    }
+    function mapLines(nd, pad) {
+      const lines = [];
+      for (const x of entries(nd)) {
+        const v = value(x.v, pad);
+        lines.push(pad + yamlStr(x.k) + ':' + v[0], ...v.slice(1));
+      }
+      return lines;
+    }
+    function seqLines(nd, pad) {
+      const lines = [];
+      for (const c of nd.e) {
+        if ((c.t === 'o' || c.t === 'a') && c.e.length) {
+          // A list item that is an object or a list starts on the "- " line.
+          const inner = c.t === 'o' ? mapLines(c, pad + '  ') : seqLines(c, pad + '  ');
+          lines.push(pad + '- ' + inner[0].slice(pad.length + 2), ...inner.slice(1));
+        } else {
+          const v = value(c, pad);
+          lines.push(pad + '-' + v[0], ...v.slice(1));
+        }
+      }
+      return lines;
+    }
+    const root = tree.root;
+    let lines;
+    if (root.t === 'o' && root.e.length) lines = mapLines(root, '');
+    else if (root.t === 'a' && root.e.length) lines = seqLines(root, '');
+    else { const v = value(root, ''); lines = [v[0].slice(1), ...v.slice(1)]; }
+    return { yaml: lines.join('\n') + '\n', lines: lines.length };
+  }
+
+  // A YAML number, kept as the text of the JSON number it becomes. The tag lets js-yaml use it as a key.
+  function YamlNum(s) { this.s = s; }
+  YamlNum.prototype.toString = function () { return this.s; };
+  Object.defineProperty(YamlNum.prototype, Symbol.toStringTag, { value: 'YamlNumber' });
+  let yamlSchema = null, yamlTags = 0;
+  function getYamlSchema() {
+    if (yamlSchema) return yamlSchema;
+    const Y = window.jsyaml, T = Y.types;
+    const exactInt = new Y.Type('tag:yaml.org,2002:int', {
+      kind: 'scalar', resolve: T.int.resolve,
+      construct(data) {
+        let s = data.replace(/_/g, ''), sign = '';
+        if (s[0] === '-' || s[0] === '+') { if (s[0] === '-') sign = '-'; s = s.slice(1); }
+        s = /^0[xob]/i.test(s) ? BigInt(s.toLowerCase()).toString() : s.replace(/^0+(?=\d)/, '');
+        return new YamlNum(sign + s);
+      },
+    });
+    const exactFloat = new Y.Type('tag:yaml.org,2002:float', {
+      kind: 'scalar', resolve: T.float.resolve,
+      construct(data) {
+        let s = data.replace(/_/g, '').toLowerCase(), sign = '';
+        if (s[0] === '-' || s[0] === '+') { if (s[0] === '-') sign = '-'; s = s.slice(1); }
+        const m = /^(\d*)(?:\.(\d*))?(e[-+]?\d+)?$/.exec(s);
+        if (!m) return data; // .inf and .nan have no JSON number: kept as text
+        const int = (m[1] || '0').replace(/^0+(?=\d)/, ''), frac = m[2] || '';
+        return new YamlNum(sign + int + (frac ? '.' + frac : '') + (m[3] || ''));
+      },
+    });
+    const anyTag = (kind) => new Y.Type('!', { kind, multi: true, resolve: () => true, construct: (data) => { yamlTags++; return data; } });
+    yamlSchema = Y.FAILSAFE_SCHEMA.extend({
+      implicit: [T.null, T.bool, exactInt, exactFloat, T.merge],
+      explicit: [anyTag('scalar'), anyTag('sequence'), anyTag('mapping')],
+    });
+    return yamlSchema;
+  }
+  const YAML_REASONS = [
+    [/^duplicated mapping key/, 'dupKey'], [/^bad indentation/, 'indent'], [/^tab characters/, 'tabs'],
+    [/within a (double|single) quoted scalar/, 'unclosed'], [/within a flow collection|missed comma between flow/, 'flow'],
+    [/^unknown tag/, 'tag'], [/^end of the stream or a document separator is expected|a multiline key may not be an implicit key|a colon is missed/, 'structure'],
+  ];
+
+  function yamlToJson(text, indent) {
+    const Y = window.jsyaml;
+    const docs = [];
+    yamlTags = 0;
+    try {
+      Y.loadAll(text, (d) => docs.push(d), { schema: getYamlSchema() });
+    } catch (e) {
+      if (!e || e.name !== 'YAMLException') throw e;
+      const reason = String(e.reason || '');
+      const hit = YAML_REASONS.find(([re]) => re.test(reason));
+      const mark = e.mark || {};
+      const lineText = text.split(/\r?\n|\r/)[mark.line || 0] || '';
+      if (/^ *\t/.test(lineText) && !(hit && hit[1] === 'dupKey')) throw yamlErr('syntax', { line: (mark.line || 0) + 1, col: 1, pos: mark.position, kind: 'tabs', reason });
+      throw yamlErr('syntax', { line: (mark.line || 0) + 1, col: (mark.column || 0) + 1, pos: mark.position, kind: hit ? hit[1] : null, reason });
+    }
+    if (!docs.length || (docs.length === 1 && docs[0] == null && !/^[ \t]*[^#\s]/m.test(text))) throw yamlErr('empty');
+    // Aliases (*name) can repeat a large part many times over, or point back into themselves.
+    let size = 0;
+    const stack = new Set();
+    const grow = (n) => { size += n; if (size > 5e7) throw yamlErr('tooLarge'); };
+    function ser(v) {
+      if (v === null || v === undefined) { grow(4); return 'null'; }
+      if (v instanceof YamlNum) { grow(v.s.length); return v.s; }
+      if (typeof v === 'string') { const s = JSON.stringify(v); grow(s.length); return s; }
+      if (typeof v === 'boolean') { grow(5); return String(v); }
+      if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'null';
+      if (typeof v !== 'object') return JSON.stringify(String(v));
+      if (stack.has(v)) throw yamlErr('cycle');
+      if (stack.size > 2000) throw yamlErr('failed');
+      stack.add(v);
+      let out;
+      if (Array.isArray(v)) out = '[' + v.map(ser).join(',') + ']';
+      else out = '{' + Object.keys(v).map((k) => { const q = JSON.stringify(k); grow(q.length + 2); return q + ':' + ser(v[k]); }).join(',') + '}';
+      stack.delete(v);
+      return out;
+    }
+    const compact = docs.length === 1 ? ser(docs[0]) : ser(docs);
+    const json = beautify(compact, indent === 4 ? '    ' : '  ');
+    return { json, docs: docs.length, tags: yamlTags };
+  }
+
+  const YAML_SAMPLE_JSON = '{"service":"checkout","version":"2.4.1","replicas":3,"port":8080,"debug":false,' +
+    '"database":{"host":"db.internal","port":5432,"pool":{"min":2,"max":20}},"features":["payments","refunds"],' +
+    '"limits":{"timeoutSeconds":1.5,"maxBodyBytes":1048576},"banner":"Welcome!\\nMaintenance on Sunday.","owner":null}';
+  const YAML_SAMPLE_YAML = [
+    '# docker-compose.yml',
+    'x-defaults: &defaults',
+    '  restart: unless-stopped',
+    '  environment:',
+    '    TZ: Europe/Lisbon',
+    '',
+    'services:',
+    '  web:',
+    '    <<: *defaults',
+    '    image: nginx:1.27',
+    '    ports:',
+    '      - "8080:80"',
+    '    depends_on: [api]',
+    '  api:',
+    '    <<: *defaults',
+    '    image: example/api:2.4.1',
+    '    command: >',
+    '      node server.js',
+    '      --port 3000',
+    '    healthcheck:',
+    '      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/health"]',
+    '      interval: 30s',
+    '      retries: 3',
+  ].join('\n') + '\n';
+
+  function initYaml() {
+    const input = $('input'), output = $('output'), inGutter = $('inGutter'), outGutter = $('outGutter'), errLine = $('errLine');
+    const statusEl = $('status'), statusText = $('statusText'), indentSel = $('indent');
+    const copyBtn = $('copyBtn'), downloadBtn = $('downloadBtn'), toYamlBtn = $('toYamlBtn'), toJsonBtn = $('toJsonBtn');
+    const issueEl = document.createElement('div');
+    issueEl.className = 'issue'; issueEl.hidden = true;
+    issueEl.setAttribute('aria-live', 'polite');
+    statusEl.after(issueEl);
+    let dir = store.get('sj-yaml-dir') === 'json' ? 'json' : 'yaml'; // what the input is converted to
+    let lastOutput = '', lastError = null, pendingFix = null;
+    const draftKey = () => (dir === 'yaml' ? 'sj-yamljson' : 'sj-yaml');
+
+    const setStatus = (kind, html) => { statusEl.className = 'status' + (kind ? ' ' + kind : ''); statusText.innerHTML = html; };
+    const hideIssue = () => { issueEl.hidden = true; issueEl.innerHTML = ''; pendingFix = null; };
+    function placeErrLine() {
+      if (!lastError) { errLine.hidden = true; return; }
+      const top = PAD + (lastError.line - 1) * LH - input.scrollTop;
+      errLine.hidden = top < 0 || top > input.clientHeight;
+      errLine.style.top = top + 'px';
+    }
+    function goToError() {
+      if (!lastError) return;
+      input.focus();
+      if (lastError.pos !== undefined) input.setSelectionRange(lastError.pos, Math.min(lastError.pos + 1, input.value.length));
+      input.scrollTop = Math.max(0, (lastError.line - 1) * LH - input.clientHeight / 3);
+      placeErrLine();
+    }
+    function clearOutput() {
+      lastOutput = ''; output.textContent = ''; setGutter(outGutter, 1);
+      copyBtn.disabled = downloadBtn.disabled = true;
+    }
+    function show(out) {
+      lastOutput = out;
+      if (dir === 'json' && out.length < 3e6) output.innerHTML = highlight(out); else output.textContent = out;
+      setGutter(outGutter, countLines(out));
+      output.scrollTop = 0; outGutter.scrollTop = 0;
+      copyBtn.disabled = downloadBtn.disabled = false;
+    }
+
+    function run() {
+      const text = input.value;
+      setGutter(inGutter, countLines(text));
+      $('inMeta').textContent = text ? fmtBytes(byteLength(text)) : '';
+      lastError = null; placeErrLine(); hideIssue();
+      drafts.set(draftKey(), text.length < 1e6 ? text : '');
+      if (!text.trim()) { clearOutput(); setStatus('', t(dir === 'yaml' ? 'yaml.start' : 'yaml.startYaml')); return; }
+      const ind = indentSel.value === '4' ? 4 : 2;
+      try {
+        if (dir === 'yaml') {
+          try { validate(text); } catch (e) {
+            clearOutput();
+            if (!e || !e.jsonError) { setStatus('bad', t('tooDeep')); return; }
+            const lc = lineCol(text, e.pos);
+            lastError = { pos: e.pos, line: lc.line };
+            placeErrLine();
+            setStatus('bad', t('statusErr', { line: N(lc.line), col: N(lc.col), msg: esc(e.msg) }));
+            const di = describeIssue(text, e);
+            pendingFix = di.fix;
+            issueEl.className = 'issue';
+            issueEl.innerHTML = issueHtml(text, e, di, { goto: true });
+            issueEl.hidden = false;
+            return;
+          }
+          const r = jsonToYaml(text, ind);
+          show(r.yaml);
+          setStatus('ok', '<strong>' + t('valid') + '</strong> ' + t('yaml.toYamlDone', { lines: r.lines }));
+        } else {
+          const r = yamlToJson(text, ind);
+          show(r.json);
+          let msg = '<strong>' + t('yaml.valid') + '</strong> ' + t('yaml.toJsonDone', { lines: countLines(r.json) });
+          if (r.docs > 1) msg += ' ' + t('yaml.docs', { n: r.docs });
+          if (r.tags) msg += ' ' + t('yaml.tags', { n: r.tags });
+          setStatus(r.tags ? 'warn' : 'ok', msg);
+        }
+      } catch (e) {
+        clearOutput();
+        if (e && e.yamlError && e.key === 'syntax') {
+          lastError = { line: e.vars.line, pos: e.vars.pos }; placeErrLine();
+          const msg = e.vars.kind ? t('yaml.e.' + e.vars.kind) : esc(e.vars.reason);
+          setStatus('bad', t('statusErr', { line: N(e.vars.line), col: N(e.vars.col), msg }) +
+            ' <button type="button" class="goto" data-act="goto">' + t('gotoBtn') + '</button>');
+        } else if (e && e.yamlError) setStatus('bad', t('yaml.e.' + e.key));
+        else setStatus('bad', t('yaml.e.failed'));
+      }
+    }
+    const schedule = debounce(run, () => (input.value.length > 1e6 ? 400 : 120));
+
+    function setDir(next, carry) {
+      // Switching after a conversion carries the result over, so JSON -> YAML -> JSON is two clicks.
+      const carried = carry && lastOutput ? lastOutput : null;
+      dir = next;
+      store.set('sj-yaml-dir', dir);
+      toYamlBtn.setAttribute('aria-checked', String(dir === 'yaml'));
+      toJsonBtn.setAttribute('aria-checked', String(dir === 'json'));
+      $('inLabel').textContent = dir === 'yaml' ? 'JSON' : 'YAML';
+      $('outLabel').textContent = dir === 'yaml' ? 'YAML' : 'JSON';
+      input.placeholder = dir === 'yaml' ? input.dataset.phJson : input.dataset.phYaml;
+      input.value = carried !== null ? carried : drafts.get(draftKey()) || '';
+      input.scrollTop = 0;
+      run();
+    }
+
+    input.addEventListener('input', schedule);
+    input.addEventListener('scroll', () => { inGutter.scrollTop = input.scrollTop; placeErrLine(); });
+    output.addEventListener('scroll', () => { outGutter.scrollTop = output.scrollTop; });
+    enableTabKey(input, () => '  '); // YAML doesn't allow tabs for indentation
+    toYamlBtn.addEventListener('click', () => { if (dir !== 'yaml') setDir('yaml', true); });
+    toJsonBtn.addEventListener('click', () => { if (dir !== 'json') setDir('json', true); });
+    indentSel.addEventListener('change', () => { store.set('sj-yaml-indent', indentSel.value); run(); });
+    const onStatusClick = (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      if (btn.dataset.act === 'goto') goToError();
+      else if (btn.dataset.act === 'fix' && pendingFix) { replaceText(input, pendingFix.text); toast(t('fixedToast')); run(); }
+    };
+    issueEl.addEventListener('click', onStatusClick);
+    statusEl.addEventListener('click', onStatusClick);
+    copyBtn.addEventListener('click', async () => { toast(t((await copyText(lastOutput)) ? 'copied' : 'copyFail')); });
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([lastOutput], { type: dir === 'yaml' ? 'application/yaml' : 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = dir === 'yaml' ? 'data.yaml' : 'data.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    $('clearBtn').addEventListener('click', () => { input.value = ''; run(); input.focus(); });
+    $('sampleBtn').addEventListener('click', () => { input.value = dir === 'yaml' ? beautify(YAML_SAMPLE_JSON, '  ') : YAML_SAMPLE_YAML; run(); });
+    $('fileInput').addEventListener('change', (e) => {
+      // A .yaml file is converted to JSON and a .json file to YAML, whichever direction was chosen.
+      const f = e.target.files[0];
+      if (f) {
+        const want = /\.ya?ml$/i.test(f.name) ? 'json' : /\.json$/i.test(f.name) ? 'yaml' : dir;
+        if (want !== dir) setDir(want, false);
+        readFileInto(f, input, run);
+      }
+      e.target.value = '';
+    });
+    attachDrop(input, run);
+
+    if (store.get('sj-yaml-indent') === '4') indentSel.value = '4';
+    setDir(dir, false);
+  }
+
   /* ---------- opened from disk (file://): make folder links open the page inside ----------
    * Web servers turn "json-minifier/" into "json-minifier/index.html"; browsers reading local files don't. */
   const IS_FILE = location.protocol === 'file:';
@@ -2399,10 +2732,11 @@
   else if (tool === 'edit') initEdit();
   else if (tool === 'jwt') initJwt();
   else if (tool === 'csv') initCsv();
+  else if (tool === 'yaml') initYaml();
 
 
   // Expose the pure functions for testing.
   const edit = (text, cmd) => runEdit(parseTree(text), cmd, true);
   const diff = (a, b) => { const rows = [], changes = []; merge(exactValue(a), exactValue(b), true, true, '$', 0, '', '', '', rows, changes); return changes; };
-  window.SecureJSON = { pickLanguage, diff, validate, minify, beautify, sortJSON, exactValue, numKey, toText, parseJSON, repair, classify, fixSummary, edit, decodeJwt, jsonToCsv, csvToJson };
+  window.SecureJSON = { pickLanguage, diff, validate, minify, beautify, sortJSON, exactValue, numKey, toText, parseJSON, repair, classify, fixSummary, edit, decodeJwt, jsonToCsv, csvToJson, jsonToYaml, yamlToJson };
 })();

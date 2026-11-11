@@ -1,0 +1,45 @@
+<!--
+title: JSON → YAML 変換：JSON を YAML に、YAML を JSON にオンラインで変換 | Secure JSON
+description: JSON を設定ファイル用の YAML に、YAML を JSON に変換。Kubernetes、Docker Compose、CI のファイルに対応。データがブラウザーの外に出ることはありません。
+h1: 安全な JSON → YAML 変換ツール。JSON を YAML に、YAML を JSON に、どこにも送らずに変換します。
+appName: Secure JSON の JSON → YAML 変換
+using: JSON → YAML 変換のしくみ
+-->
+<h2>JSON を YAML に変換する方法</h2>
+<p><em>JSON → YAML</em> を選び、JSON を貼り付けるか、<code>.json</code> ファイルを開くか、枠にドロップします。入力に合わせて、右側に YAML が表示されます。コピーするか、<code>.yaml</code> ファイルとしてダウンロードしてください。</p>
+<p>キーの順序はそのまま、数値も書かれたとおりにコピーされます。文字列を引用符で囲むのは必要なときだけです。<code>"yes"</code>、<code>"1.0"</code>、<code>"2026-03-14"</code> のような値は、YAML の読み込み側が true や数値、日付と取り違えないよう引用符で囲みます。改行を含む文字列は、読みやすい <code>|</code> ブロックになります。</p>
+<p>最初に JSON をチェックします。間違いがあれば、ステータスバーに行と列が表示され、何が問題かを説明し、よくある問題には <em>自動で修正</em> を表示します。</p>
+
+<h2>YAML を JSON に変換する方法</h2>
+<p><em>YAML → JSON</em> を選び、YAML を貼り付けるか、<code>.yaml</code> または <code>.yml</code> ファイルを開きます。インデントのずれ、タブ、重複したキー、閉じていない引用符などの間違いがあれば、ステータスバーに行と列が表示され、内容を説明します。</p>
+<p>アンカーとエイリアス (<code>&amp;defaults</code> と <code>*defaults</code>)、<code>&lt;&lt;</code> によるマージキーは、Docker Compose ファイルと同じように展開されます。Kubernetes のマニフェストによくある、<code>---</code> で区切られた複数のドキュメントを含むファイルは、ドキュメントごとに 1 要素の JSON 配列になります。</p>
+<p>変換したあと、反対方向をクリックすると結果を元に戻せます。</p>
+
+<h2>使われる YAML のルール</h2>
+<p>YAML は、現在のほとんどのツールが採用している YAML 1.2 のルールで読み込みます。特別な語は <code>true</code>、<code>false</code>、<code>null</code> だけなので、<code>yes</code>、<code>no</code>、<code>on</code>、<code>off</code> は文字列のまま、<code>2026-03-14</code> のような日付も文字列のままです。数値は書かれたとおりに保たれ、<code>1.50</code> は <code>1.50</code> のまま、長い ID も丸められません。</p>
+<p>コメントはデータの一部ではないため、JSON には引き継がれません。CloudFormation テンプレートの <code>!Ref</code> や <code>!Sub</code> のようなカスタムタグは JSON に相当するものがないため、タグを省いて値だけを残し、そのことをステータスバーでお知らせします。</p>
+
+<h2>ブラウザーで変換する理由</h2>
+<p>設定ファイルには、パスワード、API キー、データベースのアドレス、社内のホスト名などがよく含まれています。オンライン変換ツールの多くは、貼り付けた内容を自社のサーバーにアップロードします。Secure JSON はお使いのデバイス上の JavaScript で変換するため、データを受け取れるサーバーは存在しません。</p>
+
+<h2>JSON → YAML 変換についてのよくある質問</h2>
+<details>
+  <summary>データはサーバーに送信されますか？</summary>
+  <p>いいえ。変換はブラウザ内で行われ、貼り付けた内容がアップロード、記録、収集されることはありません。入力はこのタブの中だけに保存されます。ただし <em>タブを閉じても JSON を残す</em> をオンにすると、このデバイスのブラウザのローカルストレージに保存されます。その場合もブラウザの外に出ることはなく、<em>クリア</em> を押すかオプションをオフにすればいつでも削除できます。<a href="@/about/#privacy">Secure JSON がデータを守るしくみ</a>。</p>
+</details>
+<details>
+  <summary>引用符で囲まれた値があるのはなぜですか？</summary>
+  <p>YAML では、<code>yes</code>、<code>null</code>、<code>1.0</code>、<code>08:30</code> のような引用符のない文字列が、true、空の値、数値、時刻として読まれることがあります。変換ツールはこうした値を引用符で囲むので、YAML 1.1 に従う古いツールでも、どこでも文字列のまま扱われます。</p>
+</details>
+<details>
+  <summary>インデントのエラーとはどういう意味ですか？</summary>
+  <p>YAML はインデントでまとまりを表すため、同じ階層の項目はスペースの数をぴったり揃える必要があり、タブは使えません。値にコロンとスペースが続けて含まれる場合 (<code>title: 注意: お読みください</code> など) にも同じエラーが出ます。その値を引用符で囲んでください。</p>
+</details>
+<details>
+  <summary>JSON ファイルはすべて YAML としても有効ですか？</summary>
+  <p>ほぼすべて有効です。JSON は YAML 1.2 のほぼ部分集合なので、たいていの YAML ツールは JSON をそのまま読めます。YAML に変換すると、波かっこがなくなり、引用符が減り、コメントも書けるので、人が読んだり編集したりしやすくなります。</p>
+</details>
+<details>
+  <summary>どのくらいの大きさのファイルを変換できますか？</summary>
+  <p>数 MB のファイルなら、最近のパソコンで一瞬で変換できます。上限はデバイスのメモリです。</p>
+</details>

@@ -1,0 +1,45 @@
+<!--
+title: JSON-zu-YAML-Konverter: JSON in YAML und YAML in JSON umwandeln | Secure JSON
+description: JSON in YAML für Konfigurationsdateien umwandeln, und YAML zurück in JSON. Für Kubernetes, Docker Compose und CI. Deine Daten bleiben im Browser.
+h1: Der sichere JSON-zu-YAML-Konverter. Wandle JSON in YAML um, und YAML zurück in JSON, ohne es irgendwohin zu senden.
+appName: Secure JSON – JSON-zu-YAML-Konverter
+using: So funktioniert der JSON-zu-YAML-Konverter
+-->
+<h2>JSON in YAML umwandeln</h2>
+<p>Wähle <em>JSON → YAML</em> und füge dein JSON ein, öffne eine <code>.json</code>-Datei oder ziehe eine in das Feld. Das YAML erscheint rechts, während du tippst. Kopiere es oder lade es als <code>.yaml</code>-Datei herunter.</p>
+<p>Die Schlüssel bleiben in derselben Reihenfolge, und Zahlen werden genau so übernommen, wie sie geschrieben sind. Text kommt nur in Anführungszeichen, wenn es nötig ist: Werte wie <code>"yes"</code>, <code>"1.0"</code> oder <code>"2026-03-14"</code> werden gequotet, damit kein YAML-Programm sie für true, eine Zahl oder ein Datum hält. Text mit Zeilenumbrüchen wird zu einem gut lesbaren <code>|</code>-Block.</p>
+<p>Dein JSON wird zuerst geprüft. Enthält es einen Fehler, zeigt die Statusleiste Zeile und Spalte, erklärt das Problem und bietet bei häufigen Fehlern <em>Automatisch korrigieren</em> an.</p>
+
+<h2>YAML in JSON umwandeln</h2>
+<p>Wähle <em>YAML → JSON</em> und füge dein YAML ein, oder öffne eine <code>.yaml</code>- oder <code>.yml</code>-Datei. Hat das YAML einen Fehler, etwa eine ungleiche Einrückung, einen Tab, einen doppelten Schlüssel oder ein nie geschlossenes Anführungszeichen, zeigt die Statusleiste Zeile und Spalte und erklärt ihn.</p>
+<p>Anker und Aliase (<code>&amp;defaults</code> und <code>*defaults</code>) sowie <code>&lt;&lt;</code>-Merge-Schlüssel werden aufgelöst, wie in Docker-Compose-Dateien. Eine Datei mit mehreren Dokumenten, getrennt durch <code>---</code>, wie bei Kubernetes-Manifesten üblich, wird zu einer JSON-Liste mit einem Eintrag pro Dokument.</p>
+<p>Klicke nach dem Umwandeln auf die andere Richtung, um das Ergebnis zurückzuwandeln.</p>
+
+<h2>Welche YAML-Regeln gelten</h2>
+<p>YAML wird nach den Regeln von YAML 1.2 gelesen, die die meisten aktuellen Programme verwenden. Nur <code>true</code>, <code>false</code> und <code>null</code> sind besondere Wörter. <code>yes</code>, <code>no</code>, <code>on</code> und <code>off</code> bleiben also Text, ebenso Datumsangaben wie <code>2026-03-14</code>. Zahlen bleiben, wie sie geschrieben sind: <code>1.50</code> bleibt <code>1.50</code>, und lange IDs werden nie gerundet.</p>
+<p>Kommentare gehören nicht zu den Daten und werden daher nicht ins JSON übernommen. Eigene Tags wie <code>!Ref</code> und <code>!Sub</code> in CloudFormation-Vorlagen gibt es in JSON nicht: Das Tag wird weggelassen, sein Wert bleibt erhalten, und die Statusleiste weist darauf hin.</p>
+
+<h2>Warum im Browser umwandeln</h2>
+<p>Konfigurationsdateien enthalten oft Passwörter, API-Schlüssel, Datenbankadressen und interne Hostnamen. Viele Online-Konverter laden das Eingefügte auf ihren Server hoch. Secure JSON wandelt es mit JavaScript auf deinem eigenen Gerät um, und es gibt keinen Server, der es empfangen könnte.</p>
+
+<h2>Fragen zum JSON-zu-YAML-Konverter</h2>
+<details>
+  <summary>Werden meine Daten an einen Server gesendet?</summary>
+  <p>Nein. Die Umwandlung passiert in deinem Browser, und nichts, was du einfügst, wird hochgeladen, protokolliert oder gesammelt. Deine Eingabe wird nur für diesen Tab gespeichert, außer du schaltest <em>JSON nach dem Schließen des Tabs behalten</em> ein. Dann wird sie im lokalen Speicher deines Browsers gespeichert, nur auf diesem Gerät. Sie verlässt deinen Browser trotzdem nie, und du kannst sie jederzeit mit <em>Leeren</em> oder durch Ausschalten der Option entfernen. <a href="@/about/#privacy">Wie Secure JSON deine Daten schützt</a>.</p>
+</details>
+<details>
+  <summary>Warum stehen manche Werte in Anführungszeichen?</summary>
+  <p>In YAML kann Text ohne Anführungszeichen wie <code>yes</code>, <code>null</code>, <code>1.0</code> oder <code>08:30</code> als true, als nichts, als Zahl oder als Uhrzeit gelesen werden. Der Konverter setzt solche Werte in Anführungszeichen, damit sie überall Text bleiben, auch in älteren Programmen, die YAML 1.1 folgen.</p>
+</details>
+<details>
+  <summary>Was bedeutet ein Einrückungsfehler?</summary>
+  <p>YAML zeigt über die Einrückung, was zusammengehört. Einträge auf derselben Ebene brauchen daher genau gleich viele Leerzeichen, und Tabs sind nicht erlaubt. Derselbe Fehler erscheint, wenn ein Wert einen Doppelpunkt mit Leerzeichen danach enthält, etwa <code>title: Hinweis: bitte lesen</code>. Setze diesen Wert in Anführungszeichen.</p>
+</details>
+<details>
+  <summary>Ist jede JSON-Datei auch gültiges YAML?</summary>
+  <p>Fast immer. JSON ist beinahe eine Teilmenge von YAML 1.2, daher können die meisten YAML-Programme JSON direkt lesen. In YAML umgewandelt lässt es sich leichter lesen und bearbeiten: keine geschweiften Klammern, weniger Anführungszeichen und Platz für Kommentare.</p>
+</details>
+<details>
+  <summary>Wie groß darf eine Datei sein?</summary>
+  <p>Dateien mit mehreren Megabyte werden auf einem modernen Computer in einem Augenblick umgewandelt. Die Grenze ist der Speicher deines Geräts.</p>
+</details>

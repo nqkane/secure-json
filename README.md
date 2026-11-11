@@ -1,8 +1,9 @@
 # Secure JSON
 
 Private JSON tools at **https://securejson.com**: a static website that compares, edits, beautifies,
-minifies, validates and fixes JSON entirely in the browser. No server and no runtime dependencies;
-one small build step minifies the code for publishing.
+minifies, validates and fixes JSON, and converts it to CSV and YAML, entirely in the browser. No server.
+The only library is js-yaml 4.1.0 (MIT, `src/vendor/js-yaml.js`, loaded on the YAML page only); one small
+build step minifies the code for publishing.
 
 Proprietary, all rights reserved. See `LICENSE`.
 
@@ -13,7 +14,7 @@ it that way: never add analytics, error reporting or any feature that sends edit
 network, and keep the About page (`/about/#privacy`) and privacy policy in sync with the code.
 
 **Rule: never send user data to any server, including our own.** `npm run build` enforces it: the
-build stops if `app.js` or an inline script uses `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`,
+build stops if `app.js`, `src/vendor/js-yaml.js` or an inline script uses `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`,
 `EventSource`, WebRTC, workers, dynamic `import()`, or sets `.src`/`.action`/`.ping`, if a page has a
 `<form>`, or if a page or `style.css` loads anything (script, stylesheet, font, image, frame, media) from
 any domain other than securejson.com. Even a font request tells another server who is visiting, so the
@@ -81,6 +82,7 @@ The build writes this site into `dist/` (every language has the same pages under
 /json-minifier/     JSON minifier
 /jwt-decoder/       JWT decoder: header, payload, claims, expiry (the token is never saved)
 /json-to-csv/       JSON to CSV and CSV to JSON converter
+/json-to-yaml/      JSON to YAML and YAML to JSON converter
 /about/             about + contact
 /privacy/           privacy policy
 /fonts/             the two fonts, served from the site itself
@@ -88,15 +90,19 @@ sitemap.xml         generated: every page in every language, with alternates
 ```
 
 Each tool has its own URL, so Google can rank it for its own searches. The tool pages set
-`<body data-tool="compare|edit|beautify|minify|jwt|csv">` and `app.js` starts the matching tool. Each tool keeps
-its own input for the tab (`sj-beautify`, `sj-minify`, `sj-edit`, `sj-csvjson`, `sj-csv`, `sj-left`,
+`<body data-tool="compare|edit|beautify|minify|jwt|csv|yaml">` and `app.js` starts the matching tool. Each tool keeps
+its own input for the tab (`sj-beautify`, `sj-minify`, `sj-edit`, `sj-csvjson`, `sj-csv`, `sj-yamljson`, `sj-yaml`, `sj-left`,
 `sj-right`), so a reload keeps it, but every tool starts empty when you open it. The JWT decoder never
 stores the token, not even in `sessionStorage`: a token is a password while it is valid. It only
 decodes; it doesn't verify signatures. JSON to CSV flattens nested
 objects into `a.b` columns and writes lists as JSON text in one cell; CSV to JSON reverses both, and
-reads numbers from the text so they stay exact.
+reads numbers from the text so they stay exact. JSON to YAML is written from the exact JSON text (key
+order and numbers kept; text YAML could read as true, a number or a date is quoted). YAML to JSON uses
+js-yaml with YAML 1.2 rules and its own number types, so numbers are never rounded; merges are applied,
+several `---` documents become a list, and custom tags such as `!Ref` are dropped (values kept). To
+update js-yaml, replace `src/vendor/js-yaml.js` with the new `dist/js-yaml.js` and run the tests.
 
-Every tool page lists the other four tools under its tool ("More free JSON tools", `cards` in
+Every tool page lists the other tools under its tool ("More free JSON tools", `cards` in
 `src/i18n/<lang>.mjs`; the home page also has them as an `ItemList` in its structured data), so
 visitors and search engines find every tool from whichever page they land on.
 
@@ -153,7 +159,7 @@ missing a text that `en.mjs` has, or a page is missing a content file or one of 
   the id `validate` for old links. About and the other three tools link to `@/json-beautifier/`, with
   "JSON validator" (in each language) as the link text. Keep those links when you rewrite a page.
 - Each page has Open Graph and Twitter tags. Tool pages use their own preview image in
-  `src/static/og/` (`compare`, `edit`, `beautify`, `minify`, `jwt`, `csv`), and every other page uses `site.png`.
+  `src/static/og/` (`compare`, `edit`, `beautify`, `minify`, `jwt`, `csv`, `yaml`), and every other page uses `site.png`.
   To change them, edit `tools/og-card.html` and run `powershell -File tools\og-images.ps1`, which
   renders 1200×630 PNGs with headless Chrome. The same script makes `icon-512.png` and
   `apple-touch-icon.png` from `tools/icon.html`.

@@ -1,0 +1,45 @@
+<!--
+title: JSON naar YAML-converter: zet JSON om naar YAML en YAML naar JSON | Secure JSON
+description: Zet JSON om naar YAML voor configuratiebestanden, en YAML terug naar JSON. Voor Kubernetes, Docker Compose en CI. Je gegevens blijven in je browser.
+h1: De veilige JSON naar YAML-converter. Zet JSON om in YAML, en YAML terug in JSON, zonder het ergens heen te sturen.
+appName: Secure JSON – JSON naar YAML-converter
+using: Zo werkt de JSON naar YAML-converter
+-->
+<h2>JSON omzetten naar YAML</h2>
+<p>Kies <em>JSON → YAML</em> en plak je JSON, open een <code>.json</code>-bestand of sleep er een naar het vak. De YAML verschijnt rechts terwijl je typt. Kopieer hem, of download hem als <code>.yaml</code>-bestand.</p>
+<p>Sleutels blijven in dezelfde volgorde en getallen worden precies zo overgenomen als ze geschreven zijn. Tekst krijgt alleen aanhalingstekens als dat nodig is: waarden zoals <code>"yes"</code>, <code>"1.0"</code> of <code>"2026-03-14"</code> worden tussen aanhalingstekens gezet, zodat geen YAML-programma ze voor true, een getal of een datum aanziet. Tekst met regeleinden wordt een leesbaar <code>|</code>-blok.</p>
+<p>Je JSON wordt eerst gecontroleerd. Staat er een fout in, dan toont de statusbalk de regel en kolom, legt uit wat er mis is en biedt <em>Automatisch herstellen</em> voor veelvoorkomende problemen.</p>
+
+<h2>YAML omzetten naar JSON</h2>
+<p>Kies <em>YAML → JSON</em> en plak je YAML, of open een <code>.yaml</code>- of <code>.yml</code>-bestand. Staat er een fout in de YAML, zoals een ongelijke inspringing, een tab, een sleutel die twee keer voorkomt of een aanhalingsteken dat nooit wordt gesloten, dan toont de statusbalk de regel en kolom en legt het uit.</p>
+<p>Ankers en aliassen (<code>&amp;defaults</code> en <code>*defaults</code>) en <code>&lt;&lt;</code>-merge-sleutels worden ingevuld, zoals in Docker Compose-bestanden. Een bestand met meerdere documenten gescheiden door <code>---</code>, zoals vaak bij Kubernetes-manifesten, wordt een JSON-lijst met één item per document.</p>
+<p>Klik na het omzetten op de andere richting om het resultaat terug om te zetten.</p>
+
+<h2>Welke YAML-regels worden gebruikt</h2>
+<p>YAML wordt gelezen volgens de regels van YAML 1.2, die de meeste huidige tools gebruiken. Alleen <code>true</code>, <code>false</code> en <code>null</code> zijn speciale woorden, dus <code>yes</code>, <code>no</code>, <code>on</code> en <code>off</code> blijven tekst, en datums zoals <code>2026-03-14</code> ook. Getallen blijven zoals ze geschreven zijn: <code>1.50</code> blijft <code>1.50</code> en lange ID’s worden nooit afgerond.</p>
+<p>Opmerkingen horen niet bij de gegevens, dus die komen niet mee in de JSON. Eigen tags zoals <code>!Ref</code> en <code>!Sub</code> in CloudFormation-sjablonen bestaan niet in JSON: de tag wordt weggelaten, de waarde blijft behouden en de statusbalk meldt het.</p>
+
+<h2>Waarom omzetten in je browser</h2>
+<p>Configuratiebestanden bevatten vaak wachtwoorden, API-sleutels, database-adressen en interne hostnamen. Veel online converters uploaden wat je plakt naar hun server. Secure JSON zet het om met JavaScript op je eigen apparaat, en er is geen server die het zou kunnen ontvangen.</p>
+
+<h2>Veelgestelde vragen over de JSON naar YAML-converter</h2>
+<details>
+  <summary>Worden mijn gegevens naar een server gestuurd?</summary>
+  <p>Nee. Omzetten gebeurt in je browser, en niets wat je plakt wordt geüpload, gelogd of verzameld. Je invoer wordt alleen in dit tabblad bewaard, tenzij je <em>Mijn JSON bewaren na het sluiten van het tabblad</em> aanzet. Dan wordt hij opgeslagen in de lokale opslag van je browser, alleen op dit apparaat. Hij verlaat je browser nog steeds nooit, en je kunt hem op elk moment verwijderen met <em>Wissen</em> of door de optie uit te zetten. <a href="@/about/#privacy">Hoe Secure JSON je gegevens beschermt</a>.</p>
+</details>
+<details>
+  <summary>Waarom staan sommige waarden tussen aanhalingstekens?</summary>
+  <p>In YAML kan tekst zonder aanhalingstekens, zoals <code>yes</code>, <code>null</code>, <code>1.0</code> of <code>08:30</code>, gelezen worden als true, als niets, als getal of als tijd. De converter zet die waarden tussen aanhalingstekens, zodat ze overal tekst blijven, ook in oudere tools die YAML 1.1 volgen.</p>
+</details>
+<details>
+  <summary>Wat betekent een inspringfout?</summary>
+  <p>YAML gebruikt inspringing om te laten zien wat bij elkaar hoort, dus items op hetzelfde niveau hebben precies evenveel spaties nodig, en tabs zijn niet toegestaan. Dezelfde fout verschijnt als een waarde een dubbele punt gevolgd door een spatie bevat, zoals in <code>title: Let op: lees dit</code>. Zet die waarde tussen aanhalingstekens.</p>
+</details>
+<details>
+  <summary>Is elk JSON-bestand ook geldige YAML?</summary>
+  <p>Bijna altijd. JSON is vrijwel een deelverzameling van YAML 1.2, dus de meeste YAML-tools kunnen JSON gewoon lezen. Omgezet naar YAML is het makkelijker te lezen en te bewerken: geen accolades, minder aanhalingstekens en ruimte voor opmerkingen.</p>
+</details>
+<details>
+  <summary>Hoe groot mag een bestand zijn?</summary>
+  <p>Bestanden van meerdere megabytes worden op een moderne computer in een oogwenk omgezet. De grens is het geheugen van je apparaat.</p>
+</details>

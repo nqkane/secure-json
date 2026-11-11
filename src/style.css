@@ -101,8 +101,10 @@ code, pre, textarea, input, .cmd-ex, .change-list button { font-variant-ligature
   font: 800 clamp(2rem, 4.4vw, 4rem)/1 var(--sans); letter-spacing: -.045em;
   color: var(--faint); transition: color .15s;
 }
-.modes.long a { font-size: clamp(2rem, 3.4vw, 3.4rem); }
-.modes.longer a { font-size: clamp(1.75rem, 2.8vw, 2.75rem); }
+.modes.mid a { font-size: clamp(2rem, 3.4vw, 3.4rem); }
+.modes.long a { font-size: clamp(1.85rem, 2.9vw, 2.9rem); }
+.modes.longer a { font-size: clamp(1.65rem, 2.6vw, 2.6rem); }
+.modes.longest a { font-size: clamp(1.5rem, 2.4vw, 2.4rem); }
 .modes a:hover { color: var(--muted); }
 .modes a[aria-current="page"] { color: var(--ink); }
 .modes a[aria-current="page"]::after { content: "{}"; font: 400 .32em/1 var(--mono); letter-spacing: 0; color: var(--cobalt); vertical-align: super; margin-left: .15em; }

@@ -130,6 +130,10 @@ for (const l of LANGS) {
     files.set(l.dir + p.path + 'index.html', html);
   }
 }
+// js-yaml (MIT, https://github.com/nodeca/js-yaml), used by the JSON to YAML page only.
+const yamlLib = await readFile('src/vendor/js-yaml.js', 'utf8');
+checkJs(yamlLib, 'src/vendor/js-yaml.js');
+files.set('js-yaml.js', yamlLib);
 const css = await readFile('src/style.css', 'utf8');
 checkCss(css, 'style.css');
 if (problems.length) stop('Build stopped: the site must never send user data over the network.');
