@@ -1,0 +1,45 @@
+<!--
+title: JSON 转 YAML：在线把 JSON 转成 YAML、把 YAML 转成 JSON | Secure JSON
+description: 把 JSON 转成配置文件用的 YAML，也能把 YAML 转回 JSON。适用于 Kubernetes、Docker Compose 和 CI 文件。数据始终不离开你的浏览器。
+h1: 安全的 JSON 转 YAML 工具。把 JSON 转成 YAML，把 YAML 转回 JSON，全程不发送到任何地方。
+appName: Secure JSON 的 JSON 转 YAML
+using: JSON 转 YAML 工具的工作方式
+-->
+<h2>如何把 JSON 转成 YAML</h2>
+<p>选择 <em>JSON → YAML</em>，然后粘贴 JSON、打开 <code>.json</code> 文件，或把文件拖到输入框里。你一边输入，右侧就会显示 YAML。可以复制，也可以下载为 <code>.yaml</code> 文件。</p>
+<p>键的顺序保持不变，数字按原样照抄。只有在必要时才给文本加引号：<code>"yes"</code>、<code>"1.0"</code>、<code>"2026-03-14"</code> 这样的值会加上引号，免得读取 YAML 的程序把它们当成 true、数字或日期。带换行的文本会变成易读的 <code>|</code> 块。</p>
+<p>会先检查你的 JSON。如果有错，状态栏会显示行号和列号，说明哪里不对，并对常见问题提供“自动修复”。</p>
+
+<h2>如何把 YAML 转成 JSON</h2>
+<p>选择 <em>YAML → JSON</em>，然后粘贴 YAML，或打开 <code>.yaml</code> 或 <code>.yml</code> 文件。如果 YAML 有错，比如缩进不齐、用了制表符、键重复出现或引号没有闭合，状态栏会显示行号和列号并加以说明。</p>
+<p>锚点和别名（<code>&amp;defaults</code> 和 <code>*defaults</code>）以及 <code>&lt;&lt;</code> 合并键都会展开，和 Docker Compose 文件里的效果一样。包含多个用 <code>---</code> 分隔的文档的文件（Kubernetes 清单常是这样）会变成一个 JSON 数组，每个文档一项。</p>
+<p>转换后，点一下另一个方向，就能把结果转回去。</p>
+
+<h2>使用哪套 YAML 规则</h2>
+<p>YAML 按照目前大多数工具采用的 YAML 1.2 规则读取。只有 <code>true</code>、<code>false</code> 和 <code>null</code> 是特殊词，所以 <code>yes</code>、<code>no</code>、<code>on</code>、<code>off</code> 仍是文本，<code>2026-03-14</code> 这样的日期也仍是文本。数字按原样保留：<code>1.50</code> 还是 <code>1.50</code>，很长的 ID 也绝不会被四舍五入。</p>
+<p>注释不属于数据，所以不会带到 JSON 里。CloudFormation 模板中的 <code>!Ref</code>、<code>!Sub</code> 这类自定义标签在 JSON 中没有对应写法：标签会去掉，值会保留，状态栏也会提示你。</p>
+
+<h2>为什么在浏览器里转换</h2>
+<p>配置文件里常有密码、API 密钥、数据库地址和内部主机名。很多在线转换工具会把你粘贴的内容上传到它们的服务器。Secure JSON 在你自己的设备上用 JavaScript 转换，根本没有能接收这些数据的服务器。</p>
+
+<h2>JSON 转 YAML 常见问题</h2>
+<details>
+  <summary>我的数据会发送到服务器吗？</summary>
+  <p>不会。转换在你的浏览器中完成，你粘贴的内容不会被上传、记录或收集。输入内容只保存在当前标签页，除非你打开 <em>关闭标签页后保留我的 JSON</em>，这时它会保存在浏览器的本地存储中，仅限这台设备。即便如此，它也从不离开你的浏览器，你随时可以点 <em>清空</em> 或关闭该选项来删除它。<a href="@/about/#privacy">Secure JSON 如何保护你的数据</a>。</p>
+</details>
+<details>
+  <summary>为什么有些值带引号？</summary>
+  <p>在 YAML 里，不带引号的 <code>yes</code>、<code>null</code>、<code>1.0</code> 或 <code>08:30</code> 等文本，可能被读成 true、空值、数字或时间。转换工具会给这些值加上引号，让它们在任何地方都保持为文本，包括遵循 YAML 1.1 的旧工具。</p>
+</details>
+<details>
+  <summary>缩进错误是什么意思？</summary>
+  <p>YAML 用缩进表示哪些内容属于一组，所以同一层级的项目必须使用完全相同数量的空格，而且不能用制表符。如果某个值里有冒号后跟空格，比如 <code>title: 注意: 请阅读</code>，也会出现同样的错误。请给这个值加上引号。</p>
+</details>
+<details>
+  <summary>所有 JSON 文件都是有效的 YAML 吗？</summary>
+  <p>几乎都是。JSON 差不多是 YAML 1.2 的子集，所以大多数 YAML 工具能直接读取 JSON。转成 YAML 后更便于阅读和编辑：没有花括号，引号更少，还可以写注释。</p>
+</details>
+<details>
+  <summary>能转换多大的文件？</summary>
+  <p>几 MB 的文件在现代电脑上瞬间就能转换完。上限取决于设备的内存。</p>
+</details>

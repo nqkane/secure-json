@@ -1,0 +1,45 @@
+<!--
+title: JSON → YAML 변환기: JSON을 YAML로, YAML을 JSON으로 온라인 변환 | Secure JSON
+description: JSON을 설정 파일용 YAML로, YAML을 다시 JSON으로 변환하세요. Kubernetes, Docker Compose, CI 파일에 사용할 수 있습니다. 데이터는 브라우저를 벗어나지 않습니다.
+h1: 안전한 JSON → YAML 변환기. JSON을 YAML로, YAML을 다시 JSON으로, 어디에도 보내지 않고 변환합니다.
+appName: Secure JSON JSON → YAML 변환기
+using: JSON → YAML 변환기 작동 방식
+-->
+<h2>JSON을 YAML로 변환하는 방법</h2>
+<p><em>JSON → YAML</em>을 선택한 다음 JSON을 붙여 넣거나, <code>.json</code> 파일을 열거나, 상자에 파일을 끌어다 놓으세요. 입력하는 동안 오른쪽에 YAML이 나타납니다. 복사하거나 <code>.yaml</code> 파일로 내려받으세요.</p>
+<p>키의 순서는 그대로 유지되고 숫자는 쓰인 그대로 복사됩니다. 텍스트는 꼭 필요할 때만 따옴표로 묶습니다. <code>"yes"</code>, <code>"1.0"</code>, <code>"2026-03-14"</code> 같은 값은 YAML 프로그램이 true나 숫자, 날짜로 읽지 않도록 따옴표로 묶습니다. 줄바꿈이 있는 텍스트는 읽기 쉬운 <code>|</code> 블록이 됩니다.</p>
+<p>먼저 JSON을 검사합니다. 오류가 있으면 상태 표시줄에 줄과 열을 보여 주고, 무엇이 잘못되었는지 설명하며, 흔한 문제에는 <em>자동으로 수정</em>를 제공합니다.</p>
+
+<h2>YAML을 JSON으로 변환하는 방법</h2>
+<p><em>YAML → JSON</em>을 선택하고 YAML을 붙여 넣거나 <code>.yaml</code> 또는 <code>.yml</code> 파일을 여세요. 들여쓰기가 맞지 않거나, 탭이 있거나, 키가 두 번 나오거나, 따옴표가 닫히지 않는 등의 오류가 있으면 상태 표시줄에 줄과 열을 보여 주고 설명합니다.</p>
+<p>앵커와 별칭(<code>&amp;defaults</code>와 <code>*defaults</code>), <code>&lt;&lt;</code> 병합 키는 Docker Compose 파일에서처럼 펼쳐집니다. Kubernetes 매니페스트처럼 <code>---</code>로 구분된 여러 문서가 있는 파일은 문서마다 항목이 하나씩인 JSON 목록이 됩니다.</p>
+<p>변환한 뒤 반대 방향을 클릭하면 결과를 다시 변환할 수 있습니다.</p>
+
+<h2>어떤 YAML 규칙을 쓰나요</h2>
+<p>YAML은 요즘 대부분의 도구가 쓰는 YAML 1.2 규칙으로 읽습니다. 특별한 단어는 <code>true</code>, <code>false</code>, <code>null</code>뿐이므로 <code>yes</code>, <code>no</code>, <code>on</code>, <code>off</code>는 텍스트로 남고, <code>2026-03-14</code> 같은 날짜도 텍스트로 남습니다. 숫자는 쓰인 그대로 유지되어 <code>1.50</code>은 <code>1.50</code>으로 남고 긴 ID도 반올림되지 않습니다.</p>
+<p>주석은 데이터의 일부가 아니므로 JSON으로 옮겨지지 않습니다. CloudFormation 템플릿의 <code>!Ref</code>, <code>!Sub</code> 같은 사용자 태그는 JSON에 해당하는 것이 없어, 태그는 빼고 값은 남기며 상태 표시줄에서 알려 드립니다.</p>
+
+<h2>브라우저에서 변환하는 이유</h2>
+<p>설정 파일에는 비밀번호, API 키, 데이터베이스 주소, 내부 호스트 이름이 들어 있는 경우가 많습니다. 많은 온라인 변환기는 붙여 넣은 내용을 자기 서버에 업로드합니다. Secure JSON은 사용자의 기기에서 JavaScript로 변환하므로, 데이터를 받을 수 있는 서버가 없습니다.</p>
+
+<h2>JSON → YAML 변환기 FAQ</h2>
+<details>
+  <summary>데이터가 서버로 전송되나요?</summary>
+  <p>아니요. 변환은 브라우저에서 이루어지며, 붙여 넣은 내용은 업로드, 기록, 수집되지 않습니다. 입력한 내용은 이 탭에만 보관됩니다. 다만 <em>탭을 닫은 후에도 JSON 유지</em>를 켜면 이 기기의 브라우저 로컬 저장소에 저장됩니다. 그래도 브라우저 밖으로 나가지 않으며, <em>지우기</em>를 누르거나 옵션을 끄면 언제든 삭제할 수 있습니다. <a href="@/about/#privacy">Secure JSON이 데이터를 보호하는 방법</a>.</p>
+</details>
+<details>
+  <summary>일부 값이 따옴표로 묶이는 이유는 무엇인가요?</summary>
+  <p>YAML에서는 따옴표 없는 <code>yes</code>, <code>null</code>, <code>1.0</code>, <code>08:30</code> 같은 텍스트가 true, 빈 값, 숫자, 시간으로 읽힐 수 있습니다. 변환기는 이런 값을 따옴표로 묶어 YAML 1.1을 따르는 오래된 도구를 포함해 어디서나 텍스트로 남게 합니다.</p>
+</details>
+<details>
+  <summary>들여쓰기 오류는 무슨 뜻인가요?</summary>
+  <p>YAML은 들여쓰기로 무엇이 함께 묶이는지 나타내므로, 같은 수준의 항목은 공백 수가 정확히 같아야 하고 탭은 쓸 수 없습니다. 값에 콜론 뒤에 공백이 오는 부분이 있을 때도 같은 오류가 납니다(예: <code>title: 참고: 읽어 주세요</code>). 그 값을 따옴표로 묶으세요.</p>
+</details>
+<details>
+  <summary>모든 JSON 파일은 유효한 YAML이기도 한가요?</summary>
+  <p>거의 그렇습니다. JSON은 YAML 1.2의 거의 부분집합이어서 대부분의 YAML 도구가 JSON을 그대로 읽을 수 있습니다. YAML로 바꾸면 중괄호가 없고 따옴표가 줄며 주석도 쓸 수 있어 사람이 읽고 고치기 쉬워집니다.</p>
+</details>
+<details>
+  <summary>얼마나 큰 파일까지 변환할 수 있나요?</summary>
+  <p>몇 MB 크기의 파일은 최신 컴퓨터에서 순식간에 변환됩니다. 한계는 기기의 메모리입니다.</p>
+</details>

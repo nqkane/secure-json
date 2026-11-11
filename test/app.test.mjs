@@ -242,3 +242,46 @@ test('JSON -> CSV -> JSON gives back the same data', () => {
   assert.equal(A.minify(back), '[{"id":1,"user":{"name":"Ana","admin":true},"tags":["x"],"score":12.50}]');
 });
 
+const yamlErrorOf = (fn) => { try { fn(); } catch (e) { return e.key === 'syntax' ? e.vars.kind || 'syntax' : e.key; } return null; };
+
+test('jsonToYaml keeps key order and exact numbers, and quotes text YAML would read as something else', () => {
+  const y = A.jsonToYaml(`{"name":"web","id":${BIG},"ratio":1.50,"on":"yes","date":"2026-03-14","ver":"1.0","empty":"","n":null,"list":[],"obj":{}}`).yaml;
+  assert.equal(y, `name: web\nid: ${BIG}\nratio: 1.50\n"on": "yes"\ndate: "2026-03-14"\nver: "1.0"\nempty: ""\n"n": null\nlist: []\nobj: {}\n`);
+});
+
+test('jsonToYaml writes nested lists and objects, text blocks, and the chosen indent', () => {
+  assert.equal(A.jsonToYaml('{"a":[{"b":1,"c":[2,3]},[4]]}').yaml, 'a:\n  - b: 1\n    c:\n      - 2\n      - 3\n  - - 4\n');
+  assert.equal(A.jsonToYaml('{"t":"one\\ntwo\\n"}').yaml, 't: |\n  one\n  two\n');
+  assert.equal(A.jsonToYaml('{"a":{"b":1}}', 4).yaml, 'a:\n    b: 1\n');
+});
+
+test('yamlToJson keeps numbers exact, reads YAML 1.2, applies merges and drops custom tags', () => {
+  const r = A.yamlToJson(`base: &b\n  retries: 3\nsvc:\n  <<: *b\n  id: ${BIG}\n  t: 1.50\n  hex: 0x1F\n  yes: no\n  when: 2026-03-14\n  ref: !Ref Bucket\n`);
+  assert.equal(A.minify(r.json), `{"base":{"retries":3},"svc":{"retries":3,"id":${BIG},"t":1.50,"hex":31,"yes":"no","when":"2026-03-14","ref":"Bucket"}}`);
+  assert.equal(r.tags, 1);
+  const docs = A.yamlToJson('a: 1\n---\nb: 2\n');
+  assert.equal(docs.docs, 2);
+  assert.equal(A.minify(docs.json), '[{"a":1},{"b":2}]');
+});
+
+test('yamlToJson explains common YAML mistakes, with the line', () => {
+  assert.equal(yamlErrorOf(() => A.yamlToJson('a: 1\na: 2')), 'dupKey');
+  assert.equal(yamlErrorOf(() => A.yamlToJson('a:\n  b: 1\n c: 2')), 'indent');
+  assert.equal(yamlErrorOf(() => A.yamlToJson('a:\n\tb: 1')), 'tabs');
+  assert.equal(yamlErrorOf(() => A.yamlToJson('a: "open')), 'unclosed');
+  assert.equal(yamlErrorOf(() => A.yamlToJson('# only a comment')), 'empty');
+  try { A.yamlToJson('ok: 1\nok: 2'); } catch (e) { assert.equal(e.vars.line, 2); }
+});
+
+test('yamlToJson stops aliases that would blow up the output', () => {
+  let y = 'a: &a [x, x, x, x, x, x, x, x, x, x]\n';
+  for (const [p, q] of [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e'], ['e', 'f'], ['f', 'g'], ['g', 'h']]) y += `${q}: &${q} [${Array(10).fill('*' + p).join(', ')}]\n`;
+  assert.equal(yamlErrorOf(() => A.yamlToJson(y)), 'tooLarge');
+});
+
+test('JSON -> YAML -> JSON gives back the same data, also for tricky text', () => {
+  const odd = ['', ' ', 'a ', ' a', 'yes', 'No', 'ON', 'true', 'null', '~', '-', '- a', '?', ':', 'a:', 'a: b', 'a:b', '#', 'a #b', '@a', '!a', '&a', '*a', '|', '>', '%a', '[a]', '{a}', '"', "'", '0', '1.0', '1e3', '.5', '0x10', '.inf', '2026-03-14', '12:30', 'y', '<<', 'a\nb', 'a\n', 'a\n\n', '\n', ' a\nb', 'a \nb', 'a\r\nb', 'a\tb', 'é', '日本', 'a\n---\nb', '\\'];
+  const value = { list: odd, obj: Object.fromEntries(odd.map((s, k) => [s || 'empty', k])), big: 1, nested: [{ a: [[]] }, {}] };
+  const json = JSON.stringify(value).replace('"big":1', `"big":${BIG}`);
+  assert.equal(A.minify(A.yamlToJson(A.jsonToYaml(json).yaml).json), json);
+});

@@ -4,7 +4,7 @@ $chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 $card = (Resolve-Path "$PSScriptRoot\og-card.html").Path -replace '\\', '/'
 $out = Join-Path $PSScriptRoot '..\src\static\og'
 New-Item -ItemType Directory -Force $out | Out-Null
-foreach ($t in 'compare', 'edit', 'beautify', 'minify', 'jwt', 'csv', 'site') {
+foreach ($t in 'compare', 'edit', 'beautify', 'minify', 'jwt', 'csv', 'yaml', 'site') {
   $prof = Join-Path $env:TEMP ('sjog' + [guid]::NewGuid().ToString('N'))
   $png = (Join-Path (Resolve-Path $out) "$t.png")
   Start-Process -FilePath $chrome -ArgumentList @('--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--force-device-scale-factor=1', "--user-data-dir=$prof", '--window-size=1200,630', '--virtual-time-budget=5000', "--screenshot=$png", "file:///$card`?t=$t") -Wait -WindowStyle Hidden

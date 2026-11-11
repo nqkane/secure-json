@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Template for the social preview images in src/static/og/ (1200 × 630).
-  Open with ?t=compare | edit | beautify | minify | jwt | csv | site and take a 1200×630 screenshot,
+  Open with ?t=compare | edit | beautify | minify | jwt | csv | yaml | site and take a 1200×630 screenshot,
   for example with tools/og-images.ps1.
 -->
 <html lang="en">
@@ -151,15 +151,27 @@ const C = {
       <div class="hint">Valid JSON. 3 rows and 5 columns.</div>
     </div>`,
   },
+  yaml: {
+    h: 'JSON to <em>YAML</em><br>Converter', sub: 'Turn JSON into YAML for config files, and YAML from Kubernetes or Docker Compose back into JSON. Nothing is uploaded.', url: 'securejson.com/json-to-yaml',
+    panel: `<div class="panel" style="width:100%"><div class="bar"><i></i><i></i><i></i></div><div class="code">
+      ${L(1, null, `<span class="k">services</span>${P(':')}`)}
+      ${L(2, null, `  <span class="k">web</span>${P(':')}`)}
+      ${L(3, null, `    <span class="k">image</span>${P(':')} <span class="s">nginx:1.27</span>`)}
+      ${L(4, null, `    <span class="k">ports</span>${P(':')}`)}
+      ${L(5, null, `      ${P('-')} <span class="s">"8080:80"</span>`)}
+      ${L(6, null, `    <span class="k">replicas</span>${P(':')} ${N('3')}`)}
+      ${L(7, null, `    <span class="k">debug</span>${P(':')} <span class="b">false</span>`)}
+    </div><div class="hint">Valid YAML. 14 lines of JSON.</div></div>`,
+  },
   site: {
-    h: 'Private <em>JSON</em><br>tools', sub: 'Compare, validate, beautify, edit and convert JSON to CSV. Free, and nothing leaves your browser.', url: 'securejson.com',
+    h: 'Private <em>JSON</em><br>tools', sub: 'Compare, validate, beautify and edit JSON, and convert it to CSV or YAML. Free, and nothing leaves your browser.', url: 'securejson.com',
     panel: `<div class="tiles" style="grid-template-columns:repeat(3,1fr);gap:14px">
       <div class="tile"><span class="ic" style="background:var(--add-bg);color:var(--add-fg)">±</span><b>Compare</b><span>Diff two JSON files</span></div>
       <div class="tile"><span class="ic" style="background:var(--chg-bg);color:var(--chg-fg)">=</span><b>Edit</b><span>Change fields in bulk</span></div>
       <div class="tile"><span class="ic" style="background:#E4E9FB;color:var(--cobalt)">{ }</span><b>Beautify</b><span>Format and validate</span></div>
       <div class="tile"><span class="ic" style="background:#EEF1EE;color:var(--ink)">{}</span><b>Minify</b><span>Make JSON small</span></div>
       <div class="tile"><span class="ic" style="background:#F1E8FB;color:var(--k)">.</span><b>JWT</b><span>Decode tokens</span></div>
-      <div class="tile"><span class="ic" style="background:#E3F4F1;color:var(--s)">,</span><b>CSV</b><span>JSON ↔ spreadsheet</span></div>
+      <div class="tile"><span class="ic" style="background:#E3F4F1;color:var(--s)">⇄</span><b>Convert</b><span>JSON ↔ CSV and YAML</span></div>
     </div>`,
   },
 }[t];

@@ -1,0 +1,45 @@
+<!--
+title: Conversor de JSON a YAML: convierte JSON a YAML y YAML a JSON online | Secure JSON
+description: Convierte JSON a YAML para archivos de configuración, y YAML de vuelta a JSON. Para Kubernetes, Docker Compose y CI. Tus datos nunca salen de tu navegador.
+h1: El conversor de JSON a YAML seguro. Convierte JSON en YAML, y YAML de vuelta a JSON, sin enviarlo a ningún sitio.
+appName: Secure JSON: conversor de JSON a YAML
+using: Cómo funciona el conversor de JSON a YAML
+-->
+<h2>Cómo convertir JSON a YAML</h2>
+<p>Elige <em>JSON → YAML</em> y pega tu JSON, abre un archivo <code>.json</code> o suéltalo en el cuadro. El YAML aparece a la derecha mientras escribes. Cópialo o descárgalo como archivo <code>.yaml</code>.</p>
+<p>Las claves mantienen su orden y los números se copian tal como están escritos. El texto solo va entre comillas cuando hace falta: valores como <code>"yes"</code>, <code>"1.0"</code> o <code>"2026-03-14"</code> se entrecomillan para que ningún lector de YAML los tome por true, un número o una fecha. El texto con saltos de línea se convierte en un bloque <code>|</code> fácil de leer.</p>
+<p>Primero se comprueba tu JSON. Si tiene un error, la barra de estado muestra la línea y la columna, explica qué está mal y ofrece <em>Corregir automáticamente</em> para los problemas habituales.</p>
+
+<h2>Cómo convertir YAML a JSON</h2>
+<p>Elige <em>YAML → JSON</em> y pega tu YAML, o abre un archivo <code>.yaml</code> o <code>.yml</code>. Si el YAML tiene un error, como una sangría desigual, una tabulación, una clave repetida o unas comillas sin cerrar, la barra de estado muestra la línea y la columna y lo explica.</p>
+<p>Las anclas y los alias (<code>&amp;defaults</code> y <code>*defaults</code>) y las claves de fusión <code>&lt;&lt;</code> se resuelven, como en los archivos de Docker Compose. Un archivo con varios documentos separados por <code>---</code>, algo habitual en los manifiestos de Kubernetes, se convierte en una lista JSON con un elemento por documento.</p>
+<p>Después de convertir, haz clic en la otra dirección para convertir el resultado de vuelta.</p>
+
+<h2>Qué reglas de YAML se usan</h2>
+<p>El YAML se lee con las reglas de YAML 1.2, que usan la mayoría de las herramientas actuales. Solo <code>true</code>, <code>false</code> y <code>null</code> son palabras especiales, así que <code>yes</code>, <code>no</code>, <code>on</code> y <code>off</code> siguen siendo texto, igual que fechas como <code>2026-03-14</code>. Los números se mantienen tal como están escritos: <code>1.50</code> sigue siendo <code>1.50</code> y los ID largos nunca se redondean.</p>
+<p>Los comentarios no forman parte de los datos, así que no pasan al JSON. Las etiquetas propias como <code>!Ref</code> y <code>!Sub</code> de las plantillas de CloudFormation no tienen equivalente en JSON: la etiqueta se omite, su valor se mantiene y la barra de estado te avisa.</p>
+
+<h2>Por qué convertir en tu navegador</h2>
+<p>Los archivos de configuración suelen contener contraseñas, claves de API, direcciones de bases de datos y nombres de servidores internos. Muchos conversores online suben lo que pegas a su servidor. Secure JSON lo convierte con JavaScript en tu propio dispositivo, y no hay ningún servidor que pueda recibirlo.</p>
+
+<h2>Preguntas frecuentes sobre el conversor de JSON a YAML</h2>
+<details>
+  <summary>¿Se envían mis datos a un servidor?</summary>
+  <p>No. La conversión ocurre en tu navegador, y nada de lo que pegas se sube, se registra ni se recopila. Lo que escribes solo se guarda para esta pestaña, salvo que actives <em>Conservar mi JSON al cerrar la pestaña</em>. En ese caso se guarda en el almacenamiento local de tu navegador, solo en este dispositivo. Aun así nunca sale de tu navegador, y puedes borrarlo cuando quieras con <em>Borrar</em> o desactivando la opción. <a href="@/about/#privacy">Cómo protege Secure JSON tus datos</a>.</p>
+</details>
+<details>
+  <summary>¿Por qué algunos valores van entre comillas?</summary>
+  <p>En YAML, un texto sin comillas como <code>yes</code>, <code>null</code>, <code>1.0</code> u <code>08:30</code> puede leerse como true, como nada, como un número o como una hora. El conversor pone esos valores entre comillas para que sigan siendo texto en todas partes, también en herramientas antiguas que siguen YAML 1.1.</p>
+</details>
+<details>
+  <summary>¿Qué significa un error de sangría?</summary>
+  <p>YAML usa la sangría para indicar qué va junto, así que los elementos del mismo nivel necesitan exactamente el mismo número de espacios, y no se permiten tabulaciones. El mismo error aparece cuando un valor contiene dos puntos seguidos de un espacio, como en <code>title: Nota: léeme</code>. Pon ese valor entre comillas.</p>
+</details>
+<details>
+  <summary>¿Todo archivo JSON es también YAML válido?</summary>
+  <p>Casi siempre. JSON es prácticamente un subconjunto de YAML 1.2, así que la mayoría de las herramientas de YAML pueden leer JSON tal cual. Convertirlo a YAML lo hace más fácil de leer y editar: sin llaves, con menos comillas y con espacio para comentarios.</p>
+</details>
+<details>
+  <summary>¿Qué tamaño de archivo puedo convertir?</summary>
+  <p>Los archivos de varios megabytes se convierten al instante en un ordenador moderno. El límite es la memoria de tu dispositivo.</p>
+</details>

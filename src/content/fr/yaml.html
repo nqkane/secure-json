@@ -1,0 +1,45 @@
+<!--
+title: Convertisseur JSON en YAML : convertir du JSON en YAML et du YAML en JSON | Secure JSON
+description: Convertissez du JSON en YAML pour vos fichiers de configuration, et du YAML en JSON. Pour Kubernetes, Docker Compose et CI. Rien ne quitte votre navigateur.
+h1: Le convertisseur JSON en YAML sécurisé. Transformez du JSON en YAML, et du YAML en JSON, sans l’envoyer nulle part.
+appName: Secure JSON – Convertisseur JSON en YAML
+using: Comment fonctionne le convertisseur JSON en YAML
+-->
+<h2>Convertir du JSON en YAML</h2>
+<p>Choisissez <em>JSON → YAML</em>, puis collez votre JSON, ouvrez un fichier <code>.json</code> ou déposez-le dans la zone. Le YAML s’affiche à droite pendant que vous tapez. Copiez-le, ou téléchargez-le en fichier <code>.yaml</code>.</p>
+<p>Les clés gardent leur ordre et les nombres sont recopiés exactement tels qu’ils sont écrits. Le texte n’est mis entre guillemets que lorsque c’est nécessaire : des valeurs comme <code>"yes"</code>, <code>"1.0"</code> ou <code>"2026-03-14"</code> sont entre guillemets pour qu’aucun lecteur YAML ne les prenne pour true, un nombre ou une date. Le texte sur plusieurs lignes devient un bloc <code>|</code> lisible.</p>
+<p>Votre JSON est vérifié d’abord. S’il contient une erreur, la barre d’état indique la ligne et la colonne, explique le problème et propose <em>Corriger automatiquement</em> pour les erreurs courantes.</p>
+
+<h2>Convertir du YAML en JSON</h2>
+<p>Choisissez <em>YAML → JSON</em> et collez votre YAML, ou ouvrez un fichier <code>.yaml</code> ou <code>.yml</code>. Si le YAML contient une erreur, comme une indentation irrégulière, une tabulation, une clé en double ou un guillemet jamais fermé, la barre d’état indique la ligne et la colonne et l’explique.</p>
+<p>Les ancres et les alias (<code>&amp;defaults</code> et <code>*defaults</code>) ainsi que les clés de fusion <code>&lt;&lt;</code> sont résolus, comme dans les fichiers Docker Compose. Un fichier contenant plusieurs documents séparés par <code>---</code>, comme souvent les manifestes Kubernetes, devient une liste JSON avec un élément par document.</p>
+<p>Après la conversion, cliquez sur l’autre sens pour reconvertir le résultat.</p>
+
+<h2>Quelles règles YAML sont utilisées</h2>
+<p>Le YAML est lu selon les règles de YAML 1.2, utilisées par la plupart des outils actuels. Seuls <code>true</code>, <code>false</code> et <code>null</code> sont des mots spéciaux : <code>yes</code>, <code>no</code>, <code>on</code> et <code>off</code> restent donc du texte, tout comme les dates telles que <code>2026-03-14</code>. Les nombres sont gardés tels qu’ils sont écrits : <code>1.50</code> reste <code>1.50</code> et les identifiants longs ne sont jamais arrondis.</p>
+<p>Les commentaires ne font pas partie des données : ils ne passent donc pas dans le JSON. Les balises personnalisées comme <code>!Ref</code> et <code>!Sub</code> des modèles CloudFormation n’ont pas d’équivalent en JSON : la balise est retirée, sa valeur est gardée, et la barre d’état vous le signale.</p>
+
+<h2>Pourquoi convertir dans votre navigateur</h2>
+<p>Les fichiers de configuration contiennent souvent des mots de passe, des clés d’API, des adresses de bases de données et des noms de serveurs internes. Beaucoup de convertisseurs en ligne envoient ce que vous collez sur leur serveur. Secure JSON le convertit avec JavaScript sur votre propre appareil, et aucun serveur ne pourrait le recevoir.</p>
+
+<h2>FAQ du convertisseur JSON en YAML</h2>
+<details>
+  <summary>Mes données sont-elles envoyées à un serveur ?</summary>
+  <p>Non. La conversion se fait dans votre navigateur, et rien de ce que vous collez n’est envoyé, enregistré ni collecté. Votre saisie n’est conservée que pour cet onglet, sauf si vous activez <em>Conserver mon JSON après la fermeture de l’onglet</em>. Elle est alors enregistrée dans le stockage local de votre navigateur, sur cet appareil uniquement. Elle ne quitte toujours jamais votre navigateur, et vous pouvez la supprimer à tout moment avec <em>Effacer</em> ou en désactivant l’option. <a href="@/about/#privacy">Comment Secure JSON protège vos données</a>.</p>
+</details>
+<details>
+  <summary>Pourquoi certaines valeurs sont-elles entre guillemets ?</summary>
+  <p>En YAML, un texte sans guillemets comme <code>yes</code>, <code>null</code>, <code>1.0</code> ou <code>08:30</code> peut être lu comme true, comme rien, comme un nombre ou comme une heure. Le convertisseur met ces valeurs entre guillemets pour qu’elles restent du texte partout, y compris dans les anciens outils qui suivent YAML 1.1.</p>
+</details>
+<details>
+  <summary>Que signifie une erreur d’indentation ?</summary>
+  <p>YAML utilise l’indentation pour montrer ce qui va ensemble : les éléments d’un même niveau doivent avoir exactement le même nombre d’espaces, et les tabulations sont interdites. La même erreur apparaît quand une valeur contient deux-points suivis d’une espace, comme dans <code>title: Note: à lire</code>. Mettez cette valeur entre guillemets.</p>
+</details>
+<details>
+  <summary>Tout fichier JSON est-il aussi du YAML valide ?</summary>
+  <p>Presque toujours. JSON est pratiquement un sous-ensemble de YAML 1.2, donc la plupart des outils YAML savent lire du JSON tel quel. Le convertir en YAML le rend plus facile à lire et à modifier : pas d’accolades, moins de guillemets, et de la place pour des commentaires.</p>
+</details>
+<details>
+  <summary>Quelle taille de fichier puis-je convertir ?</summary>
+  <p>Les fichiers de plusieurs mégaoctets se convertissent en un instant sur un ordinateur récent. La limite est la mémoire de votre appareil.</p>
+</details>

@@ -1,0 +1,45 @@
+<!--
+title: JSON to YAML Converter: Convert JSON to YAML and YAML to JSON Online | Secure JSON
+description: Convert JSON to YAML for config files, and YAML back to JSON. Works with Kubernetes, Docker Compose and CI files. Your data never leaves your browser.
+h1: The secure JSON to YAML converter. Turn JSON into YAML, and YAML back into JSON, without sending it anywhere.
+appName: Secure JSON to YAML Converter
+using: How the JSON to YAML converter works
+-->
+<h2>How to convert JSON to YAML</h2>
+<p>Choose <em>JSON → YAML</em>, then paste your JSON, open a <code>.json</code> file or drop one onto the box. The YAML appears on the right as you type. Copy it, or download it as a <code>.yaml</code> file.</p>
+<p>Keys stay in the same order and numbers are copied exactly as written. Text is put in quotes only when it has to be: values such as <code>"yes"</code>, <code>"1.0"</code> or <code>"2026-03-14"</code> are quoted so no YAML reader takes them for true, a number or a date. Text with line breaks becomes a readable <code>|</code> block.</p>
+<p>Your JSON is checked first. If it has a mistake, the status bar shows the line and column, explains what is wrong, and offers <em>Fix automatically</em> for common problems.</p>
+
+<h2>How to convert YAML to JSON</h2>
+<p>Choose <em>YAML → JSON</em> and paste your YAML, or open a <code>.yaml</code> or <code>.yml</code> file. If the YAML has a mistake, such as uneven indentation, a tab, a key that appears twice or a quote that is never closed, the status bar shows the line and column and explains it.</p>
+<p>Anchors and aliases (<code>&amp;defaults</code> and <code>*defaults</code>) and <code>&lt;&lt;</code> merge keys are filled in, as in Docker Compose files. A file with several documents separated by <code>---</code>, as Kubernetes manifests often are, becomes a JSON list with one item per document.</p>
+<p>After converting, click the other direction to convert the result back.</p>
+
+<h2>Which YAML rules are used</h2>
+<p>YAML is read with the YAML 1.2 rules that most current tools use. Only <code>true</code>, <code>false</code> and <code>null</code> are special words, so <code>yes</code>, <code>no</code>, <code>on</code> and <code>off</code> stay text, and so do dates such as <code>2026-03-14</code>. Numbers are kept as written, so <code>1.50</code> stays <code>1.50</code> and long IDs are never rounded.</p>
+<p>Comments are not part of the data, so they don’t carry over into JSON. Custom tags such as <code>!Ref</code> and <code>!Sub</code> in CloudFormation templates have no JSON equivalent: the tag is left out, its value is kept, and the status bar tells you when that happens.</p>
+
+<h2>Why convert in your browser</h2>
+<p>Config files often contain passwords, API keys, database addresses and internal host names. Many online converters upload what you paste to their server. Secure JSON converts it with JavaScript on your own device, and there is no server that could receive it.</p>
+
+<h2>JSON to YAML converter FAQ</h2>
+<details>
+  <summary>Is my data sent to a server?</summary>
+  <p>No. Converting happens in your browser, and nothing you paste is uploaded, logged or collected. Your input is kept only for this tab, unless you turn on <em>Keep my JSON after closing the tab</em>. Then it is saved in your browser’s local storage, on this device only. It still never leaves your browser, and you can remove it any time with <em>Clear</em> or by turning the option off. <a href="@/about/#privacy">How Secure JSON protects your data</a>.</p>
+</details>
+<details>
+  <summary>Why are some values in quotes?</summary>
+  <p>In YAML, unquoted text such as <code>yes</code>, <code>null</code>, <code>1.0</code> or <code>08:30</code> can be read as true, nothing, a number or a time. The converter quotes those values, so they stay text everywhere, including in older tools that follow YAML 1.1.</p>
+</details>
+<details>
+  <summary>What does an indentation error mean?</summary>
+  <p>YAML uses indentation to show what belongs together, so items at the same level need exactly the same number of spaces, and tabs are not allowed. The same error appears when a value contains a colon followed by a space, as in <code>title: Note: read me</code>. Put that value in quotes.</p>
+</details>
+<details>
+  <summary>Is every JSON file also valid YAML?</summary>
+  <p>Almost always. JSON is very nearly a subset of YAML 1.2, so most YAML tools can read JSON as it is. Converting it to YAML makes it easier for people to read and edit: no braces, fewer quotes, and room for comments.</p>
+</details>
+<details>
+  <summary>How large a file can I convert?</summary>
+  <p>Files of several megabytes convert in a moment on a modern computer. The limit is your device’s memory.</p>
+</details>

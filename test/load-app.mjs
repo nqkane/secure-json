@@ -27,6 +27,9 @@ export async function loadApp() {
     localStorage: memoryStorage(), sessionStorage: memoryStorage(), performance: { getEntriesByType: () => [] },
     navigator: { languages: ['en-US'] }, atob, TextDecoder, TextEncoder };
   window.window = window.self = window.top = window;
-  vm.runInNewContext(src, window, { filename: 'src/app.js' });
+  // The YAML page also loads js-yaml, which sets window.jsyaml.
+  vm.createContext(window);
+  vm.runInContext(await readFile(new URL('../src/vendor/js-yaml.js', import.meta.url), 'utf8'), window, { filename: 'src/vendor/js-yaml.js' });
+  vm.runInContext(src, window, { filename: 'src/app.js' });
   return window.SecureJSON;
 }

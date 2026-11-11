@@ -1,0 +1,45 @@
+<!--
+title: Konwerter JSON na YAML: zamień JSON na YAML i YAML na JSON online | Secure JSON
+description: Zamień JSON na YAML do plików konfiguracyjnych, a YAML z powrotem na JSON. Do Kubernetes, Docker Compose i CI. Dane nie opuszczają przeglądarki.
+h1: Bezpieczny konwerter JSON na YAML. Zamień JSON w YAML, a YAML z powrotem w JSON, bez wysyłania go gdziekolwiek.
+appName: Secure JSON – konwerter JSON na YAML
+using: Jak działa konwerter JSON na YAML
+-->
+<h2>Jak zamienić JSON na YAML</h2>
+<p>Wybierz <em>JSON → YAML</em>, a następnie wklej JSON, otwórz plik <code>.json</code> albo upuść go na pole. YAML pojawia się po prawej w trakcie pisania. Skopiuj go lub pobierz jako plik <code>.yaml</code>.</p>
+<p>Klucze zachowują kolejność, a liczby są kopiowane dokładnie tak, jak je zapisano. Tekst trafia w cudzysłów tylko wtedy, gdy to konieczne: wartości takie jak <code>"yes"</code>, <code>"1.0"</code> czy <code>"2026-03-14"</code> są ujmowane w cudzysłów, aby żaden program czytający YAML nie wziął ich za true, liczbę lub datę. Tekst z podziałami wierszy staje się czytelnym blokiem <code>|</code>.</p>
+<p>Najpierw sprawdzany jest Twój JSON. Jeśli zawiera błąd, pasek stanu pokazuje wiersz i kolumnę, wyjaśnia problem i przy typowych błędach oferuje <em>Napraw automatycznie</em>.</p>
+
+<h2>Jak zamienić YAML na JSON</h2>
+<p>Wybierz <em>YAML → JSON</em> i wklej YAML albo otwórz plik <code>.yaml</code> lub <code>.yml</code>. Jeśli YAML zawiera błąd, na przykład nierówne wcięcia, tabulator, powtórzony klucz lub niezamknięty cudzysłów, pasek stanu pokazuje wiersz i kolumnę oraz go wyjaśnia.</p>
+<p>Kotwice i aliasy (<code>&amp;defaults</code> i <code>*defaults</code>) oraz klucze scalania <code>&lt;&lt;</code> są rozwijane, tak jak w plikach Docker Compose. Plik z kilkoma dokumentami rozdzielonymi <code>---</code>, co często spotyka się w manifestach Kubernetes, staje się listą JSON z jednym elementem na dokument.</p>
+<p>Po konwersji kliknij przeciwny kierunek, aby przekonwertować wynik z powrotem.</p>
+
+<h2>Jakie reguły YAML są stosowane</h2>
+<p>YAML jest czytany według reguł YAML 1.2, których używa większość współczesnych narzędzi. Tylko <code>true</code>, <code>false</code> i <code>null</code> są słowami specjalnymi, więc <code>yes</code>, <code>no</code>, <code>on</code> i <code>off</code> pozostają tekstem, podobnie jak daty, np. <code>2026-03-14</code>. Liczby zostają takie, jak je zapisano: <code>1.50</code> pozostaje <code>1.50</code>, a długie identyfikatory nigdy nie są zaokrąglane.</p>
+<p>Komentarze nie są częścią danych, więc nie trafiają do JSON. Własne tagi, takie jak <code>!Ref</code> i <code>!Sub</code> w szablonach CloudFormation, nie mają odpowiednika w JSON: tag jest pomijany, jego wartość zostaje zachowana, a pasek stanu o tym informuje.</p>
+
+<h2>Dlaczego konwertować w przeglądarce</h2>
+<p>Pliki konfiguracyjne często zawierają hasła, klucze API, adresy baz danych i nazwy wewnętrznych serwerów. Wiele konwerterów online wysyła wklejoną treść na swój serwer. Secure JSON konwertuje ją za pomocą JavaScriptu na Twoim urządzeniu i nie ma serwera, który mógłby ją odebrać.</p>
+
+<h2>Konwerter JSON na YAML – często zadawane pytania</h2>
+<details>
+  <summary>Czy moje dane są wysyłane na serwer?</summary>
+  <p>Nie. Konwersja odbywa się w przeglądarce i nic, co wklejasz, nie jest wysyłane, zapisywane w logach ani zbierane. Twoje dane są przechowywane tylko w tej karcie, chyba że włączysz <em>Zachowaj mój JSON po zamknięciu karty</em>. Wtedy są zapisywane w pamięci lokalnej przeglądarki, tylko na tym urządzeniu. Nadal nigdy nie opuszczają przeglądarki i możesz je usunąć w każdej chwili przyciskiem <em>Wyczyść</em> lub wyłączając tę opcję. <a href="@/about/#privacy">Jak Secure JSON chroni Twoje dane</a>.</p>
+</details>
+<details>
+  <summary>Dlaczego niektóre wartości są w cudzysłowie?</summary>
+  <p>W YAML tekst bez cudzysłowu, taki jak <code>yes</code>, <code>null</code>, <code>1.0</code> czy <code>08:30</code>, może zostać odczytany jako true, brak wartości, liczba lub godzina. Konwerter ujmuje takie wartości w cudzysłów, aby wszędzie pozostały tekstem, także w starszych narzędziach zgodnych z YAML 1.1.</p>
+</details>
+<details>
+  <summary>Co oznacza błąd wcięcia?</summary>
+  <p>YAML pokazuje wcięciami, co do czego należy, więc elementy na tym samym poziomie muszą mieć dokładnie tyle samo spacji, a tabulatory są niedozwolone. Ten sam błąd pojawia się, gdy wartość zawiera dwukropek ze spacją po nim, np. <code>title: Uwaga: przeczytaj</code>. Ujmij taką wartość w cudzysłów.</p>
+</details>
+<details>
+  <summary>Czy każdy plik JSON jest też poprawnym YAML?</summary>
+  <p>Prawie zawsze. JSON jest niemal podzbiorem YAML 1.2, więc większość narzędzi YAML odczyta JSON bez zmian. Po zamianie na YAML łatwiej go czytać i edytować: nie ma nawiasów klamrowych, jest mniej cudzysłowów i można dodawać komentarze.</p>
+</details>
+<details>
+  <summary>Jak duży plik mogę przekonwertować?</summary>
+  <p>Pliki o rozmiarze kilku megabajtów są konwertowane w mgnieniu oka na nowoczesnym komputerze. Granicą jest pamięć Twojego urządzenia.</p>
+</details>
