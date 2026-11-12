@@ -2434,6 +2434,8 @@
     try {
       Y.loadAll(text, (d) => docs.push(d), { schema: getYamlSchema() });
     } catch (e) {
+      // js-yaml reads nested lists and maps recursively: very deep nesting runs out of stack.
+      if (e && e.name === 'RangeError') throw yamlErr('failed');
       if (!e || e.name !== 'YAMLException') throw e;
       const reason = String(e.reason || '');
       const hit = YAML_REASONS.find(([re]) => re.test(reason));
@@ -2444,26 +2446,48 @@
     }
     if (!docs.length || (docs.length === 1 && docs[0] == null && !/^[ \t]*[^#\s]/m.test(text))) throw yamlErr('empty');
     // Aliases (*name) can repeat a large part many times over, or point back into themselves.
-    let size = 0;
+    // An alias is the same object again, so measure() works out each object's output size and depth
+    // once and reuses it: a few hundred bytes that would expand to gigabytes are rejected at once,
+    // before any text is built (building it first froze the page for seconds).
+    const MAX_SIZE = 5e7, MAX_DEPTH = 2000;
+    const measured = new Map(); // object -> { size, height }
     const stack = new Set();
-    const grow = (n) => { size += n; if (size > 5e7) throw yamlErr('tooLarge'); };
+    function measure(v, depth) {
+      if (v === null || v === undefined) return { size: 4, height: 0 };
+      if (v instanceof YamlNum) return { size: v.s.length, height: 0 };
+      if (typeof v === 'string') return { size: JSON.stringify(v).length, height: 0 };
+      if (typeof v === 'boolean') return { size: 5, height: 0 };
+      if (typeof v !== 'object') return { size: 0, height: 0 };
+      const known = measured.get(v);
+      if (known) {
+        if (depth + known.height > MAX_DEPTH) throw yamlErr('failed');
+        return known;
+      }
+      if (stack.has(v)) throw yamlErr('cycle');
+      if (depth > MAX_DEPTH) throw yamlErr('failed');
+      stack.add(v);
+      let size = 0, height = 0;
+      const add = (m) => { size += m.size; if (size > MAX_SIZE) throw yamlErr('tooLarge'); if (m.height + 1 > height) height = m.height + 1; };
+      if (Array.isArray(v)) for (const x of v) add(measure(x, depth + 1));
+      else for (const k of Object.keys(v)) { size += JSON.stringify(k).length + 2; add(measure(v[k], depth + 1)); }
+      stack.delete(v);
+      const m = { size, height };
+      measured.set(v, m);
+      return m;
+    }
     function ser(v) {
-      if (v === null || v === undefined) { grow(4); return 'null'; }
-      if (v instanceof YamlNum) { grow(v.s.length); return v.s; }
-      if (typeof v === 'string') { const s = JSON.stringify(v); grow(s.length); return s; }
-      if (typeof v === 'boolean') { grow(5); return String(v); }
+      if (v === null || v === undefined) return 'null';
+      if (v instanceof YamlNum) return v.s;
+      if (typeof v === 'string') return JSON.stringify(v);
+      if (typeof v === 'boolean') return String(v);
       if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'null';
       if (typeof v !== 'object') return JSON.stringify(String(v));
-      if (stack.has(v)) throw yamlErr('cycle');
-      if (stack.size > 2000) throw yamlErr('failed');
-      stack.add(v);
-      let out;
-      if (Array.isArray(v)) out = '[' + v.map(ser).join(',') + ']';
-      else out = '{' + Object.keys(v).map((k) => { const q = JSON.stringify(k); grow(q.length + 2); return q + ':' + ser(v[k]); }).join(',') + '}';
-      stack.delete(v);
-      return out;
+      if (Array.isArray(v)) return '[' + v.map(ser).join(',') + ']';
+      return '{' + Object.keys(v).map((k) => JSON.stringify(k) + ':' + ser(v[k])).join(',') + '}';
     }
-    const compact = docs.length === 1 ? ser(docs[0]) : ser(docs);
+    const root = docs.length === 1 ? docs[0] : docs;
+    measure(root, 0);
+    const compact = ser(root);
     const json = beautify(compact, indent === 4 ? '    ' : '  ');
     return { json, docs: docs.length, tags: yamlTags };
   }
