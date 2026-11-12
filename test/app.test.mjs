@@ -277,6 +277,21 @@ test('yamlToJson stops aliases that would blow up the output', () => {
   let y = 'a: &a [x, x, x, x, x, x, x, x, x, x]\n';
   for (const [p, q] of [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e'], ['e', 'f'], ['f', 'g'], ['g', 'h']]) y += `${q}: &${q} [${Array(10).fill('*' + p).join(', ')}]\n`;
   assert.equal(yamlErrorOf(() => A.yamlToJson(y)), 'tooLarge');
+  // Rejected before any text is built, so the page doesn't freeze while typing.
+  let big = 'a: &a [xxxxxxxx, xxxxxxxx, xxxxxxxx, xxxxxxxx, xxxxxxxx, xxxxxxxx, xxxxxxxx, xxxxxxxx, xxxxxxxx]\n';
+  for (let i = 1; i < 20; i++) big += `n${i}: &n${i} [${Array(9).fill(i === 1 ? '*a' : `*n${i - 1}`).join(', ')}]\n`;
+  const start = performance.now();
+  assert.equal(yamlErrorOf(() => A.yamlToJson(big)), 'tooLarge');
+  assert.ok(performance.now() - start < 200, 'an alias bomb is rejected quickly');
+});
+
+test('yamlToJson writes repeated aliases in full, and stops cycles and very deep nesting', () => {
+  assert.equal(JSON.parse(A.yamlToJson('a: &x {k: [1, 2]}\nb: *x\nc: [*x, *x]').json).c[1].k[1], 2);
+  assert.equal(yamlErrorOf(() => A.yamlToJson('a: &x\n  self: *x')), 'cycle');
+  assert.equal(yamlErrorOf(() => A.yamlToJson('[' .repeat(2100) + ']'.repeat(2100))), 'failed');
+  // A shared part that is fine on its own, but goes too deep where it is reused deeper down.
+  const deep = '[' .repeat(1500) + ']'.repeat(1500);
+  assert.equal(yamlErrorOf(() => A.yamlToJson(`a: &d ${deep}\nb: ${'['.repeat(600)}*d${']'.repeat(600)}`)), 'failed');
 });
 
 test('JSON -> YAML -> JSON gives back the same data, also for tricky text', () => {
