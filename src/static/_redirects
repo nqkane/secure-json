@@ -1,7 +1,0 @@
-# Redirects for Cloudflare Pages and Netlify (GitHub Pages ignores this file).
-# The guides were removed on 2026-11-09. Old links, bookmarks and search results go to the
-# home page in the same language instead of a "not found" page.
-/guides          /         301
-/guides/*        /         301
-/:lang/guides    /:lang/   301
-/:lang/guides/*  /:lang/   301
