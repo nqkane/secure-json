@@ -2,8 +2,8 @@
   "name": "secure-json",
   "version": "1.0.0",
   "private": true,
-  "license": "SEE LICENSE IN LICENSE",
-  "description": "Secure JSON (https://securejson.com). Proprietary, all rights reserved.",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "description": "Secure JSON (https://securejson.com). Source-available for noncommercial use.",
   "scripts": {
     "build": "node build.mjs",
     "dev": "node dev.mjs",

@@ -1,5 +1,6 @@
-/*! Secure JSON | Copyright (c) 2026 Secure JSON, https://securejson.com | All rights reserved.
- * Proprietary: copying, hosting or redistributing this code without written permission is not allowed. */
+/*! Secure JSON | Copyright (c) 2026 Secure JSON, https://securejson.com
+ * Licensed under the PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licenses/noncommercial/1.0.0).
+ * Commercial use requires written permission: contact@securejson.com */
 /* All processing happens locally in the browser.
  * Each tool page sets <body data-tool="beautify|minify|compare|edit|jwt|csv">; this script wires up that tool. */
 (() => {
