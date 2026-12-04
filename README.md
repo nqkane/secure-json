@@ -60,5 +60,6 @@ contact@securejson.com.
 The license covers copyright and patents only. It does not grant any rights to the name
 "Secure JSON" or its logo, so please don't use them for a copy or present a copy as the official site.
 
-Third-party parts keep their own licenses: js-yaml (MIT, `src/vendor/js-yaml.js`) and the fonts
-Fragment Mono and Schibsted Grotesk (SIL Open Font License, `src/static/fonts/`).
+Third-party parts keep their own licenses: js-yaml (MIT, `src/vendor/js-yaml.js`, full license in
+`src/static/licenses/js-yaml.txt`, served at `/licenses/js-yaml.txt`) and the fonts Fragment Mono and
+Schibsted Grotesk (SIL Open Font License, `src/static/fonts/`).
