@@ -28,7 +28,8 @@ src/
   i18n/<lang>.mjs           interface text: menus, buttons, status and error messages (en.mjs is the reference)
   content/<lang>/*.html     the prose of each page, with its title and description at the top
   static/                   copied as is: robots.txt, _headers, llms.txt, icons, og/ (social preview images),
-                            fonts/ (Fragment Mono and Schibsted Grotesk, SIL Open Font License)
+                            fonts/ (Fragment Mono and Schibsted Grotesk, SIL Open Font License),
+                            licenses/ (full license texts of third-party code, served with the site)
   vendor/js-yaml.js         js-yaml 4.1.0 (MIT)
 tools/                      og-card.html + icon.html: templates for the images; og-images.ps1 renders them
 test/                       unit tests for the pure functions in app.js (npm test)
@@ -68,7 +69,7 @@ empty when you open it.
 - **YAML to JSON** uses js-yaml with YAML 1.2 rules and its own number types, so numbers are never
   rounded; merges are applied, several `---` documents become a list, and custom tags such as `!Ref`
   are dropped (values kept). To update js-yaml, replace `src/vendor/js-yaml.js` with the new
-  `dist/js-yaml.js` and run the tests.
+  `dist/js-yaml.js`, replace `src/static/licenses/js-yaml.txt` with its `LICENSE`, and run the tests.
 
 Every tool page lists the other tools under its tool ("More free JSON tools", `cards` in
 `src/i18n/<lang>.mjs`; the home page also has them as an `ItemList` in its structured data).
