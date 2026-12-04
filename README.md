@@ -47,10 +47,18 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the project layout, translati
 
 ## Feedback
 
-Bug reports and suggestions are welcome in [Issues](../../issues). The code is not open source (see
-below), so please open an issue before sending a pull request.
+Bug reports and suggestions are welcome in [Issues](../../issues). Please open an issue before sending
+a pull request.
 
 ## License
 
-Proprietary, all rights reserved. The source is public so anyone can verify how the site handles their
-data, but no license is granted to copy, modify, host or redistribute it. See [LICENSE](LICENSE).
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, study, change
+and share this code for personal and other noncommercial purposes. Charities, schools and public bodies
+count as noncommercial. **Commercial use requires written permission:** contact
+contact@securejson.com.
+
+The license covers copyright and patents only. It does not grant any rights to the name
+"Secure JSON" or its logo, so please don't use them for a copy or present a copy as the official site.
+
+Third-party parts keep their own licenses: js-yaml (MIT, `src/vendor/js-yaml.js`) and the fonts
+Fragment Mono and Schibsted Grotesk (SIL Open Font License, `src/static/fonts/`).
