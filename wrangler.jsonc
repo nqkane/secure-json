@@ -1,0 +1,12 @@
+// Cloudflare Workers config: the site is static files only (no Worker script), served from dist/.
+// dist/_headers sets the security headers, including the Content-Security-Policy written by build.mjs.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "secure-json",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist"
+  },
+  // Needed by `wrangler preview`, which Workers Builds runs for branches other than main.
+  "previews": {}
+}
