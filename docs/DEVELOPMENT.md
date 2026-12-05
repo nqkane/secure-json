@@ -34,6 +34,7 @@ src/
 test/                       unit tests for the pure functions in app.js (npm test)
 build.mjs                   build step: renders every page in every language into dist/
 dev.mjs                     local preview server (npm run dev)
+wrangler.jsonc              Cloudflare Workers config: serves dist/ as static assets
 ```
 
 The build writes the site into `dist/` (every language has the same pages under its folder):
@@ -148,5 +149,6 @@ The translated privacy pages say that the English version prevails if the transl
 
 ## Deployment
 
-The site is hosted on Cloudflare Pages, which applies `_headers`. Build command: `npm run build`.
-Output directory: `dist`.
+The site is hosted on Cloudflare Workers as static assets, deployed by Workers Builds from GitHub.
+`wrangler.jsonc` serves `dist/`, and `dist/_headers` sets the security headers. Build command:
+`npm run build`; `main` is deployed, and other branches get a preview through `wrangler preview`.
