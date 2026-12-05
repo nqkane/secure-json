@@ -31,7 +31,6 @@ src/
                             fonts/ (Fragment Mono and Schibsted Grotesk, SIL Open Font License),
                             licenses/ (full license texts of third-party code, served with the site)
   vendor/js-yaml.js         js-yaml 4.1.0 (MIT)
-tools/                      og-card.html + icon.html: templates for the images; og-images.ps1 renders them
 test/                       unit tests for the pure functions in app.js (npm test)
 build.mjs                   build step: renders every page in every language into dist/
 dev.mjs                     local preview server (npm run dev)
@@ -141,9 +140,7 @@ The translated privacy pages say that the English version prevails if the transl
 
 - Each page has Open Graph and Twitter tags. Tool pages use their own preview image in
   `src/static/og/` (`compare`, `edit`, `beautify`, `minify`, `jwt`, `csv`, `yaml`), and every other page
-  uses `site.png`. To change them, edit `tools/og-card.html` and run
-  `powershell -File tools\og-images.ps1`, which renders 1200×630 PNGs with headless Chrome. The same
-  script makes `icon-512.png` and `apple-touch-icon.png` from `tools/icon.html`.
+  uses `site.png` (all 1200×630 PNGs).
 - Structured data (JSON-LD) is built in `renderPage` in `src/site.mjs`: `Organization` and `WebSite`
   on each language's home page, `WebApplication` on tool pages.
 - `src/static/llms.txt` describes the site for AI assistants. Update it when a tool is added.
@@ -151,5 +148,5 @@ The translated privacy pages say that the English version prevails if the transl
 
 ## Deployment
 
-The site is hosted on Cloudflare Pages, which applies `_headers` (Netlify does too; GitHub Pages
-ignores it). Build command: `npm run build`. Output directory: `dist`.
+The site is hosted on Cloudflare Pages, which applies `_headers`. Build command: `npm run build`.
+Output directory: `dist`.

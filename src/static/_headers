@@ -1,4 +1,4 @@
-# HTTP response headers for Cloudflare Pages and Netlify (GitHub Pages ignores this file).
+# HTTP response headers for Cloudflare Pages.
 # - Content-Security-Policy: build.mjs writes the full policy into dist/_headers (the line below is
 #   replaced). It lets the browser connect to nothing and load only this site's own files, and allows the
 #   inline scripts by their hashes. It also forbids other sites from embedding these pages (frame-ancestors).
