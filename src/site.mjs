@@ -413,7 +413,7 @@ export function renderPage({ lang, page, strings, content }) {
     ? `try{var l=localStorage.getItem('sj-lang');if(l&&/^(${others})$/.test(l))location.replace('${root}'+l+'/${page.path}'+(location.protocol==='file:'?'index.html':'')+location.search+location.hash)}catch(e){}`
     : '';
 
-  // Social preview image (src/static/og/, made with tools/og-images.ps1): one per tool, a general one elsewhere.
+  // Social preview image (src/static/og/): one per tool, a general one elsewhere.
   const ogImage = SITE + 'og/' + (page.tool || 'site') + '.png';
   const ogAlt = meta.appName || 'Secure JSON';
 
